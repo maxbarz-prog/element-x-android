@@ -71,3 +71,8 @@ sealed interface AccountProvider {
 val matrixOrgAccountProvider = AccountProvider.Generic(
     serverName = "matrix.org",
 )
+
+/** The account provider the app signs in to by default. */
+val freewayAccountProvider = AccountProvider.Generic(
+    serverName = "freewaychat.com",
+)

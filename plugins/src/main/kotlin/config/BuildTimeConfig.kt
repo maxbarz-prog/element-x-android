@@ -9,16 +9,16 @@
 package config
 
 object BuildTimeConfig {
-    const val APPLICATION_ID = "app.freeway.android"
+    const val APPLICATION_ID = "com.freewaychat.android"
     const val APPLICATION_NAME = "Freeway"
-    val METADATA_HOST_REVERSED: String? = null
-    val OAUTH_CLIENT_URL_PATH: String? = "apps/android"
-    val URL_WEBSITE: String? = null
-    val URL_LOGO: String? = null
-    val URL_COPYRIGHT: String? = null
-    val URL_ACCEPTABLE_USE: String? = null
-    val URL_PRIVACY: String? = null
-    val URL_POLICY: String? = null
+    val METADATA_HOST_REVERSED: String? = "com.freewaychat.android"
+    val OAUTH_CLIENT_URL_PATH: String? = null
+    val URL_WEBSITE: String? = "https://freewaychat.com"
+    val URL_LOGO: String? = "https://freewaychat.com/icon.png"
+    val URL_COPYRIGHT: String? = "https://freewaychat.com/copyright"
+    val URL_ACCEPTABLE_USE: String? = "https://freewaychat.com/terms"
+    val URL_PRIVACY: String? = "https://freewaychat.com/privacy"
+    val URL_POLICY: String? = "https://freewaychat.com/privacy"
     val SERVICES_MAPTILER_BASE_URL: String? = null
     val SERVICES_MAPTILER_APIKEY: String? = null
     val SERVICES_MAPTILER_LIGHT_MAPID: String? = null
