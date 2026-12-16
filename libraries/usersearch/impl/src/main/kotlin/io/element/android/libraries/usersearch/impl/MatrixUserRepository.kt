@@ -10,6 +10,7 @@ package io.element.android.libraries.usersearch.impl
 
 import dev.zacsweers.metro.ContributesBinding
 import io.element.android.libraries.di.SessionScope
+import io.element.android.libraries.freeway.FreewayUsernames
 import io.element.android.libraries.matrix.api.MatrixClient
 import io.element.android.libraries.matrix.api.core.MatrixPatterns
 import io.element.android.libraries.matrix.api.core.UserId
@@ -64,7 +65,31 @@ class MatrixUserRepository(
             )
         }
 
+        addFreewayUsernameResults(query, results)
+
         return UserSearchResultState(results = results, isSearching = false)
+    }
+
+    /**
+     * People are found by their Freeway username, which the chat server's user directory doesn't know about.
+     * They are listed first, under their display name, or `@username` when they have none.
+     */
+    private suspend fun addFreewayUsernameResults(query: String, results: MutableList<UserSearchResult>) {
+        val freewayResults = FreewayUsernames.search(query.trim().removePrefix("@"))
+            .filter { MatrixPatterns.isUserId(it.userId) && !client.isMe(UserId(it.userId)) }
+            .map { user ->
+                val userId = UserId(user.userId)
+                val known = results.firstOrNull { it.matrixUser.userId == userId }?.matrixUser
+                    ?: dataSource.getProfile(userId)
+                    ?: MatrixUser(userId)
+                UserSearchResult(
+                    matrixUser = known.copy(displayName = known.displayName?.takeIf { it.isNotBlank() } ?: "@${user.username}"),
+                    username = user.username,
+                )
+            }
+        val freewayUserIds = freewayResults.map { it.matrixUser.userId }.toSet()
+        results.removeAll { it.matrixUser.userId in freewayUserIds }
+        results.addAll(0, freewayResults)
     }
 
     companion object {

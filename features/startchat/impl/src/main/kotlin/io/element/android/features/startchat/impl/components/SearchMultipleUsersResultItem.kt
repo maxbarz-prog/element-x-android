@@ -37,7 +37,8 @@ fun SearchMultipleUsersResultItem(
     } else {
         CheckableUserRowData.Resolved(
             name = searchResult.matrixUser.getBestName(),
-            subtext = if (searchResult.matrixUser.displayName.isNullOrEmpty()) null else searchResult.matrixUser.userId.value,
+            // Freeway shows the username, never the user ID.
+            subtext = searchResult.username?.let { "@$it" }?.takeIf { it != searchResult.matrixUser.displayName },
             avatarData = searchResult.matrixUser.getAvatarData(AvatarSize.UserListItem),
         )
     }

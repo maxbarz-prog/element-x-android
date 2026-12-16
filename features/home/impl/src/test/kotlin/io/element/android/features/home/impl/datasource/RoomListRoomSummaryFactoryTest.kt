@@ -15,6 +15,7 @@ import io.element.android.libraries.eventformatter.api.RoomLatestEventFormatter
 import io.element.android.libraries.eventformatter.test.FakeRoomLatestEventFormatter
 import io.element.android.libraries.matrix.test.room.aRoomInfo
 import io.element.android.libraries.matrix.test.room.aRoomSummary
+import io.element.android.services.toolbox.test.strings.FakeStringProvider
 import org.junit.Test
 
 class RoomListRoomSummaryFactoryTest {
@@ -45,4 +46,5 @@ fun aRoomListRoomSummaryFactory(
 ) = RoomListRoomSummaryFactory(
     dateFormatter = dateFormatter,
     roomLatestEventFormatter = roomLatestEventFormatter,
+    stringProvider = FakeStringProvider(),
 )

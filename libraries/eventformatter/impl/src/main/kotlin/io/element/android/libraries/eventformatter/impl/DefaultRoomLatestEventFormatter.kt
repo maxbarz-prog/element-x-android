@@ -12,7 +12,7 @@ import dev.zacsweers.metro.ContributesBinding
 import io.element.android.libraries.core.extensions.DEFAULT_SAFE_LENGTH
 import io.element.android.libraries.di.SessionScope
 import io.element.android.libraries.eventformatter.api.RoomLatestEventFormatter
-import io.element.android.libraries.eventformatter.impl.mode.RenderingMode
+import io.element.android.libraries.freeway.FreewayNames
 import io.element.android.libraries.matrix.api.core.UserId
 import io.element.android.libraries.matrix.api.permalink.PermalinkParser
 import io.element.android.libraries.matrix.api.roomlist.LatestEventValue
@@ -34,6 +34,7 @@ import io.element.android.libraries.matrix.api.timeline.item.event.NoticeMessage
 import io.element.android.libraries.matrix.api.timeline.item.event.OtherMessageType
 import io.element.android.libraries.matrix.api.timeline.item.event.PollContent
 import io.element.android.libraries.matrix.api.timeline.item.event.ProfileChangeContent
+import io.element.android.libraries.matrix.api.timeline.item.event.ProfileDetails
 import io.element.android.libraries.matrix.api.timeline.item.event.RedactedContent
 import io.element.android.libraries.matrix.api.timeline.item.event.RoomMembershipContent
 import io.element.android.libraries.matrix.api.timeline.item.event.StateContent
@@ -44,7 +45,6 @@ import io.element.android.libraries.matrix.api.timeline.item.event.UnableToDecry
 import io.element.android.libraries.matrix.api.timeline.item.event.UnknownContent
 import io.element.android.libraries.matrix.api.timeline.item.event.VideoMessageType
 import io.element.android.libraries.matrix.api.timeline.item.event.VoiceMessageType
-import io.element.android.libraries.matrix.api.timeline.item.event.getDisambiguatedDisplayName
 import io.element.android.libraries.matrix.ui.messages.toPlainText
 import io.element.android.libraries.ui.strings.CommonStrings
 import io.element.android.services.toolbox.api.strings.StringProvider
@@ -65,8 +65,7 @@ class DefaultRoomLatestEventFormatter(
         content = latestEvent.content,
         isDmRoom = isDmRoom,
         isOutgoing = true,
-        senderId = latestEvent.senderId,
-        senderDisambiguatedDisplayName = latestEvent.senderProfile.getDisambiguatedDisplayName(latestEvent.senderId)
+        senderDisambiguatedDisplayName = latestEvent.senderProfile.roomListSenderName(latestEvent.senderId)
     )
 
     override fun format(
@@ -76,15 +75,13 @@ class DefaultRoomLatestEventFormatter(
         content = latestEvent.content,
         isDmRoom = isDmRoom,
         isOutgoing = latestEvent.isOwn,
-        senderId = latestEvent.senderId,
-        senderDisambiguatedDisplayName = latestEvent.senderProfile.getDisambiguatedDisplayName(latestEvent.senderId)
+        senderDisambiguatedDisplayName = latestEvent.senderProfile.roomListSenderName(latestEvent.senderId)
     )
 
     private fun formatContent(
         content: EventContent,
         isDmRoom: Boolean,
         isOutgoing: Boolean,
-        senderId: UserId,
         senderDisambiguatedDisplayName: String
     ): CharSequence? {
         return when (content) {
@@ -101,15 +98,10 @@ class DefaultRoomLatestEventFormatter(
                 val message = sp.getString(CommonStrings.common_waiting_for_decryption_key)
                 message.prefixIfNeeded(senderDisambiguatedDisplayName, isDmRoom, isOutgoing)
             }
-            is RoomMembershipContent -> {
-                roomMembershipContentFormatter.format(content, senderDisambiguatedDisplayName, isOutgoing)
-            }
-            is ProfileChangeContent -> {
-                profileChangeContentFormatter.format(content, senderId, senderDisambiguatedDisplayName, isOutgoing)
-            }
-            is StateContent -> {
-                stateContentFormatter.format(content, senderDisambiguatedDisplayName, isOutgoing, RenderingMode.RoomList)
-            }
+            // Freeway's chat list only previews real messages, never housekeeping like "X joined" or "X changed their name".
+            is RoomMembershipContent,
+            is ProfileChangeContent,
+            is StateContent -> null
             is PollContent -> {
                 content.question.prefixWith(sp.getString(CommonStrings.common_poll_summary_prefix))
                     .prefixIfNeeded(senderDisambiguatedDisplayName, isDmRoom, isOutgoing)
@@ -193,4 +185,10 @@ class DefaultRoomLatestEventFormatter(
             }
         )
     }
+}
+
+/** Freeway never shows user IDs: the sender's display name, or the name part of their ID. */
+private fun ProfileDetails.roomListSenderName(senderId: UserId): String {
+    val displayName = (this as? ProfileDetails.Ready)?.displayName
+    return displayName?.takeIf { it.isNotBlank() } ?: FreewayNames.localpart(senderId.value)
 }

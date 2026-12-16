@@ -25,6 +25,7 @@ dependencies {
     implementation(projects.libraries.matrixui)
     implementation(projects.libraries.matrix.api)
     api(projects.libraries.usersearch.api)
+    implementation(projects.libraries.freeway)
     implementation(libs.kotlinx.collections.immutable)
 
     testCommonDependencies(libs)

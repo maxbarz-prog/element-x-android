@@ -93,6 +93,7 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.filter
+import io.element.android.libraries.freeway.R as FreewayR
 
 @Composable
 fun HomeTopBar(
@@ -205,52 +206,79 @@ private fun RowScope.RoomListMenuItems(
         )
     }
     SpaceFilterButton(spaceFiltersState = spaceFiltersState)
-    if (RoomListConfig.HAS_DROP_DOWN_MENU) {
-        var showMenu by remember { mutableStateOf(false) }
-        IconButton(
-            onClick = { showMenu = !showMenu }
-        ) {
-            Icon(
-                imageVector = CompoundIcons.OverflowVertical(),
-                contentDescription = null,
+    // Always shown in Freeway, for the QR code actions.
+    var showMenu by remember { mutableStateOf(false) }
+    IconButton(
+        onClick = { showMenu = !showMenu }
+    ) {
+        Icon(
+            imageVector = CompoundIcons.OverflowVertical(),
+            contentDescription = null,
+        )
+    }
+    DropdownMenu(
+        expanded = showMenu,
+        onDismissRequest = { showMenu = false }
+    ) {
+        DropdownMenuItem(
+            onClick = {
+                showMenu = false
+                onMenuActionClick(RoomListMenuAction.MyQrCode)
+            },
+            text = { Text(stringResource(id = FreewayR.string.freeway_contact_qr_show_title)) },
+            leadingIcon = {
+                Icon(
+                    imageVector = CompoundIcons.QrCode(),
+                    tint = ElementTheme.colors.iconSecondary,
+                    contentDescription = null,
+                )
+            }
+        )
+        DropdownMenuItem(
+            onClick = {
+                showMenu = false
+                onMenuActionClick(RoomListMenuAction.ScanQrCode)
+            },
+            text = { Text(stringResource(id = FreewayR.string.freeway_contact_qr_scan_title)) },
+            leadingIcon = {
+                Icon(
+                    imageVector = CompoundIcons.TakePhoto(),
+                    tint = ElementTheme.colors.iconSecondary,
+                    contentDescription = null,
+                )
+            }
+        )
+        if (RoomListConfig.SHOW_INVITE_MENU_ITEM) {
+            DropdownMenuItem(
+                onClick = {
+                    showMenu = false
+                    onMenuActionClick(RoomListMenuAction.InviteFriends)
+                },
+                text = { Text(stringResource(id = CommonStrings.action_invite)) },
+                leadingIcon = {
+                    Icon(
+                        imageVector = CompoundIcons.ShareAndroid(),
+                        tint = ElementTheme.colors.iconSecondary,
+                        contentDescription = null,
+                    )
+                }
             )
         }
-        DropdownMenu(
-            expanded = showMenu,
-            onDismissRequest = { showMenu = false }
-        ) {
-            if (RoomListConfig.SHOW_INVITE_MENU_ITEM) {
-                DropdownMenuItem(
-                    onClick = {
-                        showMenu = false
-                        onMenuActionClick(RoomListMenuAction.InviteFriends)
-                    },
-                    text = { Text(stringResource(id = CommonStrings.action_invite)) },
-                    leadingIcon = {
-                        Icon(
-                            imageVector = CompoundIcons.ShareAndroid(),
-                            tint = ElementTheme.colors.iconSecondary,
-                            contentDescription = null,
-                        )
-                    }
-                )
-            }
-            if (RoomListConfig.SHOW_REPORT_PROBLEM_MENU_ITEM && canReportBug) {
-                DropdownMenuItem(
-                    onClick = {
-                        showMenu = false
-                        onMenuActionClick(RoomListMenuAction.ReportBug)
-                    },
-                    text = { Text(stringResource(id = CommonStrings.common_report_a_problem)) },
-                    leadingIcon = {
-                        Icon(
-                            imageVector = CompoundIcons.ChatProblem(),
-                            tint = ElementTheme.colors.iconSecondary,
-                            contentDescription = null,
-                        )
-                    }
-                )
-            }
+        if (RoomListConfig.SHOW_REPORT_PROBLEM_MENU_ITEM && canReportBug) {
+            DropdownMenuItem(
+                onClick = {
+                    showMenu = false
+                    onMenuActionClick(RoomListMenuAction.ReportBug)
+                },
+                text = { Text(stringResource(id = CommonStrings.common_report_a_problem)) },
+                leadingIcon = {
+                    Icon(
+                        imageVector = CompoundIcons.ChatProblem(),
+                        tint = ElementTheme.colors.iconSecondary,
+                        contentDescription = null,
+                    )
+                }
+            )
         }
     }
 }

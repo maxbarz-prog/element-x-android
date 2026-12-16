@@ -13,6 +13,8 @@ import io.element.android.libraries.matrix.api.user.MatrixUser
 data class UserSearchResult(
     val matrixUser: MatrixUser,
     val isUnresolved: Boolean = false,
+    /** The user's Freeway username, when they were found by it. */
+    val username: String? = null,
 )
 
 data class UserSearchResultState(

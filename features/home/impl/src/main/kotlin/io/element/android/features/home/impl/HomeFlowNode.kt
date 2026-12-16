@@ -34,6 +34,8 @@ import im.vector.app.features.analytics.plan.MobileScreen
 import io.element.android.annotations.ContributesNode
 import io.element.android.features.home.api.HomeEntryPoint
 import io.element.android.features.home.impl.components.RoomListMenuAction
+import io.element.android.features.home.impl.contact.MyQrCodeNode
+import io.element.android.features.home.impl.contact.ScanContactNode
 import io.element.android.features.home.impl.model.RoomListRoomSummary
 import io.element.android.features.home.impl.roomlist.RoomListEvent
 import io.element.android.features.invite.api.InviteData
@@ -48,6 +50,7 @@ import io.element.android.libraries.architecture.BackstackView
 import io.element.android.libraries.architecture.BaseFlowNode
 import io.element.android.libraries.architecture.appyx.launchMolecule
 import io.element.android.libraries.architecture.callback
+import io.element.android.libraries.architecture.createNode
 import io.element.android.libraries.core.extensions.runCatchingExceptions
 import io.element.android.libraries.deeplink.api.usecase.InviteFriendsUseCase
 import io.element.android.libraries.designsystem.components.ProgressDialog
@@ -133,6 +136,12 @@ class HomeFlowNode(
 
         @Parcelize
         data class SelectNewOwnersWhenLeavingRoom(val roomId: RoomId) : NavTarget
+
+        @Parcelize
+        data object MyQrCode : NavTarget
+
+        @Parcelize
+        data object ScanQrCode : NavTarget
     }
 
     private fun navigateToReportRoom(roomId: RoomId) {
@@ -151,6 +160,8 @@ class HomeFlowNode(
             RoomListMenuAction.ReportBug -> {
                 callback.navigateToBugReport()
             }
+            RoomListMenuAction.MyQrCode -> backstack.push(NavTarget.MyQrCode)
+            RoomListMenuAction.ScanQrCode -> backstack.push(NavTarget.ScanQrCode)
         }
     }
 
@@ -205,7 +216,7 @@ class HomeFlowNode(
                         onFailure = {
                             // If the operation wasn't cancelled, navigate without the room, using the room id
                             if (it !is CancellationException) {
-                                callback.navigateToRoom(roomId = roomId, eventId = null, joinedRoom = null)
+                                this@HomeFlowNode.callback.navigateToRoom(roomId = roomId, eventId = null, joinedRoom = null)
                             }
                             loadingJoinedRoomJob.value = AsyncData.Failure(error = it, prevData = coroutineContext.job)
                             // Wait a bit before resetting the state to avoid allowing to open several rooms
@@ -285,6 +296,27 @@ class HomeFlowNode(
                     room = room,
                     listType = ChangeRoomMemberRolesListType.SelectNewOwnersWhenLeaving,
                 )
+            }
+            NavTarget.MyQrCode -> {
+                val myQrCodeCallback = object : MyQrCodeNode.Callback {
+                    override fun navigateBack() {
+                        backstack.pop()
+                    }
+                }
+                createNode<MyQrCodeNode>(buildContext, listOf(myQrCodeCallback))
+            }
+            NavTarget.ScanQrCode -> {
+                val scanCallback = object : ScanContactNode.Callback {
+                    override fun navigateBack() {
+                        backstack.pop()
+                    }
+
+                    override fun openChat(roomId: RoomId) {
+                        backstack.pop()
+                        this@HomeFlowNode.callback.navigateToRoom(roomId = roomId, eventId = null, joinedRoom = null)
+                    }
+                }
+                createNode<ScanContactNode>(buildContext, listOf(scanCallback))
             }
             NavTarget.Root -> rootNode(buildContext)
         }

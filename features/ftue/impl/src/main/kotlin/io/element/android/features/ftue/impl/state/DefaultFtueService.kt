@@ -83,11 +83,8 @@ class DefaultFtueService(
 
     private suspend fun getNextStep(completedStep: FtueStep? = null): FtueStep? =
         when (completedStep) {
-            null -> if (!isSessionVerificationStateReady()) {
-                FtueStep.WaitingForInitialState
-            } else {
-                getNextStep(FtueStep.WaitingForInitialState)
-            }
+            // Freeway has no encryption, so there is no session to verify: go straight to the notifications step.
+            null -> getNextStep(FtueStep.SessionVerification)
             FtueStep.WaitingForInitialState -> if (isSessionNotVerified() || userNeedsToConfirmSessionVerificationSuccess.value) {
                 FtueStep.SessionVerification
             } else {
@@ -103,17 +100,10 @@ class DefaultFtueService(
             } else {
                 getNextStep(FtueStep.LockscreenSetup)
             }
-            FtueStep.LockscreenSetup -> if (needsAnalyticsOptIn()) {
-                FtueStep.AnalyticsOptIn
-            } else {
-                getNextStep(FtueStep.AnalyticsOptIn)
-            }
+            // Freeway has analytics off, so it never asks for consent.
+            FtueStep.LockscreenSetup -> getNextStep(FtueStep.AnalyticsOptIn)
             FtueStep.AnalyticsOptIn -> null
         }
-
-    private fun isSessionVerificationStateReady(): Boolean {
-        return sessionVerificationService.sessionVerifiedStatus.value != SessionVerifiedStatus.Unknown
-    }
 
     private suspend fun isSessionNotVerified(): Boolean {
         return sessionVerificationService.sessionVerifiedStatus.value == SessionVerifiedStatus.NotVerified && !canSkipVerification()
@@ -121,10 +111,6 @@ class DefaultFtueService(
 
     private suspend fun canSkipVerification(): Boolean {
         return sessionPreferencesStore.isSessionVerificationSkipped().first()
-    }
-
-    private suspend fun needsAnalyticsOptIn(): Boolean {
-        return analyticsService.didAskUserConsentFlow.first().not()
     }
 
     private suspend fun shouldAskNotificationPermissions(): Boolean {

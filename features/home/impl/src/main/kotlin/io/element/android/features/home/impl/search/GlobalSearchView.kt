@@ -73,6 +73,7 @@ import androidx.compose.ui.unit.dp
 import io.element.android.compound.theme.ElementTheme
 import io.element.android.compound.tokens.generated.CompoundIcons
 import io.element.android.features.home.impl.R
+import io.element.android.features.home.impl.freewayRoomName
 import io.element.android.features.home.impl.model.RoomListRoomSummary
 import io.element.android.libraries.designsystem.atomic.molecules.IconTitleSubtitleMolecule
 import io.element.android.libraries.designsystem.components.BigIcon
@@ -483,7 +484,7 @@ private fun LazyListScope.searchHistory(
 
                     Column(modifier = Modifier.weight(1f, fill = true)) {
                         Text(
-                            text = result.roomInfo.name.orEmpty(),
+                            text = freewayRoomName(result.roomInfo.name).orEmpty(),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             style = ElementTheme.typography.fontBodyLgRegular,
@@ -678,7 +679,7 @@ private fun LazyListScope.messageSearchResults(
                     heroes = result.roomInfo.heroes.map { it.getAvatarData(AvatarSize.RoomListItem) }.toImmutableList(),
                     isTombstoned = result.roomInfo.successorRoom != null
                 ),
-                roomName = result.roomInfo.name ?: result.roomInfo.id.value,
+                roomName = freewayRoomName(result.roomInfo.name) ?: result.roomInfo.id.value,
                 body = result.body,
                 formattedTimestamp = result.formattedTimestamp,
             )
@@ -690,7 +691,7 @@ private fun LazyListScope.messageSearchResults(
                         heroes = result.roomInfo.heroes.map { it.getAvatarData(AvatarSize.RoomListItem) }.toImmutableList(),
                         isTombstoned = result.roomInfo.successorRoom != null
                     ),
-                    roomName = result.roomInfo.name ?: result.roomInfo.id.value,
+                    roomName = freewayRoomName(result.roomInfo.name) ?: result.roomInfo.id.value,
                     content = result.mediaContent,
                     formattedTimestamp = result.formattedTimestamp,
                 )

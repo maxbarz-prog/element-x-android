@@ -17,7 +17,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 class DefaultFilterSelectionStrategy : FilterSelectionStrategy {
     private val selectedFilters = LinkedHashSet<RoomListFilter>()
     private val availableFilters
-        get() = RoomListFilter.entries.toSet()
+        // Freeway joins invites automatically, so there is never anything to show under "Invites".
+        get() = RoomListFilter.entries.toSet() - RoomListFilter.Invites
 
     override val filterSelectionStates = MutableStateFlow(buildFilters())
 

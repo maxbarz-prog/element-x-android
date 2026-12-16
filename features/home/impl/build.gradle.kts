@@ -53,6 +53,11 @@ dependencies {
     implementation(projects.features.leaveroom.api)
     implementation(projects.features.rageshake.api)
     implementation(projects.services.analytics.api)
+    implementation(projects.services.toolbox.api)
+    implementation(projects.libraries.freeway)
+    implementation(projects.libraries.qrcode)
+    implementation(projects.libraries.permissions.api)
+    implementation(projects.features.startchat.api)
     implementation(libs.androidx.datastore.preferences)
     implementation(projects.features.preferences.impl)
     implementation(projects.features.reportroom.api)
@@ -73,4 +78,5 @@ dependencies {
     testImplementation(projects.libraries.sessionStorage.test)
     testImplementation(projects.libraries.push.test)
     testImplementation(projects.services.analytics.test)
+    testImplementation(projects.services.toolbox.test)
 }

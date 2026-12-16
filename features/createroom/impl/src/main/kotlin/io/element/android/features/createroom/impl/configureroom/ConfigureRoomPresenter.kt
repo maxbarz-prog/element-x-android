@@ -264,7 +264,8 @@ class ConfigureRoomPresenter(
                     CreateRoomParameters(
                         name = config.roomName,
                         topic = config.topic,
-                        isEncrypted = !sessionEnterpriseService.isEncryptionDisabledByHomeserver(),
+                        // Freeway's server translates messages, so it refuses encrypted rooms.
+                        isEncrypted = false,
                         isDirect = false,
                         visibility = RoomVisibility.Private,
                         historyVisibilityOverride = RoomHistoryVisibility.Invited,

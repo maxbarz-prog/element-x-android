@@ -30,6 +30,7 @@ dependencies {
     implementation(projects.libraries.architecture)
     implementation(projects.libraries.matrix.api)
     implementation(projects.libraries.matrixui)
+    implementation(projects.libraries.freeway)
     implementation(projects.libraries.uiStrings)
     implementation(projects.services.toolbox.api)
     api(projects.libraries.eventformatter.api)

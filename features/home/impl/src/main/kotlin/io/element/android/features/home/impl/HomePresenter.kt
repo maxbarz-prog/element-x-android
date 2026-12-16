@@ -32,6 +32,8 @@ import io.element.android.libraries.featureflag.api.FeatureFlagService
 import io.element.android.libraries.featureflag.api.FeatureFlags
 import io.element.android.libraries.indicator.api.IndicatorService
 import io.element.android.libraries.matrix.api.MatrixClient
+import io.element.android.libraries.matrix.api.core.RoomId
+import io.element.android.libraries.matrix.api.room.CurrentUserMembership
 import io.element.android.libraries.matrix.api.sync.SyncService
 import io.element.android.libraries.sessionstorage.api.SessionStore
 import kotlinx.collections.immutable.persistentListOf
@@ -39,6 +41,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
+import timber.log.Timber
 
 @Inject
 class HomePresenter(
@@ -56,6 +59,9 @@ class HomePresenter(
     private val appCoroutineScope: CoroutineScope,
 ) : Presenter<HomeState> {
     private val currentUserWithNeighborsBuilder = CurrentUserWithNeighborsBuilder()
+
+    // The invites already being joined, so each one is joined only once.
+    private val joinedInvites = mutableSetOf<RoomId>()
 
     @Composable
     override fun present(): HomeState {
@@ -106,6 +112,21 @@ class HomePresenter(
         LaunchedEffect(Unit) {
             // Force a refresh of the profile
             client.getUserProfile()
+        }
+        LaunchedEffect(Unit) {
+            // Freeway has no invites to accept: chats people are invited to are joined straight away, so they show as normal chats.
+            client.roomListService.allRooms.summaries.collect { summaries ->
+                summaries
+                    .filter { it.info.currentUserMembership == CurrentUserMembership.INVITED && joinedInvites.add(it.roomId) }
+                    .forEach { summary ->
+                        launch {
+                            client.joinRoom(summary.roomId).onFailure {
+                                Timber.e(it, "Failed to join invited room ${summary.roomId}")
+                                joinedInvites.remove(summary.roomId)
+                            }
+                        }
+                    }
+            }
         }
         // Avatar indicator
         val showAvatarIndicator by indicatorService.showRoomListTopBarIndicator()

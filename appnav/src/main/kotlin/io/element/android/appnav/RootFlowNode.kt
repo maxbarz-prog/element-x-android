@@ -162,7 +162,7 @@ class RootFlowNode(
             }
             isNavStateObserved.value = true
         }
-        observeIncomingVerificationRequests()
+        // Freeway has no encryption, so there are no verification requests to show.
         observeRemovedSessions()
         super.onBuilt()
     }
