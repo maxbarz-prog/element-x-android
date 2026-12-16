@@ -23,10 +23,13 @@ import io.element.android.libraries.matrix.ui.components.MatrixUserPreviewParam
 fun UserPreferences(
     matrixUser: MatrixUser,
     modifier: Modifier = Modifier,
+    username: String? = null,
 ) {
+    // Freeway shows the username, never the user ID.
     MatrixUserHeader(
         modifier = modifier,
         matrixUser = matrixUser,
+        subtitle = username?.let { "@$it" },
     )
 }
 

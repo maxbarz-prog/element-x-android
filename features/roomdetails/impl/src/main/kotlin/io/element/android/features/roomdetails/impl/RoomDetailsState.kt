@@ -55,12 +55,8 @@ data class RoomDetailsState(
     val hasNewContent: Boolean,
     val eventSink: (RoomDetailsEvent) -> Unit
 ) {
+    // Freeway has no encryption, so it shows no encryption badge.
     val roomBadges = buildList {
-        if (isEncrypted) {
-            add(RoomBadge.ENCRYPTED)
-        } else {
-            add(RoomBadge.NOT_ENCRYPTED)
-        }
         if (isPublic) {
             add(RoomBadge.PUBLIC)
         }

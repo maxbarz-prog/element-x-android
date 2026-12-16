@@ -27,7 +27,6 @@ import io.element.android.libraries.ui.strings.CommonStrings
 fun UserProfileMainActionsSection(
     isCurrentUser: Boolean,
     canCall: Boolean,
-    onShareUser: () -> Unit,
     onStartDM: () -> Unit,
     onCall: (CallIntent) -> Unit,
     modifier: Modifier = Modifier
@@ -58,11 +57,7 @@ fun UserProfileMainActionsSection(
                 onClick = { onCall(CallIntent.VIDEO) },
             )
         }
-        MainActionButton(
-            title = stringResource(CommonStrings.action_share),
-            imageVector = CompoundIcons.ShareAndroid(),
-            onClick = onShareUser
-        )
+        // Freeway doesn't share user links, which contain the user ID.
     }
 }
 
@@ -72,7 +67,6 @@ internal fun UserProfileMainActionsSectionPreview() = ElementPreview {
     UserProfileMainActionsSection(
         isCurrentUser = false,
         canCall = true,
-        onShareUser = { },
         onStartDM = { },
         onCall = { }
     )

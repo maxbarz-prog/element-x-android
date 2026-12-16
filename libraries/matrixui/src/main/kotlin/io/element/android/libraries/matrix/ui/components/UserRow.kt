@@ -27,6 +27,7 @@ import io.element.android.libraries.designsystem.components.avatar.Avatar
 import io.element.android.libraries.designsystem.components.avatar.AvatarData
 import io.element.android.libraries.designsystem.components.avatar.AvatarType
 import io.element.android.libraries.designsystem.theme.components.Text
+import io.element.android.libraries.freeway.FreewayNames
 
 @Composable
 internal fun UserRow(
@@ -43,7 +44,7 @@ internal fun UserRow(
         nameContent = {
             Text(
                 modifier = Modifier.clipToBounds(),
-                text = name,
+                text = if (name.text.isFullUserId()) AnnotatedString(FreewayNames.localpart(name.text)) else name,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 color = if (enabled) ElementTheme.colors.textPrimary else ElementTheme.colors.textDisabled,
@@ -85,7 +86,7 @@ internal fun UserRow(
             // Name
             nameContent()
             // Id
-            if (subtext != null) {
+            if (subtext != null && !subtext.isFullUserId()) {
                 Text(
                     text = subtext,
                     color = if (enabled) ElementTheme.colors.textSecondary else ElementTheme.colors.textDisabled,
@@ -98,3 +99,6 @@ internal fun UserRow(
         trailingContent?.invoke()
     }
 }
+
+// Freeway never shows full user IDs like `@alice:example.com`.
+private fun String.isFullUserId() = startsWith("@") && contains(':')

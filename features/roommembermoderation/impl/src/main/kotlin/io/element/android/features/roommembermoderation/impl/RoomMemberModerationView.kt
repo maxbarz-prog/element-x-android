@@ -281,20 +281,7 @@ private fun RoomMemberActionsBottomSheet(
                         .fillMaxWidth()
                 )
             }
-            // Show user ID only if it's different from the display name
-            if (bestName != user.userId.value) {
-                Text(
-                    text = user.userId.value,
-                    style = ElementTheme.typography.fontBodyMdRegular,
-                    color = ElementTheme.colors.textSecondary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier
-                        .padding(horizontal = 16.dp)
-                        .fillMaxWidth()
-                )
-            }
+            // Freeway never shows the user ID.
             Spacer(modifier = Modifier.height(32.dp))
 
             for (actionState in actions) {

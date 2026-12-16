@@ -300,62 +300,6 @@ class PreferencesRootViewTest : RobolectricTest() {
     }
 
     @Test
-    fun `click on Analytics invokes the expected callback`() = runAndroidComposeUiTest {
-        val eventsRecorder = EventsRecorder<PreferencesRootEvent>(expectEvents = false)
-        ensureCalledOnce { callback ->
-            setView(
-                aPreferencesRootState(
-                    showAnalyticsSettings = true,
-                    eventSink = eventsRecorder,
-                ),
-                onOpenAnalytics = callback,
-            )
-            val text = activity!!.getString(CommonStrings.common_analytics)
-            onNode(hasText(text) and hasClickAction()).performScrollTo().performClick()
-        }
-    }
-
-    @Test
-    fun `when showAnalyticsSettings is false, item is not shown`() = runAndroidComposeUiTest {
-        val eventsRecorder = EventsRecorder<PreferencesRootEvent>(expectEvents = false)
-        setView(
-            aPreferencesRootState(
-                showAnalyticsSettings = false,
-                eventSink = eventsRecorder,
-            ),
-        )
-        onNodeWithText(activity!!.getString(CommonStrings.common_analytics)).assertDoesNotExist()
-    }
-
-    @Test
-    fun `click on Labs invokes the expected callback`() = runAndroidComposeUiTest {
-        val eventsRecorder = EventsRecorder<PreferencesRootEvent>(expectEvents = false)
-        ensureCalledOnce { callback ->
-            setView(
-                aPreferencesRootState(
-                    showLabsItem = true,
-                    eventSink = eventsRecorder,
-                ),
-                onOpenLabs = callback,
-            )
-            val text = activity!!.getString(R.string.screen_labs_title)
-            onNode(hasText(text) and hasClickAction()).performScrollTo().performClick()
-        }
-    }
-
-    @Test
-    fun `when showLabsItem is false, item is not shown`() = runAndroidComposeUiTest {
-        val eventsRecorder = EventsRecorder<PreferencesRootEvent>(expectEvents = false)
-        setView(
-            aPreferencesRootState(
-                showLabsItem = false,
-                eventSink = eventsRecorder,
-            ),
-        )
-        onNodeWithText(activity!!.getString(R.string.screen_labs_title)).assertDoesNotExist()
-    }
-
-    @Test
     fun `click on About invokes the expected callback`() = runAndroidComposeUiTest {
         val eventsRecorder = EventsRecorder<PreferencesRootEvent>(expectEvents = false)
         ensureCalledOnce { callback ->
@@ -371,34 +315,6 @@ class PreferencesRootViewTest : RobolectricTest() {
     }
 
     @Test
-    fun `click on Developer settings invokes the expected callback`() = runAndroidComposeUiTest {
-        val eventsRecorder = EventsRecorder<PreferencesRootEvent>(expectEvents = false)
-        ensureCalledOnce { callback ->
-            setView(
-                aPreferencesRootState(
-                    showDeveloperSettings = true,
-                    eventSink = eventsRecorder,
-                ),
-                onOpenDeveloperSettings = callback,
-            )
-            val text = activity!!.getString(CommonStrings.common_developer_options)
-            onNode(hasText(text) and hasClickAction()).performScrollTo().performClick()
-        }
-    }
-
-    @Test
-    fun `when showDeveloperSettings is false, item is not shown`() = runAndroidComposeUiTest {
-        val eventsRecorder = EventsRecorder<PreferencesRootEvent>(expectEvents = false)
-        setView(
-            aPreferencesRootState(
-                showDeveloperSettings = false,
-                eventSink = eventsRecorder,
-            ),
-        )
-        onNodeWithText(activity!!.getString(CommonStrings.common_developer_options)).assertDoesNotExist()
-    }
-
-    @Test
     fun `when userStatusState is null, the status section is not shown`() = runAndroidComposeUiTest {
         val eventsRecorder = EventsRecorder<PreferencesRootEvent>(expectEvents = false)
         setView(
@@ -409,20 +325,6 @@ class PreferencesRootViewTest : RobolectricTest() {
         )
         assertNoNodeWithText(R.string.screen_settings_user_status_placeholder)
     }
-
-    @Test
-    fun `clicking on version sends a PreferencesRootEvents`() = runAndroidComposeUiTest {
-        val version = "VERSION"
-        val eventsRecorder = EventsRecorder<PreferencesRootEvent>()
-        setView(
-            aPreferencesRootState(
-                version = version,
-                eventSink = eventsRecorder,
-            ),
-        )
-        onNodeWithText(version).performScrollTo().performClick()
-        eventsRecorder.assertSingle(PreferencesRootEvent.OnVersionInfoClick)
-    }
 }
 
 private fun AndroidComposeUiTest<ComponentActivity>.setView(
@@ -430,19 +332,14 @@ private fun AndroidComposeUiTest<ComponentActivity>.setView(
     onBackClick: () -> Unit = EnsureNeverCalled(),
     onAddAccountClick: () -> Unit = EnsureNeverCalled(),
     onSwitchToSession: (SessionId) -> Unit = EnsureNeverCalledWithParam(),
-    onOpenAnalytics: () -> Unit = EnsureNeverCalled(),
     onOpenLockScreenSettings: () -> Unit = EnsureNeverCalled(),
     onOpenAbout: () -> Unit = EnsureNeverCalled(),
-    onOpenDeveloperSettings: () -> Unit = EnsureNeverCalled(),
     onOpenMediaSettings: () -> Unit = EnsureNeverCalled(),
     onOpenLocationSettings: () -> Unit = EnsureNeverCalled(),
-    onOpenLabs: () -> Unit = EnsureNeverCalled(),
     onOpenMessageTextSize: () -> Unit = EnsureNeverCalled(),
     onEditProfileClick: (MatrixUser) -> Unit = EnsureNeverCalledWithParam(),
-    onSecureBackupClick: () -> Unit = EnsureNeverCalled(),
-    onManageAccountClick: (url: String) -> Unit = EnsureNeverCalledWithParam(),
-    onLinkNewDeviceClick: () -> Unit = EnsureNeverCalled(),
-    onOpenRageShake: () -> Unit = EnsureNeverCalled(),
+    onUsernameClick: () -> Unit = EnsureNeverCalled(),
+    onLanguageClick: () -> Unit = EnsureNeverCalled(),
     onModerationAndSafetyClick: () -> Unit = EnsureNeverCalled(),
     onOpenNotificationSettings: () -> Unit = EnsureNeverCalled(),
     onSignOutClick: () -> Unit = EnsureNeverCalled(),
@@ -455,19 +352,14 @@ private fun AndroidComposeUiTest<ComponentActivity>.setView(
             onBackClick = onBackClick,
             onAddAccountClick = onAddAccountClick,
             onSwitchToSession = onSwitchToSession,
-            onOpenAnalytics = onOpenAnalytics,
             onOpenMessageTextSize = onOpenMessageTextSize,
             onOpenLockScreenSettings = onOpenLockScreenSettings,
             onOpenAbout = onOpenAbout,
-            onOpenDeveloperSettings = onOpenDeveloperSettings,
             onOpenMediaSettings = onOpenMediaSettings,
             onOpenLocationSettings = onOpenLocationSettings,
-            onOpenLabs = onOpenLabs,
             onEditProfileClick = onEditProfileClick,
-            onSecureBackupClick = onSecureBackupClick,
-            onManageAccountClick = onManageAccountClick,
-            onLinkNewDeviceClick = onLinkNewDeviceClick,
-            onOpenRageShake = onOpenRageShake,
+            onUsernameClick = onUsernameClick,
+            onLanguageClick = onLanguageClick,
             onModerationAndSafetyClick = onModerationAndSafetyClick,
             onOpenNotificationSettings = onOpenNotificationSettings,
             onSignOutClick = onSignOutClick,

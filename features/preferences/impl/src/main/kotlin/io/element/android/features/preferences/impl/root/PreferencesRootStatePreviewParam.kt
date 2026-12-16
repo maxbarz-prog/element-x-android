@@ -89,6 +89,8 @@ open class PreferencesRootStatePreviewParam : PreviewParameterProvider<Preferenc
 
 fun aPreferencesRootState(
     myUser: MatrixUser = aMatrixUser(),
+    username: String? = "alice",
+    language: String = "",
     preferencesAccountState: PreferencesAccountState = aPreferencesAccountState(),
     version: String = "Version 1.1 (1)",
     isMultiAccountEnabled: Boolean = false,
@@ -106,6 +108,8 @@ fun aPreferencesRootState(
     eventSink: (PreferencesRootEvent) -> Unit = {},
 ) = PreferencesRootState(
     myUser = myUser,
+    username = username,
+    language = language,
     preferencesAccountState = preferencesAccountState,
     version = version,
     isMultiAccountEnabled = isMultiAccountEnabled,

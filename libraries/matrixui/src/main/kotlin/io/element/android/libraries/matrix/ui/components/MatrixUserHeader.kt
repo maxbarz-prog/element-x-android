@@ -37,6 +37,7 @@ import io.element.android.libraries.matrix.ui.model.getBestName
 fun MatrixUserHeader(
     matrixUser: MatrixUser,
     modifier: Modifier = Modifier,
+    subtitle: String? = null,
 ) {
     Row(
         modifier = modifier
@@ -66,10 +67,10 @@ fun MatrixUserHeader(
                 overflow = TextOverflow.Ellipsis,
                 color = ElementTheme.colors.textPrimary,
             )
-            // Id
-            if (matrixUser.displayName.isNullOrEmpty().not()) {
+            // Freeway never shows the user ID; callers may pass a subtitle such as the username instead.
+            if (subtitle != null) {
                 Text(
-                    text = matrixUser.userId.value,
+                    text = subtitle,
                     style = ElementTheme.typography.fontBodyMdRegular,
                     color = ElementTheme.colors.textSecondary,
                     maxLines = 1,

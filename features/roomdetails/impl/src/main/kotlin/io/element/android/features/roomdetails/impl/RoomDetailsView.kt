@@ -44,7 +44,6 @@ import io.element.android.compound.theme.ElementTheme
 import io.element.android.compound.tokens.generated.CompoundIcons
 import io.element.android.features.roomcall.api.hasPermissionToJoin
 import io.element.android.features.userprofile.api.UserProfileState
-import io.element.android.features.userprofile.api.UserProfileVerificationState
 import io.element.android.features.userprofile.shared.blockuser.BlockUserDialogs
 import io.element.android.features.userprofile.shared.blockuser.BlockUserSection
 import io.element.android.libraries.architecture.coverage.ExcludeFromCoverage
@@ -60,7 +59,6 @@ import io.element.android.libraries.designsystem.components.button.MainActionBut
 import io.element.android.libraries.designsystem.components.list.ListItemContent
 import io.element.android.libraries.designsystem.components.preferences.PreferenceCategory
 import io.element.android.libraries.designsystem.components.preferences.PreferenceSwitch
-import io.element.android.libraries.designsystem.modifiers.niceClickable
 import io.element.android.libraries.designsystem.preview.ElementPreview
 import io.element.android.libraries.designsystem.preview.ElementPreviewDark
 import io.element.android.libraries.designsystem.preview.ElementPreviewLight
@@ -80,7 +78,7 @@ import io.element.android.libraries.designsystem.utils.lazyColumnContentPadding
 import io.element.android.libraries.designsystem.utils.scaffoldScrollableContentInsets
 import io.element.android.libraries.designsystem.utils.snackbar.SnackbarHost
 import io.element.android.libraries.designsystem.utils.snackbar.rememberSnackbarHostState
-import io.element.android.libraries.matrix.api.core.RoomAlias
+import io.element.android.libraries.freeway.FreewayNames
 import io.element.android.libraries.matrix.api.core.RoomId
 import io.element.android.libraries.matrix.api.core.UserId
 import io.element.android.libraries.matrix.api.notification.CallIntent
@@ -98,6 +96,7 @@ import io.element.android.services.analyticsproviders.api.trackers.captureIntera
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
+import io.element.android.libraries.freeway.R as FreewayR
 
 /**
  * Ref: https://www.figma.com/design/pDlJZGBsri47FNTXMnEdXB/Compound-Android-Templates?node-id=21-120385
@@ -107,7 +106,6 @@ fun RoomDetailsView(
     state: RoomDetailsState,
     goBack: () -> Unit,
     onActionClick: (RoomDetailsAction) -> Unit,
-    onShareRoom: () -> Unit,
     openRoomMemberList: () -> Unit,
     openRoomNotificationSettings: () -> Unit,
     invitePeople: () -> Unit,
@@ -125,6 +123,10 @@ fun RoomDetailsView(
     leaveRoomView: @Composable () -> Unit,
 ) {
     val snackbarHostState = rememberSnackbarHostState(snackbarMessage = state.snackbarMessage)
+    // Freeway fixes up server-made names and never shows a user ID as the name.
+    val roomName = FreewayNames.localpart(
+        FreewayNames.roomName(state.roomName, stringResource(FreewayR.string.freeway_deleted_account)) ?: state.roomName
+    )
     Scaffold(
         modifier = modifier,
         topBar = {
@@ -151,29 +153,22 @@ fun RoomDetailsView(
                     RoomHeaderSection(
                         avatarUrl = state.roomAvatarUrl,
                         roomId = state.roomId,
-                        roomName = state.roomName,
-                        roomAlias = state.roomAlias,
+                        roomName = roomName,
                         heroes = state.heroes,
                         isTombstoned = state.isTombstoned,
                         openAvatarPreview = { avatarUrl ->
-                            openAvatarPreview(state.roomName, avatarUrl)
+                            openAvatarPreview(roomName, avatarUrl)
                         },
-                        onSubtitleClick = { subtitle ->
-                            state.eventSink(RoomDetailsEvent.CopyToClipboard(subtitle))
-                        }
                     )
                 }
                 is RoomDetailsType.Dm -> {
                     DmHeaderSection(
                         otherMember = state.roomType.otherMember,
-                        roomName = state.roomName,
+                        roomName = roomName,
                         isTombstoned = state.isTombstoned,
                         openAvatarPreview = { name, avatarUrl ->
                             openAvatarPreview(name, avatarUrl)
                         },
-                        onSubtitleClick = { subtitle ->
-                            state.eventSink(RoomDetailsEvent.CopyToClipboard(subtitle))
-                        }
                     )
                 }
             }
@@ -184,7 +179,6 @@ fun RoomDetailsView(
             Spacer(Modifier.height(32.dp))
             MainActionsSection(
                 state = state,
-                onShareRoom = onShareRoom,
                 onInvitePeople = invitePeople,
                 onCall = onJoinCallClick,
             )
@@ -255,7 +249,6 @@ fun RoomDetailsView(
                     PreferenceCategory {
                         MembersItem(
                             memberCount = state.memberCount,
-                            hasVerificationViolations = state.hasMemberVerificationViolations,
                             openRoomMemberList = openRoomMemberList,
                         )
                         if (state.canShowKnockRequests) {
@@ -283,7 +276,6 @@ fun RoomDetailsView(
                     state.dmOtherMemberDetailsState?.let { dmMemberDetails ->
                         PreferenceCategory {
                             ProfileItem(
-                                verificationState = dmMemberDetails.verificationState,
                                 onClick = { onProfileClick(dmMemberDetails.userId) }
                             )
                         }
@@ -309,21 +301,7 @@ fun RoomDetailsView(
                     )
                 }
             }
-            if (state.isEncrypted) {
-                PreferenceCategory(
-                    title = stringResource(R.string.screen_room_details_security_title)
-                ) {
-                    ListItem(
-                        leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.Lock())),
-                        content = {
-                            Text(stringResource(id = R.string.screen_room_details_encryption_enabled_title))
-                        },
-                        supportingContent = {
-                            Text(stringResource(id = R.string.screen_room_details_encryption_enabled_subtitle))
-                        },
-                    )
-                }
-            }
+            // Freeway has no encryption, so there is no encryption section.
             OtherActionsSection(
                 dmOtherMemberDetailsState = state.dmOtherMemberDetailsState,
                 canReportRoom = state.canReportRoom,
@@ -393,7 +371,6 @@ private fun RoomDetailsTopBar(
 @Composable
 private fun MainActionsSection(
     state: RoomDetailsState,
-    onShareRoom: () -> Unit,
     onInvitePeople: () -> Unit,
     onCall: (callIntent: CallIntent) -> Unit,
 ) {
@@ -446,14 +423,7 @@ private fun MainActionsSection(
                 onClick = onInvitePeople,
             )
         }
-        if (state.roomType is RoomDetailsType.Room) {
-            // Share CTA should be hidden for DMs
-            MainActionButton(
-                title = stringResource(CommonStrings.action_share),
-                imageVector = CompoundIcons.ShareAndroid(),
-                onClick = onShareRoom
-            )
-        }
+        // Freeway doesn't share room links, which contain the room ID.
     }
 }
 
@@ -462,11 +432,9 @@ private fun RoomHeaderSection(
     avatarUrl: String?,
     roomId: RoomId,
     roomName: String,
-    roomAlias: RoomAlias?,
     heroes: ImmutableList<MatrixUser>,
     isTombstoned: Boolean,
     openAvatarPreview: (url: String) -> Unit,
-    onSubtitleClick: (String) -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -506,16 +474,7 @@ private fun RoomHeaderSection(
             style = ElementTheme.typography.fontHeadingLgBold,
             textAlign = TextAlign.Center,
         )
-        if (roomAlias != null) {
-            Spacer(modifier = Modifier.height(12.dp))
-            Text(
-                modifier = Modifier.niceClickable { onSubtitleClick(roomAlias.value) },
-                text = roomAlias.value,
-                style = ElementTheme.typography.fontBodyLgRegular,
-                color = ElementTheme.colors.textSecondary,
-                textAlign = TextAlign.Center,
-            )
-        }
+        // Freeway doesn't show the room address.
         Spacer(modifier = Modifier.height(12.dp))
     }
 }
@@ -526,7 +485,6 @@ private fun DmHeaderSection(
     roomName: String,
     isTombstoned: Boolean,
     openAvatarPreview: (name: String, url: String) -> Unit,
-    onSubtitleClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -581,14 +539,7 @@ private fun DmHeaderSection(
                 modifier = Modifier.fillMaxWidth()
             )
         }
-        Spacer(modifier = Modifier.height(12.dp))
-        Text(
-            modifier = Modifier.niceClickable { onSubtitleClick(otherMember.userId.value) },
-            text = otherMember.userId.value,
-            style = ElementTheme.typography.fontBodyLgRegular,
-            color = ElementTheme.colors.textSecondary,
-            textAlign = TextAlign.Center,
-        )
+        // Freeway never shows the user ID.
         Spacer(modifier = Modifier.height(12.dp))
     }
 }
@@ -740,24 +691,11 @@ private fun FavoriteItem(
 
 @Composable
 private fun ProfileItem(
-    verificationState: UserProfileVerificationState,
     onClick: () -> Unit,
 ) {
     ListItem(
         leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.UserProfile())),
         content = { Text(stringResource(id = R.string.screen_room_details_profile_row_title)) },
-        trailingContent = when (verificationState) {
-            UserProfileVerificationState.VERIFIED -> ListItemContent.Icon(
-                iconSource = IconSource.Vector(CompoundIcons.Verified()),
-                tintColor = ElementTheme.colors.iconSuccessPrimary,
-            )
-            UserProfileVerificationState.VERIFICATION_VIOLATION -> ListItemContent.Icon(
-                iconSource = IconSource.Vector(CompoundIcons.ErrorSolid()),
-                tintColor = ElementTheme.colors.iconCriticalPrimary,
-            )
-            UserProfileVerificationState.UNKNOWN,
-            UserProfileVerificationState.UNVERIFIED -> null
-        },
         onClick = onClick,
     )
 }
@@ -765,20 +703,12 @@ private fun ProfileItem(
 @Composable
 private fun MembersItem(
     memberCount: Long,
-    hasVerificationViolations: Boolean,
     openRoomMemberList: () -> Unit,
 ) {
     ListItem(
         content = { Text(stringResource(CommonStrings.common_people)) },
         leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.User())),
-        trailingContent = if (hasVerificationViolations) {
-            ListItemContent.Icon(
-                iconSource = IconSource.Vector(CompoundIcons.ErrorSolid()),
-                tintColor = ElementTheme.colors.textCriticalPrimary,
-            )
-        } else {
-            ListItemContent.Text(memberCount.toString())
-        },
+        trailingContent = ListItemContent.Text(memberCount.toString()),
         onClick = openRoomMemberList,
     )
 }
@@ -936,7 +866,6 @@ private fun ContentToPreview(state: RoomDetailsState) {
         state = state,
         goBack = {},
         onActionClick = {},
-        onShareRoom = {},
         openRoomMemberList = {},
         openRoomNotificationSettings = {},
         invitePeople = {},

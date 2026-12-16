@@ -10,7 +10,6 @@ package io.element.android.features.roomdetails.impl.members.details
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import com.bumble.appyx.core.lifecycle.subscribe
 import com.bumble.appyx.core.modality.BuildContext
 import com.bumble.appyx.core.node.Node
@@ -27,7 +26,6 @@ import io.element.android.libraries.di.RoomScope
 import io.element.android.libraries.matrix.api.core.RoomId
 import io.element.android.libraries.matrix.api.core.UserId
 import io.element.android.libraries.matrix.api.notification.CallIntent
-import io.element.android.libraries.matrix.api.permalink.PermalinkBuilder
 import io.element.android.services.analytics.api.AnalyticsService
 
 @ContributesNode(RoomScope::class)
@@ -36,7 +34,6 @@ class RoomMemberDetailsNode(
     @Assisted buildContext: BuildContext,
     @Assisted plugins: List<Plugin>,
     private val analyticsService: AnalyticsService,
-    private val permalinkBuilder: PermalinkBuilder,
     presenterFactory: RoomMemberDetailsPresenter.Factory,
 ) : Node(buildContext, plugins = plugins) {
     data class RoomMemberDetailsInput(
@@ -46,7 +43,6 @@ class RoomMemberDetailsNode(
     private val inputs = inputs<RoomMemberDetailsInput>()
     private val callback = inputs<UserProfileNodeHelper.Callback>()
     private val presenter = presenterFactory.create(inputs.roomMemberId)
-    private val userProfileNodeHelper = UserProfileNodeHelper(inputs.roomMemberId)
 
     init {
         lifecycle.subscribe(
@@ -58,12 +54,6 @@ class RoomMemberDetailsNode(
 
     @Composable
     override fun View(modifier: Modifier) {
-        val context = LocalContext.current
-
-        fun onShareUser() {
-            userProfileNodeHelper.onShareUser(context, permalinkBuilder)
-        }
-
         fun navigateToRoom(roomId: RoomId) {
             callback.navigateToRoom(roomId)
         }
@@ -78,11 +68,9 @@ class RoomMemberDetailsNode(
             state = state,
             modifier = modifier,
             goBack = this::navigateUp,
-            onShareUser = ::onShareUser,
             onOpenDm = ::navigateToRoom,
             onStartCall = ::onStartCall,
             openAvatarPreview = callback::navigateToAvatarPreview,
-            onVerifyClick = callback::startVerifyUserFlow,
         )
     }
 }

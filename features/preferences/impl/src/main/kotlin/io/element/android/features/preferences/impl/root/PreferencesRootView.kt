@@ -8,7 +8,6 @@
 
 package io.element.android.features.preferences.impl.root
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -50,12 +49,14 @@ import io.element.android.libraries.designsystem.utils.snackbar.SnackbarHost
 import io.element.android.libraries.designsystem.utils.snackbar.rememberSnackbarHostState
 import io.element.android.libraries.emoji.api.picker.EmojiPickerRenderer
 import io.element.android.libraries.emoji.api.picker.NoOpEmojiPickerRenderer
+import io.element.android.libraries.freeway.FreewayLanguages
 import io.element.android.libraries.matrix.api.core.SessionId
 import io.element.android.libraries.matrix.api.user.MatrixUser
 import io.element.android.libraries.matrix.ui.components.switchaccount.AccountSwitchSection
 import io.element.android.libraries.testtags.TestTags
 import io.element.android.libraries.testtags.testTag
 import io.element.android.libraries.ui.strings.CommonStrings
+import io.element.android.libraries.freeway.R as FreewayR
 
 @Composable
 fun PreferencesRootView(
@@ -64,19 +65,14 @@ fun PreferencesRootView(
     onBackClick: () -> Unit,
     onAddAccountClick: () -> Unit,
     onSwitchToSession: (SessionId) -> Unit,
-    onOpenAnalytics: () -> Unit,
     onOpenMessageTextSize: () -> Unit,
     onOpenLockScreenSettings: () -> Unit,
     onOpenAbout: () -> Unit,
-    onOpenDeveloperSettings: () -> Unit,
     onOpenMediaSettings: () -> Unit,
     onOpenLocationSettings: () -> Unit,
-    onOpenLabs: () -> Unit,
     onEditProfileClick: (MatrixUser) -> Unit,
-    onSecureBackupClick: () -> Unit,
-    onManageAccountClick: (url: String) -> Unit,
-    onLinkNewDeviceClick: () -> Unit,
-    onOpenRageShake: () -> Unit,
+    onUsernameClick: () -> Unit,
+    onLanguageClick: () -> Unit,
     onModerationAndSafetyClick: () -> Unit,
     onOpenNotificationSettings: () -> Unit,
     onSignOutClick: () -> Unit,
@@ -99,6 +95,7 @@ fun PreferencesRootView(
                         onEditProfileClick(state.myUser)
                     },
                 matrixUser = state.myUser,
+                username = state.username,
             )
             if (state.userStatusState != null) {
                 UserStatusSection(
@@ -117,13 +114,14 @@ fun PreferencesRootView(
                 thickness = 8.dp,
                 color = ElementTheme.colors.bgSubtleSecondary,
             )
+            FreewaySection(
+                state = state,
+                onUsernameClick = onUsernameClick,
+                onLanguageClick = onLanguageClick,
+            )
             // Account settings section
             PreferencesAccountView(
                 state = state.preferencesAccountState,
-                onSecureBackupClick = onSecureBackupClick,
-                onManageAccountClick = onManageAccountClick,
-                onLinkNewDeviceClick = onLinkNewDeviceClick,
-                onOpenRageShake = onOpenRageShake,
                 onModerationAndSafetyClick = onModerationAndSafetyClick,
                 onOpenNotificationSettings = onOpenNotificationSettings,
                 onSignOutClick = onSignOutClick,
@@ -139,20 +137,11 @@ fun PreferencesRootView(
             )
             // General section
             GeneralSection(
-                state = state,
                 onOpenAbout = onOpenAbout,
-                onOpenAnalytics = onOpenAnalytics,
-                onOpenDeveloperSettings = onOpenDeveloperSettings,
-                onOpenLabs = onOpenLabs,
             )
             // Version
             Footer(
                 version = state.version,
-                onClick = if (!state.showDeveloperSettings) {
-                    { state.eventSink(PreferencesRootEvent.OnVersionInfoClick) }
-                } else {
-                    null
-                }
             )
         }
         state.userStatusState?.let {
@@ -257,67 +246,60 @@ private fun AppSettingsSection(
 }
 
 @Composable
-private fun ColumnScope.GeneralSection(
+private fun ColumnScope.FreewaySection(
     state: PreferencesRootState,
+    onUsernameClick: () -> Unit,
+    onLanguageClick: () -> Unit,
+) {
+    ListItem(
+        content = { Text(stringResource(id = FreewayR.string.freeway_username_title)) },
+        leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.UserProfile())),
+        trailingContent = state.username?.let { ListItemContent.Text("@$it") },
+        onClick = onUsernameClick,
+    )
+    ListItem(
+        content = { Text(stringResource(id = FreewayR.string.freeway_translation_language)) },
+        leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.Translate())),
+        trailingContent = ListItemContent.Text(
+            if (state.language == FreewayLanguages.AUTOMATIC) {
+                stringResource(id = FreewayR.string.freeway_translation_language_automatic)
+            } else {
+                FreewayLanguages.flaggedName(state.language)
+            }
+        ),
+        onClick = onLanguageClick,
+    )
+    HorizontalDivider()
+}
+
+// Freeway has no analytics, labs or developer options.
+@Composable
+private fun ColumnScope.GeneralSection(
     onOpenAbout: () -> Unit,
-    onOpenAnalytics: () -> Unit,
-    onOpenLabs: () -> Unit,
-    onOpenDeveloperSettings: () -> Unit,
 ) {
     HorizontalDivider(
         thickness = 1.dp,
         color = ElementTheme.colors.bgSubtleSecondary,
     )
-    if (state.showAnalyticsSettings) {
-        ListItem(
-            content = { Text(stringResource(id = CommonStrings.common_analytics)) },
-            leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.Chart())),
-            onClick = onOpenAnalytics,
-        )
-    }
-    if (state.showLabsItem) {
-        ListItem(
-            content = { Text(stringResource(id = R.string.screen_labs_title)) },
-            leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.Labs())),
-            onClick = onOpenLabs,
-        )
-    }
     ListItem(
         content = { Text(stringResource(id = CommonStrings.common_about)) },
         leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.Info())),
         onClick = onOpenAbout,
     )
-    // Put developer settings at the end, so nothing bad happens if the user clicks 8 times to enable the entry
-    AnimatedVisibility(
-        visible = state.showDeveloperSettings,
-    ) {
-        DeveloperPreferencesView(onOpenDeveloperSettings)
-    }
 }
 
 @Composable
 private fun ColumnScope.Footer(
     version: String,
-    onClick: (() -> Unit)?,
 ) {
     Text(
         modifier = Modifier
             .align(Alignment.CenterHorizontally)
-            .clickable(enabled = onClick != null, onClick = onClick ?: {})
             .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 24.dp),
         textAlign = TextAlign.Center,
         text = version,
         style = ElementTheme.typography.fontBodySmRegular,
         color = ElementTheme.colors.textSecondary,
-    )
-}
-
-@Composable
-private fun DeveloperPreferencesView(onOpenDeveloperSettings: () -> Unit) {
-    ListItem(
-        content = { Text(stringResource(id = CommonStrings.common_developer_options)) },
-        leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.Code())),
-        onClick = onOpenDeveloperSettings
     )
 }
 
@@ -344,19 +326,14 @@ private fun ContentToPreview(state: PreferencesRootState) {
         onBackClick = {},
         onAddAccountClick = {},
         onSwitchToSession = {},
-        onOpenAnalytics = {},
-        onOpenDeveloperSettings = {},
         onOpenLocationSettings = {},
         onOpenMediaSettings = {},
-        onOpenLabs = {},
         onOpenAbout = {},
         onOpenMessageTextSize = {},
         onOpenLockScreenSettings = {},
         onEditProfileClick = {},
-        onSecureBackupClick = {},
-        onManageAccountClick = {},
-        onLinkNewDeviceClick = {},
-        onOpenRageShake = {},
+        onUsernameClick = {},
+        onLanguageClick = {},
         onModerationAndSafetyClick = {},
         onOpenNotificationSettings = {},
         onSignOutClick = {},

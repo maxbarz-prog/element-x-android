@@ -25,6 +25,7 @@ import io.element.android.compound.theme.ElementTheme
 import io.element.android.libraries.designsystem.preview.ElementPreview
 import io.element.android.libraries.designsystem.preview.PreviewsDayNight
 import io.element.android.libraries.designsystem.theme.components.Text
+import io.element.android.libraries.freeway.FreewayNames
 import io.element.android.libraries.matrix.api.core.UserId
 import io.element.android.libraries.matrix.api.timeline.item.event.ProfileDetails
 import io.element.android.libraries.matrix.ui.model.toEmojiText
@@ -46,17 +47,15 @@ fun SenderName(
             is ProfileDetails.Error,
             ProfileDetails.Pending,
             ProfileDetails.Unavailable -> {
-                MainText(text = senderId.value, mode = senderNameMode)
+                MainText(text = FreewayNames.localpart(senderId.value), mode = senderNameMode)
             }
             is ProfileDetails.Ready -> {
                 val displayName = senderProfile.displayName
                 if (displayName.isNullOrEmpty()) {
-                    MainText(text = senderId.value, mode = senderNameMode)
+                    MainText(text = FreewayNames.localpart(senderId.value), mode = senderNameMode)
                 } else {
                     MainText(text = displayName, mode = senderNameMode)
-                    if (senderProfile.displayNameAmbiguous) {
-                        SecondaryText(text = senderId.value, mode = senderNameMode)
-                    }
+                    // Freeway never shows the user ID, even to tell apart people with the same name.
                 }
                 val userStatus = senderProfile.displayedStatus
                 if (senderNameMode is SenderNameMode.Timeline && userStatus != null) {
@@ -104,31 +103,6 @@ private fun RowScope.MainText(
         text = text,
         style = style,
         color = color,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-    )
-}
-
-@Composable
-private fun RowScope.SecondaryText(
-    text: String,
-    mode: SenderNameMode,
-) {
-    val style = when (mode) {
-        is SenderNameMode.Timeline -> ElementTheme.typography.fontBodySmRegular
-        SenderNameMode.ActionList,
-        SenderNameMode.Reply -> ElementTheme.typography.fontBodyXsRegular
-    }
-    val modifier = when (mode) {
-        is SenderNameMode.Timeline -> Modifier.alignByBaseline()
-        SenderNameMode.ActionList,
-        SenderNameMode.Reply -> Modifier
-    }
-    Text(
-        modifier = modifier.clipToBounds(),
-        text = text,
-        style = style,
-        color = ElementTheme.colors.textSecondary,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
     )

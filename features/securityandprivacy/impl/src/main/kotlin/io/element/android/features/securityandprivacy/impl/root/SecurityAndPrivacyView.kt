@@ -39,7 +39,6 @@ import io.element.android.libraries.architecture.coverage.ExcludeFromCoverage
 import io.element.android.libraries.designsystem.components.async.AsyncActionView
 import io.element.android.libraries.designsystem.components.async.AsyncActionViewDefaults
 import io.element.android.libraries.designsystem.components.button.BackButton
-import io.element.android.libraries.designsystem.components.dialogs.ConfirmationDialog
 import io.element.android.libraries.designsystem.components.dialogs.SaveChangesDialog
 import io.element.android.libraries.designsystem.components.list.ListItemContent
 import io.element.android.libraries.designsystem.preview.ElementPreviewDark
@@ -109,17 +108,7 @@ fun SecurityAndPrivacyView(
                     },
                 )
             }
-            if (state.showEncryptionSection) {
-                EncryptionSection(
-                    isRoomEncrypted = state.editedSettings.isEncrypted,
-                    // encryption can't be disabled once enabled
-                    canToggleEncryption = !state.savedSettings.isEncrypted,
-                    onToggleEncryption = { state.eventSink(SecurityAndPrivacyEvent.ToggleEncryptionState) },
-                    showConfirmation = state.showEnableEncryptionConfirmation,
-                    onDismissConfirmation = { state.eventSink(SecurityAndPrivacyEvent.CancelEnableEncryption) },
-                    onConfirmEncryption = { state.eventSink(SecurityAndPrivacyEvent.ConfirmEnableEncryption) },
-                )
-            }
+            // Freeway has no encryption, so there is no encryption section.
             if (state.showHistoryVisibilitySection) {
                 HistoryVisibilitySection(
                     editedOption = state.editedSettings.historyVisibility,
@@ -368,41 +357,6 @@ private fun RoomAddressSection(
                     )
                 }
             }
-        )
-    }
-}
-
-@Composable
-private fun EncryptionSection(
-    isRoomEncrypted: Boolean,
-    canToggleEncryption: Boolean,
-    showConfirmation: Boolean,
-    onToggleEncryption: () -> Unit,
-    onConfirmEncryption: () -> Unit,
-    onDismissConfirmation: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    SecurityAndPrivacySection(
-        title = stringResource(R.string.screen_security_and_privacy_encryption_section_header),
-        modifier = modifier,
-    ) {
-        ListItem(
-            content = { Text(text = stringResource(R.string.screen_security_and_privacy_encryption_toggle_title)) },
-            supportingContent = { Text(text = stringResource(R.string.screen_security_and_privacy_encryption_section_footer)) },
-            trailingContent = ListItemContent.Switch(
-                checked = isRoomEncrypted,
-                enabled = canToggleEncryption,
-            ),
-            onClick = if (canToggleEncryption) onToggleEncryption else null
-        )
-    }
-    if (showConfirmation) {
-        ConfirmationDialog(
-            title = stringResource(R.string.screen_security_and_privacy_enable_encryption_alert_title),
-            content = stringResource(R.string.screen_security_and_privacy_enable_encryption_alert_description),
-            submitText = stringResource(R.string.screen_security_and_privacy_enable_encryption_alert_confirm_button_title),
-            onSubmitClick = onConfirmEncryption,
-            onDismiss = onDismissConfirmation,
         )
     }
 }

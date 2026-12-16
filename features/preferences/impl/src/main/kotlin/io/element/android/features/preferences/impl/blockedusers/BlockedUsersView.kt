@@ -8,7 +8,7 @@
 
 package io.element.android.features.preferences.impl.blockedusers
 
-import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -63,7 +63,6 @@ fun BlockedUsersView(
                     BlockedUserItem(
                         matrixUser = matrixUser,
                         onClick = { state.eventSink(BlockedUsersEvent.Unblock(it)) },
-                        onLongClick = { state.eventSink(BlockedUsersEvent.CopyToClipboard(it)) },
                     )
                 }
             }
@@ -110,13 +109,11 @@ fun BlockedUsersView(
 private fun BlockedUserItem(
     matrixUser: MatrixUser,
     onClick: (UserId) -> Unit,
-    onLongClick: (UserId) -> Unit,
 ) {
+    // Freeway doesn't offer copying the user ID.
     MatrixUserRow(
-        modifier = Modifier.combinedClickable(
+        modifier = Modifier.clickable(
             onClick = { onClick(matrixUser.userId) },
-            onLongClick = { onLongClick(matrixUser.userId) },
-            onLongClickLabel = stringResource(CommonStrings.action_copy),
         ),
         matrixUser = matrixUser,
     )

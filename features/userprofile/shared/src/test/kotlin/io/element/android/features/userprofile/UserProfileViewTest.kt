@@ -18,17 +18,14 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runAndroidComposeUiTest
 import io.element.android.features.userprofile.api.UserProfileEvent
 import io.element.android.features.userprofile.api.UserProfileState
-import io.element.android.features.userprofile.api.UserProfileVerificationState
 import io.element.android.features.userprofile.shared.R
 import io.element.android.features.userprofile.shared.UserProfileView
 import io.element.android.features.userprofile.shared.aUserProfileState
 import io.element.android.libraries.architecture.AsyncData
 import io.element.android.libraries.matrix.api.core.RoomId
-import io.element.android.libraries.matrix.api.core.UserId
 import io.element.android.libraries.matrix.api.notification.CallIntent
 import io.element.android.libraries.matrix.test.AN_AVATAR_URL
 import io.element.android.libraries.matrix.test.A_ROOM_ID
-import io.element.android.libraries.matrix.test.A_USER_ID
 import io.element.android.libraries.matrix.test.A_USER_NAME
 import io.element.android.libraries.testtags.TestTags
 import io.element.android.libraries.ui.strings.CommonStrings
@@ -38,7 +35,6 @@ import io.element.android.tests.testutils.EnsureNeverCalledWithTwoParams
 import io.element.android.tests.testutils.EventsRecorder
 import io.element.android.tests.testutils.clickOn
 import io.element.android.tests.testutils.ensureCalledOnce
-import io.element.android.tests.testutils.ensureCalledOnceWithParam
 import io.element.android.tests.testutils.ensureCalledOnceWithTwoParams
 import io.element.android.tests.testutils.pressBack
 import io.element.android.tests.testutils.robolectric.RobolectricTest
@@ -75,16 +71,6 @@ class UserProfileViewTest : RobolectricTest() {
             openAvatarPreview = callback,
         )
         onNode(hasTestTag(TestTags.memberDetailAvatar.value)).performClick()
-    }
-
-    @Test
-    fun `on Share clicked - the expected callback is called`() = runAndroidComposeUiTest {
-        ensureCalledOnce { callback ->
-            setUserProfileView(
-                onShareUser = callback,
-            )
-            clickOn(CommonStrings.action_share)
-        }
     }
 
     @Test
@@ -208,39 +194,24 @@ class UserProfileViewTest : RobolectricTest() {
         clickOn(CommonStrings.action_cancel)
         eventsRecorder.assertSingle(UserProfileEvent.ClearConfirmationDialog)
     }
-
-    @Test
-    fun `on verify user clicked - the right callback is called`() = runAndroidComposeUiTest {
-        ensureCalledOnceWithParam(A_USER_ID) { callback ->
-            setUserProfileView(
-                state = aUserProfileState(userId = A_USER_ID, verificationState = UserProfileVerificationState.UNVERIFIED),
-                onVerifyClick = callback,
-            )
-            clickOn(CommonStrings.common_verify_user)
-        }
-    }
 }
 
 private fun AndroidComposeUiTest<ComponentActivity>.setUserProfileView(
     state: UserProfileState = aUserProfileState(
         eventSink = EventsRecorder(expectEvents = false),
     ),
-    onShareUser: () -> Unit = EnsureNeverCalled(),
     onDmStarted: (RoomId) -> Unit = EnsureNeverCalledWithParam(),
     onStartCall: (RoomId, CallIntent) -> Unit = EnsureNeverCalledWithTwoParams(),
-    onVerifyClick: (UserId) -> Unit = EnsureNeverCalledWithParam(),
     goBack: () -> Unit = EnsureNeverCalled(),
     openAvatarPreview: (String, String) -> Unit = EnsureNeverCalledWithTwoParams(),
 ) {
     setContent {
         UserProfileView(
             state = state,
-            onShareUser = onShareUser,
             onOpenDm = onDmStarted,
             onStartCall = onStartCall,
             goBack = goBack,
             openAvatarPreview = openAvatarPreview,
-            onVerifyClick = onVerifyClick,
         )
     }
 }

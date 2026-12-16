@@ -22,6 +22,10 @@ import kotlinx.collections.immutable.ImmutableList
 
 data class PreferencesRootState(
     val myUser: MatrixUser,
+    /** The Freeway username, without the `@`, once loaded. */
+    val username: String?,
+    /** The reading language code, or [io.element.android.libraries.freeway.FreewayLanguages.AUTOMATIC]. */
+    val language: String,
     val theme: ThemeOption,
     val messageTextSize: Int,
     val preferencesAccountState: PreferencesAccountState,

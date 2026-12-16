@@ -52,17 +52,6 @@ class RoomDetailsViewTest : RobolectricTest() {
     }
 
     @Test
-    fun `click on share invokes expected callback`() = runAndroidComposeUiTest {
-        ensureCalledOnce { callback ->
-            setRoomDetailView(
-                onShareRoom = callback,
-            )
-            clickOn(CommonStrings.action_share)
-        }
-    }
-
-    @Config(qualifiers = "h1024dp")
-    @Test
     fun `click on room members invokes expected callback`() = runAndroidComposeUiTest {
         ensureCalledOnce { callback ->
             setRoomDetailView(
@@ -367,7 +356,6 @@ private fun AndroidComposeUiTest<ComponentActivity>.setRoomDetailView(
     ),
     goBack: () -> Unit = EnsureNeverCalled(),
     onActionClick: (RoomDetailsAction) -> Unit = EnsureNeverCalledWithParam(),
-    onShareRoom: () -> Unit = EnsureNeverCalled(),
     openRoomMemberList: () -> Unit = EnsureNeverCalled(),
     openRoomNotificationSettings: () -> Unit = EnsureNeverCalled(),
     invitePeople: () -> Unit = EnsureNeverCalled(),
@@ -387,7 +375,6 @@ private fun AndroidComposeUiTest<ComponentActivity>.setRoomDetailView(
             state = state,
             goBack = goBack,
             onActionClick = onActionClick,
-            onShareRoom = onShareRoom,
             openRoomMemberList = openRoomMemberList,
             openRoomNotificationSettings = openRoomNotificationSettings,
             invitePeople = invitePeople,

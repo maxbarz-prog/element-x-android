@@ -10,11 +10,10 @@ package io.element.android.libraries.matrix.ui.model
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.ui.res.stringResource
 import io.element.android.libraries.designsystem.components.avatar.AvatarData
 import io.element.android.libraries.designsystem.components.avatar.AvatarSize
+import io.element.android.libraries.freeway.FreewayNames
 import io.element.android.libraries.matrix.api.user.MatrixUser
-import io.element.android.libraries.ui.strings.CommonStrings
 
 fun MatrixUser.getAvatarData(size: AvatarSize) = AvatarData(
     id = userId.value,
@@ -25,17 +24,13 @@ fun MatrixUser.getAvatarData(size: AvatarSize) = AvatarData(
 )
 
 fun MatrixUser.getBestName(): String {
-    return displayName?.takeIf { it.isNotEmpty() } ?: userId.value
+    // Freeway never shows full user IDs.
+    return displayName?.takeIf { it.isNotEmpty() } ?: FreewayNames.localpart(userId.value)
 }
 
+// Freeway never shows full user IDs, so this is the best name only.
 @Composable
 @ReadOnlyComposable
 fun MatrixUser.getFullName(): String {
-    return displayName.let { name ->
-        if (name.isNullOrBlank()) {
-            userId.value
-        } else {
-            stringResource(CommonStrings.common_name_and_id, name, userId.value)
-        }
-    }
+    return getBestName()
 }

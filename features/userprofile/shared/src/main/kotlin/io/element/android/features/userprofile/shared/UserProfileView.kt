@@ -20,28 +20,22 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
-import io.element.android.compound.tokens.generated.CompoundIcons
 import io.element.android.features.startchat.api.ConfirmingStartDmWithMatrixUser
 import io.element.android.features.userprofile.api.UserProfileEvent
 import io.element.android.features.userprofile.api.UserProfileState
-import io.element.android.features.userprofile.api.UserProfileVerificationState
 import io.element.android.features.userprofile.shared.blockuser.BlockUserDialogs
 import io.element.android.features.userprofile.shared.blockuser.BlockUserSection
 import io.element.android.libraries.designsystem.components.async.AsyncActionView
 import io.element.android.libraries.designsystem.components.async.AsyncActionViewDefaults
 import io.element.android.libraries.designsystem.components.button.BackButton
-import io.element.android.libraries.designsystem.components.list.ListItemContent
 import io.element.android.libraries.designsystem.preview.ElementPreview
 import io.element.android.libraries.designsystem.preview.PreviewsDayNight
-import io.element.android.libraries.designsystem.theme.components.IconSource
-import io.element.android.libraries.designsystem.theme.components.ListItem
 import io.element.android.libraries.designsystem.theme.components.Scaffold
-import io.element.android.libraries.designsystem.theme.components.Text
 import io.element.android.libraries.designsystem.theme.components.TopAppBar
 import io.element.android.libraries.designsystem.utils.snackbar.SnackbarHost
 import io.element.android.libraries.designsystem.utils.snackbar.rememberSnackbarHostState
+import io.element.android.libraries.freeway.FreewayNames
 import io.element.android.libraries.matrix.api.core.RoomId
-import io.element.android.libraries.matrix.api.core.UserId
 import io.element.android.libraries.matrix.api.notification.CallIntent
 import io.element.android.libraries.matrix.ui.components.CreateDmConfirmationBottomSheet
 import io.element.android.libraries.ui.strings.CommonStrings
@@ -49,12 +43,10 @@ import io.element.android.libraries.ui.strings.CommonStrings
 @Composable
 fun UserProfileView(
     state: UserProfileState,
-    onShareUser: () -> Unit,
     onOpenDm: (RoomId) -> Unit,
     onStartCall: (RoomId, CallIntent) -> Unit,
     goBack: () -> Unit,
     openAvatarPreview: (username: String, url: String) -> Unit,
-    onVerifyClick: (UserId) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val snackbarHostState = rememberSnackbarHostState(snackbarMessage = state.snackbarMessage)
@@ -75,26 +67,19 @@ fun UserProfileView(
                 avatarUrl = state.avatarUrl,
                 userId = state.userId,
                 userName = state.userName,
-                verificationState = state.verificationState,
                 displayedStatus = state.displayedStatus,
                 openAvatarPreview = { avatarUrl ->
-                    openAvatarPreview(state.userName ?: state.userId.value, avatarUrl)
+                    openAvatarPreview(state.userName ?: FreewayNames.localpart(state.userId.value), avatarUrl)
                 },
-                onUserIdClick = {
-                    state.eventSink(UserProfileEvent.CopyToClipboard(state.userId.value))
-                },
-                withdrawVerificationClick = { state.eventSink(UserProfileEvent.WithdrawVerification) },
             )
             UserProfileMainActionsSection(
                 isCurrentUser = state.isCurrentUser,
                 canCall = state.canCall,
-                onShareUser = onShareUser,
                 onStartDM = { state.eventSink(UserProfileEvent.StartDM) },
                 onCall = { intent -> state.dmRoomId?.let { onStartCall(it, intent) } }
             )
             Spacer(modifier = Modifier.height(26.dp))
             if (!state.isCurrentUser) {
-                VerifyUserSection(state, onVerifyClick = { onVerifyClick(state.userId) })
                 BlockUserSection(state)
                 BlockUserDialogs(state)
             }
@@ -128,20 +113,6 @@ fun UserProfileView(
     }
 }
 
-@Composable
-private fun VerifyUserSection(
-    state: UserProfileState,
-    onVerifyClick: () -> Unit,
-) {
-    if (state.verificationState == UserProfileVerificationState.UNVERIFIED) {
-        ListItem(
-            content = { Text(stringResource(CommonStrings.common_verify_user)) },
-            leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.Lock())),
-            onClick = onVerifyClick,
-        )
-    }
-}
-
 @PreviewsDayNight
 @Composable
 internal fun UserProfileViewPreview(
@@ -149,11 +120,9 @@ internal fun UserProfileViewPreview(
 ) = ElementPreview {
     UserProfileView(
         state = state,
-        onShareUser = {},
         goBack = {},
         onOpenDm = {},
         onStartCall = { _, _ -> },
         openAvatarPreview = { _, _ -> },
-        onVerifyClick = {},
     )
 }

@@ -30,6 +30,7 @@ import io.element.android.features.preferences.impl.analytics.AnalyticsSettingsN
 import io.element.android.features.preferences.impl.blockedusers.BlockedUsersNode
 import io.element.android.features.preferences.impl.developer.DeveloperSettingsNode
 import io.element.android.features.preferences.impl.labs.LabsNode
+import io.element.android.features.preferences.impl.language.LanguageNode
 import io.element.android.features.preferences.impl.location.LocationSettingsNode
 import io.element.android.features.preferences.impl.media.MediaSettingsNode
 import io.element.android.features.preferences.impl.messagetextsize.MessageTextSizeNode
@@ -38,6 +39,7 @@ import io.element.android.features.preferences.impl.notifications.NotificationSe
 import io.element.android.features.preferences.impl.notifications.edit.EditDefaultNotificationSettingNode
 import io.element.android.features.preferences.impl.root.PreferencesRootNode
 import io.element.android.features.preferences.impl.user.editprofile.EditUserProfileNode
+import io.element.android.features.preferences.impl.username.ChangeUsernameNode
 import io.element.android.libraries.architecture.BackstackWithOverlayBox
 import io.element.android.libraries.architecture.BaseFlowNode
 import io.element.android.libraries.architecture.appyx.canPop
@@ -138,6 +140,12 @@ class PreferencesFlowNode(
 
         @Parcelize
         data object OssLicenses : NavTarget
+
+        @Parcelize
+        data object Username : NavTarget
+
+        @Parcelize
+        data object Language : NavTarget
     }
 
     private val callback: PreferencesEntryPoint.Callback = callback()
@@ -184,6 +192,14 @@ class PreferencesFlowNode(
 
                     override fun navigateToLabs() {
                         backstack.push(NavTarget.Labs)
+                    }
+
+                    override fun navigateToUsername() {
+                        backstack.push(NavTarget.Username)
+                    }
+
+                    override fun navigateToLanguage() {
+                        backstack.push(NavTarget.Language)
                     }
 
                     override fun navigateToBugReport() {
@@ -400,6 +416,12 @@ class PreferencesFlowNode(
             }
             NavTarget.AccountDeactivation -> {
                 accountDeactivationEntryPoint.createNode(this, buildContext)
+            }
+            NavTarget.Username -> {
+                createNode<ChangeUsernameNode>(buildContext)
+            }
+            NavTarget.Language -> {
+                createNode<LanguageNode>(buildContext)
             }
         }
     }

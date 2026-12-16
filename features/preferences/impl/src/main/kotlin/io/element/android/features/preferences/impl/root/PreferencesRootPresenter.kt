@@ -24,11 +24,14 @@ import io.element.android.features.preferences.impl.account.PreferencesAccountSt
 import io.element.android.features.preferences.impl.userstatus.UserStatusState
 import io.element.android.features.preferences.impl.utils.ShowDeveloperSettingsProvider
 import io.element.android.libraries.architecture.Presenter
+import io.element.android.libraries.core.extensions.runCatchingExceptions
 import io.element.android.libraries.designsystem.utils.snackbar.SnackbarDispatcher
 import io.element.android.libraries.designsystem.utils.snackbar.collectSnackbarMessageAsState
 import io.element.android.libraries.di.annotations.SessionCoroutineScope
 import io.element.android.libraries.featureflag.api.FeatureFlagService
 import io.element.android.libraries.featureflag.api.FeatureFlags
+import io.element.android.libraries.freeway.FreewayLanguages
+import io.element.android.libraries.freeway.FreewayUsernames
 import io.element.android.libraries.matrix.api.MatrixClient
 import io.element.android.libraries.matrix.api.MatrixClientProvider
 import io.element.android.libraries.matrix.api.core.SessionId
@@ -78,6 +81,13 @@ class PreferencesRootPresenter(
             // Force a refresh of the profile
             matrixClient.getUserProfile()
         }
+        val username by FreewayUsernames.myUsername.collectAsState()
+        LaunchedEffect(Unit) {
+            FreewayUsernames.refresh()
+        }
+        // Read again each time the screen is shown, e.g. when coming back from the language screen.
+        // Freeway isn't set up in unit tests, hence the fallback.
+        val language = remember { runCatchingExceptions { FreewayLanguages.stored }.getOrDefault(FreewayLanguages.AUTOMATIC) }
         val preferencesAccountState = preferencesAccountPresenter.present()
         val isMultiAccountEnabled by remember {
             featureFlagService.isFeatureEnabledFlow(FeatureFlags.MultiAccount)
@@ -163,6 +173,8 @@ class PreferencesRootPresenter(
 
         return PreferencesRootState(
             myUser = matrixUser.value,
+            username = username,
+            language = language,
             userStatusState = userStatusState,
             preferencesAccountState = preferencesAccountState,
             theme = themeOption,

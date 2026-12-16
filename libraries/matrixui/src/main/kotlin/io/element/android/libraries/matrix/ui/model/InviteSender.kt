@@ -17,9 +17,10 @@ import androidx.compose.ui.text.font.FontWeight
 import io.element.android.compound.theme.ElementTheme
 import io.element.android.libraries.designsystem.components.avatar.AvatarData
 import io.element.android.libraries.designsystem.components.avatar.AvatarSize
+import io.element.android.libraries.freeway.FreewayNames
 import io.element.android.libraries.matrix.api.core.UserId
 import io.element.android.libraries.matrix.api.room.RoomMember
-import io.element.android.libraries.matrix.ui.R
+import io.element.android.libraries.freeway.R as FreewayR
 
 data class InviteSender(
     val userId: UserId,
@@ -30,8 +31,9 @@ data class InviteSender(
     @Composable
     @ReadOnlyComposable
     fun annotatedString(): AnnotatedString {
-        val text = stringResource(R.string.screen_invites_invited_you, displayName, userId.value)
-        val senderNameStart = stringResource(R.string.screen_invites_invited_you).indexOf($$"%1$s")
+        // Freeway never shows the inviter's user ID.
+        val text = stringResource(FreewayR.string.freeway_invited_you, displayName)
+        val senderNameStart = stringResource(FreewayR.string.freeway_invited_you).indexOf($$"%1$s")
         return AnnotatedString(
             text = text,
             spanStyles = listOf(
@@ -50,7 +52,7 @@ data class InviteSender(
 
 fun RoomMember.toInviteSender() = InviteSender(
     userId = userId,
-    displayName = displayName.orEmpty(),
+    displayName = displayName?.takeIf { it.isNotEmpty() } ?: FreewayNames.localpart(userId.value),
     avatarData = getAvatarData(size = AvatarSize.InviteSender),
     membershipChangeReason = membershipChangeReason
 )

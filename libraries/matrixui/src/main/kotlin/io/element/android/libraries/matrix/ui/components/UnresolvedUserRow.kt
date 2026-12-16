@@ -31,6 +31,7 @@ import io.element.android.libraries.designsystem.components.avatar.AvatarType
 import io.element.android.libraries.designsystem.preview.ElementThemedPreview
 import io.element.android.libraries.designsystem.theme.components.Icon
 import io.element.android.libraries.designsystem.theme.components.Text
+import io.element.android.libraries.freeway.FreewayNames
 import io.element.android.libraries.matrix.ui.model.getAvatarData
 import io.element.android.libraries.ui.strings.CommonStrings
 
@@ -58,7 +59,7 @@ fun UnresolvedUserRow(
         ) {
             // ID
             Text(
-                text = id,
+                text = FreewayNames.localpart(id),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 color = if (enabled) ElementTheme.colors.textPrimary else ElementTheme.colors.textDisabled,

@@ -8,13 +8,10 @@
 
 package io.element.android.features.roomdetails.impl
 
-import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.lifecycleScope
 import com.bumble.appyx.core.lifecycle.subscribe
 import com.bumble.appyx.core.modality.BuildContext
 import com.bumble.appyx.core.node.Node
@@ -24,18 +21,12 @@ import dev.zacsweers.metro.AssistedInject
 import im.vector.app.features.analytics.plan.MobileScreen
 import io.element.android.annotations.ContributesNode
 import io.element.android.features.leaveroom.api.LeaveRoomRenderer
-import io.element.android.libraries.androidutils.system.startSharePlainTextIntent
 import io.element.android.libraries.architecture.appyx.launchMolecule
 import io.element.android.libraries.architecture.callback
 import io.element.android.libraries.di.RoomScope
 import io.element.android.libraries.matrix.api.core.UserId
 import io.element.android.libraries.matrix.api.notification.CallIntent
-import io.element.android.libraries.matrix.api.room.BaseRoom
 import io.element.android.services.analytics.api.AnalyticsService
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.launch
-import timber.log.Timber
-import io.element.android.libraries.androidutils.R as AndroidUtilsR
 
 @ContributesNode(RoomScope::class)
 @AssistedInject
@@ -43,7 +34,6 @@ class RoomDetailsNode(
     @Assisted buildContext: BuildContext,
     @Assisted plugins: List<Plugin>,
     presenterFactory: RoomDetailsPresenter.Factory,
-    private val room: BaseRoom,
     private val analyticsService: AnalyticsService,
     private val leaveRoomRenderer: LeaveRoomRenderer,
 ) : Node(buildContext, plugins = plugins), RoomDetailsNavigator {
@@ -77,21 +67,6 @@ class RoomDetailsNode(
         )
     }
 
-    private fun CoroutineScope.onShareRoom(context: Context) = launch {
-        room.getPermalink()
-            .onSuccess { permalink ->
-                context.startSharePlainTextIntent(
-                    activityResultLauncher = null,
-                    chooserTitle = context.getString(R.string.screen_room_details_share_room_title),
-                    text = permalink,
-                    noActivityFoundMessage = context.getString(AndroidUtilsR.string.error_no_compatible_app_found)
-                )
-            }
-            .onFailure {
-                Timber.e(it)
-            }
-    }
-
     private val stateFlow = launchMolecule { presenter.present() }
 
     fun onNewOwnersSelected() {
@@ -100,12 +75,7 @@ class RoomDetailsNode(
 
     @Composable
     override fun View(modifier: Modifier) {
-        val context = LocalContext.current
         val state by stateFlow.collectAsState()
-
-        fun onShareRoom() {
-            lifecycleScope.onShareRoom(context)
-        }
 
         fun onActionClick(action: RoomDetailsAction) {
             when (action) {
@@ -123,7 +93,6 @@ class RoomDetailsNode(
             modifier = modifier,
             goBack = ::navigateUp,
             onActionClick = ::onActionClick,
-            onShareRoom = ::onShareRoom,
             openRoomMemberList = callback::navigateToRoomMemberList,
             openRoomNotificationSettings = callback::navigateToRoomNotificationSettings,
             invitePeople = callback::navigateToInviteMembers,

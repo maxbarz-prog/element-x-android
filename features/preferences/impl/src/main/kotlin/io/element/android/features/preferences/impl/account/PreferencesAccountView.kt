@@ -16,7 +16,6 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import io.element.android.compound.tokens.generated.CompoundIcons
 import io.element.android.features.preferences.impl.R
 import io.element.android.libraries.designsystem.components.list.ListItemContent
-import io.element.android.libraries.designsystem.components.preferences.PreferenceCategory
 import io.element.android.libraries.designsystem.preview.ElementPreview
 import io.element.android.libraries.designsystem.preview.PreviewsDayNight
 import io.element.android.libraries.designsystem.theme.components.HorizontalDivider
@@ -25,37 +24,26 @@ import io.element.android.libraries.designsystem.theme.components.ListItem
 import io.element.android.libraries.designsystem.theme.components.ListItemStyle
 import io.element.android.libraries.designsystem.theme.components.Text
 import io.element.android.libraries.ui.strings.CommonStrings
+import io.element.android.libraries.freeway.R as FreewayR
 
 @Composable
 fun PreferencesAccountView(
     state: PreferencesAccountState,
-    onSecureBackupClick: () -> Unit,
-    onManageAccountClick: (url: String) -> Unit,
-    onLinkNewDeviceClick: () -> Unit,
-    onOpenRageShake: () -> Unit,
     onModerationAndSafetyClick: () -> Unit,
     onOpenNotificationSettings: () -> Unit,
     onSignOutClick: () -> Unit,
     onDeactivateClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // Freeway has no account management page, linked devices, encryption or bug reports, so those rows are gone.
     Column(modifier = modifier) {
-        // 'Account settings' section
-        ManageAccountSection(
-            state = state,
-            onManageAccountClick = onManageAccountClick,
-            onLinkNewDeviceClick = onLinkNewDeviceClick,
-        )
         OtherSettingsSection(
-            state = state,
             onOpenNotificationSettings = onOpenNotificationSettings,
-            onSecureBackupClick = onSecureBackupClick,
         )
         // General section
         GeneralSection(
             state = state,
             onModerationAndSafetyClick = onModerationAndSafetyClick,
-            onOpenRageShake = onOpenRageShake,
             onSignOutClick = onSignOutClick,
             onDeactivateClick = onDeactivateClick,
         )
@@ -63,59 +51,20 @@ fun PreferencesAccountView(
 }
 
 @Composable
-private fun ManageAccountSection(
-    state: PreferencesAccountState,
-    onManageAccountClick: (url: String) -> Unit,
-    onLinkNewDeviceClick: () -> Unit,
-) {
-    PreferenceCategory(
-        title = stringResource(CommonStrings.common_account_settings),
-        showTopDivider = false,
-    ) {
-        state.accountManagementUrl?.let { url ->
-            ListItem(
-                content = { Text(stringResource(id = CommonStrings.action_manage_account_and_devices)) },
-                leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.UserProfile())),
-                trailingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.PopOut())),
-                onClick = { onManageAccountClick(url) },
-            )
-        }
-        if (state.showLinkNewDevice) {
-            ListItem(
-                content = { Text(stringResource(id = CommonStrings.common_link_new_device)) },
-                leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.Devices())),
-                onClick = onLinkNewDeviceClick,
-            )
-        }
-    }
-}
-
-@Composable
 private fun ColumnScope.OtherSettingsSection(
-    state: PreferencesAccountState,
     onOpenNotificationSettings: () -> Unit,
-    onSecureBackupClick: () -> Unit,
 ) {
     ListItem(
         content = { Text(stringResource(id = R.string.screen_notification_settings_title)) },
         leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.Notifications())),
         onClick = onOpenNotificationSettings,
     )
-    if (state.showSecureBackup) {
-        ListItem(
-            content = { Text(stringResource(id = CommonStrings.common_encryption)) },
-            leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.Key())),
-            trailingContent = ListItemContent.Badge.takeIf { state.showSecureBackupBadge },
-            onClick = onSecureBackupClick,
-        )
-    }
 }
 
 @Composable
 private fun ColumnScope.GeneralSection(
     state: PreferencesAccountState,
     onModerationAndSafetyClick: () -> Unit,
-    onOpenRageShake: () -> Unit,
     onSignOutClick: () -> Unit,
     onDeactivateClick: () -> Unit,
 ) {
@@ -125,24 +74,16 @@ private fun ColumnScope.GeneralSection(
         leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.Admin())),
         onClick = onModerationAndSafetyClick,
     )
-
-    if (state.canReportBug) {
-        ListItem(
-            content = { Text(stringResource(id = CommonStrings.common_report_a_problem)) },
-            leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.ChatProblem())),
-            onClick = onOpenRageShake,
-        )
-    }
     HorizontalDivider()
     ListItem(
-        content = { Text(stringResource(id = CommonStrings.action_signout)) },
+        content = { Text(stringResource(id = FreewayR.string.freeway_sign_out)) },
         leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.Close())),
         style = ListItemStyle.Destructive,
         onClick = onSignOutClick,
     )
     if (state.canDeactivateAccount) {
         ListItem(
-            content = { Text(stringResource(id = CommonStrings.action_delete_account)) },
+            content = { Text(stringResource(id = FreewayR.string.freeway_delete_account)) },
             leadingContent = ListItemContent.Icon(IconSource.Vector(CompoundIcons.Delete())),
             style = ListItemStyle.Destructive,
             onClick = onDeactivateClick,
@@ -157,10 +98,6 @@ internal fun PreferencesAccountViewPreview(@PreviewParameter(PreferencesAccountS
         PreferencesAccountView(
             state = state,
             onModerationAndSafetyClick = {},
-            onOpenRageShake = {},
-            onSecureBackupClick = {},
-            onManageAccountClick = {},
-            onLinkNewDeviceClick = {},
             onOpenNotificationSettings = {},
             onSignOutClick = {},
             onDeactivateClick = {},

@@ -136,7 +136,6 @@ private fun DeviceInfoRow(
 
 @Composable
 private fun AccountInfoCardUser(matrixUser: MatrixUser) {
-    val subtext = if (matrixUser.displayName.isNullOrEmpty()) null else matrixUser.userId.value
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -158,16 +157,7 @@ private fun AccountInfoCardUser(matrixUser: MatrixUser) {
                 color = ElementTheme.colors.textPrimary,
                 style = ElementTheme.typography.fontBodyLgMedium,
             )
-            // Id
-            if (subtext != null) {
-                Text(
-                    text = subtext,
-                    color = ElementTheme.colors.textSecondary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    style = ElementTheme.typography.fontBodyMdRegular,
-                )
-            }
+            // Freeway never shows the user ID.
         }
     }
 }
