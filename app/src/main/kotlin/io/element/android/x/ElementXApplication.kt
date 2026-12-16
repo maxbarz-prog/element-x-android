@@ -20,6 +20,8 @@ import io.element.android.call.ui.ElementCallActivity
 import io.element.android.features.rageshake.api.logs.ApplicationInfoLogger
 import io.element.android.libraries.architecture.bindings
 import io.element.android.libraries.di.DependencyInjectionGraphOwner
+import io.element.android.libraries.freeway.Freeway
+import io.element.android.libraries.sessionstorage.api.SessionStore
 import io.element.android.libraries.workmanager.api.di.MetroWorkerFactory
 import io.element.android.x.call.ElementCallActivityHostDelegate
 import io.element.android.x.di.AppBindings
@@ -46,6 +48,7 @@ class ElementXApplication private constructor(
         .build()
 
     @Inject lateinit var applicationInfoLogger: ApplicationInfoLogger
+    @Inject lateinit var sessionStore: SessionStore
 
     @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate() {
@@ -62,6 +65,8 @@ class ElementXApplication private constructor(
         bindings<ApplicationBindings>().inject(this)
         elementCallActivityHost.bind { bindings<AppBindings>().nativeCallScreenHost() }
         applicationInfoLogger.log()
+        // Freeway's services check the signed-in user's access token against the chat server.
+        Freeway.init(this) { sessionStore.getLatestSession()?.accessToken }
 
         // Disable the strict offset check for anchored draggable components, as it can cause issues with bottom sheets.
         // Remove once https://issuetracker.google.com/issues/477038695 is fixed.

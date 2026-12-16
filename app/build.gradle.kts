@@ -285,6 +285,8 @@ dependencies {
     allFeaturesImpl(project)
     implementation(projects.features.migration.api)
     implementation(projects.appnav)
+    implementation(projects.libraries.freeway)
+    implementation(projects.libraries.sessionStorage.api)
     implementation(projects.appconfig)
     implementation(projects.services.analytics.compose)
 
