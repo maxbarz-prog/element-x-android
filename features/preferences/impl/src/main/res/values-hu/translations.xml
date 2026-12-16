@@ -5,8 +5,8 @@
   <string name="full_screen_intent_banner_message_android">"Hogy sose maradjon le egyetlen fontos hívásról sem, a beállításokban engedélyezze a teljes képernyős értesítéseket, amikor a telefon zárolva van."</string>
   <string name="full_screen_intent_banner_title_android">"Fokozza a hívásélményét"</string>
   <string name="screen_advanced_settings_choose_distributor_dialog_title_android">"Válassza ki az értesítések fogadási módját"</string>
-  <string name="screen_advanced_settings_element_call_base_url">"Egyéni Element Call alapwebcím"</string>
-  <string name="screen_advanced_settings_element_call_base_url_description">"Egyéni alapwebcím beállítása az Element Callhoz."</string>
+  <string name="screen_advanced_settings_element_call_base_url">"Egyéni Freeway alapwebcím"</string>
+  <string name="screen_advanced_settings_element_call_base_url_description">"Egyéni alapwebcím beállítása az Freewayhoz."</string>
   <string name="screen_advanced_settings_element_call_base_url_validation_error">"Érvénytelen webcím, győződjön meg arról, hogy szerepel-e benne a protokoll (http/https), és hogy helyes-e a cím."</string>
   <string name="screen_advanced_settings_hide_invite_avatars_toggle_title">"Profilképek elrejtése a szobameghívókban"</string>
   <string name="screen_advanced_settings_labs">"Kísérletek"</string>
@@ -94,7 +94,7 @@ Ha folytatja, egyes beállítások megváltozhatnak."</string>
   <string name="screen_notification_settings_sound_custom_sound_button_title">"Egyedi hang…"</string>
   <string name="screen_notification_settings_sound_delete_sound_error_title">"Hiba a fájl törlésekor"</string>
   <string name="screen_notification_settings_sound_element_default">"Element alapértelmezett"</string>
-  <string name="screen_notification_settings_sound_element_fade">"Element Fade"</string>
+  <string name="screen_notification_settings_sound_element_fade">"Freeway Fade"</string>
   <string name="screen_notification_settings_sound_import_sound_error_title">"Hiba a fájl importálásakor"</string>
   <string name="screen_notification_settings_sound_preview_sound_error_title">"Probléma a riasztási hang előnézetekor"</string>
   <string name="screen_notification_settings_sound_section_title">"Hang"</string>

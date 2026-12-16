@@ -5,8 +5,8 @@
   <string name="full_screen_intent_banner_message_android">"Щоб ніколи не пропустити важливий виклик, змініть налаштування, щоб увімкнути повноекранні сповіщення, коли телефон заблоковано."</string>
   <string name="full_screen_intent_banner_title_android">"Покращуйте якість викликів"</string>
   <string name="screen_advanced_settings_choose_distributor_dialog_title_android">"Виберіть спосіб отримання сповіщень"</string>
-  <string name="screen_advanced_settings_element_call_base_url">"Користувацька URL-адреса Element Call"</string>
-  <string name="screen_advanced_settings_element_call_base_url_description">"Встановіть URL-адресу для Element Call."</string>
+  <string name="screen_advanced_settings_element_call_base_url">"Користувацька URL-адреса Freeway"</string>
+  <string name="screen_advanced_settings_element_call_base_url_description">"Встановіть URL-адресу для Freeway."</string>
   <string name="screen_advanced_settings_element_call_base_url_validation_error">"Неправильна URL-адреса. Переконайтеся, що ви вказали протокол (http/https) та правильну адресу."</string>
   <string name="screen_advanced_settings_hide_invite_avatars_toggle_title">"Сховати аватари у запитах на запрошення до кімнат"</string>
   <string name="screen_advanced_settings_labs">"Лабораторія"</string>

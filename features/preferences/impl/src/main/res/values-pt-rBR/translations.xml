@@ -5,8 +5,8 @@
   <string name="full_screen_intent_banner_message_android">"Para garantir que você nunca perca uma chamada importante, por favor altere as suas configurações para permitir notificações em tela cheia enquanto o seu celular estiver bloqueado."</string>
   <string name="full_screen_intent_banner_title_android">"Melhore a sua experiência de chamadas"</string>
   <string name="screen_advanced_settings_choose_distributor_dialog_title_android">"Escolha como receber notificações"</string>
-  <string name="screen_advanced_settings_element_call_base_url">"URL base do Element Call personalizada"</string>
-  <string name="screen_advanced_settings_element_call_base_url_description">"Defina uma URL base personalizada para o Element Call."</string>
+  <string name="screen_advanced_settings_element_call_base_url">"URL base do Freeway personalizada"</string>
+  <string name="screen_advanced_settings_element_call_base_url_description">"Defina uma URL base personalizada para o Freeway."</string>
   <string name="screen_advanced_settings_element_call_base_url_validation_error">"URL inválida, por favor verifique se o protocolo (http/https) está incluso e o endereço correto."</string>
   <string name="screen_advanced_settings_hide_invite_avatars_toggle_title">"Ocultar avatares em solicitações de convite para salas"</string>
   <string name="screen_advanced_settings_labs">"Experimentos"</string>

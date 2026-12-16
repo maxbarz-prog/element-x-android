@@ -3,8 +3,8 @@
   <string name="full_screen_intent_banner_message_android">"Per assegurar que mai et perdis una trucada important, canvia la configuració per permetre les notificacions en pantalla completa quan el telèfon està bloquejat."</string>
   <string name="full_screen_intent_banner_title_android">"Millora l\'experiència de les trucades"</string>
   <string name="screen_advanced_settings_choose_distributor_dialog_title_android">"Tria com vols rebre les notificacions"</string>
-  <string name="screen_advanced_settings_element_call_base_url">"URL base d\'Element Call personalitzat"</string>
-  <string name="screen_advanced_settings_element_call_base_url_description">"Estableix un URL base personalitzat d\'Element Call."</string>
+  <string name="screen_advanced_settings_element_call_base_url">"URL base d\'Freeway personalitzat"</string>
+  <string name="screen_advanced_settings_element_call_base_url_description">"Estableix un URL base personalitzat d\'Freeway."</string>
   <string name="screen_advanced_settings_element_call_base_url_validation_error">"URL invàlid, assegura\'t d\'incloure el protocol (http/https) i l\'adreça correctament."</string>
   <string name="screen_advanced_settings_media_compression_description">"Puja fotos i vídeos més ràpidament i redueix l\'ús de dades"</string>
   <string name="screen_advanced_settings_media_compression_title">"Optimitza qualitat de multimèdia"</string>

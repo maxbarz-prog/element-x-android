@@ -5,8 +5,8 @@
   <string name="full_screen_intent_banner_message_android">"Pentru a vă asigura că nu pierdeți niciodată un apel important, modificați setările pentru a permite notificări fullscreen atunci când telefonul este blocat."</string>
   <string name="full_screen_intent_banner_title_android">"Îmbunătățiți-vă experiența în timpul unui apel"</string>
   <string name="screen_advanced_settings_choose_distributor_dialog_title_android">"Alegeți cum doriți să primiți notificări"</string>
-  <string name="screen_advanced_settings_element_call_base_url">"URL de bază personalizat pentru Element Call"</string>
-  <string name="screen_advanced_settings_element_call_base_url_description">"Setați o adresă URL de bază personalizată pentru Element Call."</string>
+  <string name="screen_advanced_settings_element_call_base_url">"URL de bază personalizat pentru Freeway"</string>
+  <string name="screen_advanced_settings_element_call_base_url_description">"Setați o adresă URL de bază personalizată pentru Freeway."</string>
   <string name="screen_advanced_settings_element_call_base_url_validation_error">"URL invalid, asigurați-vă că includeți protocolul (http/https) și adresa corectă."</string>
   <string name="screen_advanced_settings_hide_invite_avatars_toggle_title">"Ascundeți avatarele din invitațiile pentru camere"</string>
   <string name="screen_advanced_settings_labs">"Laboratoare"</string>
@@ -95,7 +95,7 @@
   <string name="screen_notification_settings_sound_custom_sound_button_title">"Sunet personalizat…"</string>
   <string name="screen_notification_settings_sound_delete_sound_error_title">"Eroare la ștergerea fișierului"</string>
   <string name="screen_notification_settings_sound_element_default">"Element Implicit"</string>
-  <string name="screen_notification_settings_sound_element_fade">"Element Fade"</string>
+  <string name="screen_notification_settings_sound_element_fade">"Freeway Fade"</string>
   <string name="screen_notification_settings_sound_import_sound_error_title">"Eroare la importarea fișierului"</string>
   <string name="screen_notification_settings_sound_preview_sound_error_title">"Eroare la previzualizarea sunetului de alertă"</string>
   <string name="screen_notification_settings_sound_section_title">"Sunet"</string>

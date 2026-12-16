@@ -3,7 +3,7 @@
   <string name="screen_account_provider_signin_title">"%s(e)n saioa hastear zaude"</string>
   <string name="screen_change_account_provider_subtitle">"Erabili beste kontu-hornitzaile bat, hala nola zure zerbitzari pribatua edo laneko kontu bat."</string>
   <string name="screen_change_server_error_element_pro_required_action_android">"Google Play"</string>
-  <string name="screen_change_server_error_element_pro_required_title">"Element Pro behar da"</string>
+  <string name="screen_change_server_error_element_pro_required_title">"Freeway Pro behar da"</string>
   <string name="screen_change_server_error_no_sliding_sync_message">"Hautatutako kontu-hornitzailea ez da bateragarria Sliding Sync-ekin. Beharrezkoa da zerbitzaria bertsio-berritzea %1$s erabiltzeko."</string>
   <string name="screen_change_server_error_unauthorized_homeserver_title">"Ez da %1$s kontu-hornitzailea onartzen."</string>
   <string name="screen_change_server_form_notice">"Sartu domeinu-helbide bat."</string>

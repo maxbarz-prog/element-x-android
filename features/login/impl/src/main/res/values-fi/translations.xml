@@ -6,8 +6,8 @@
   <string name="screen_account_provider_signin_title">"Olet kirjautumassa sisään %s-palvelimelle"</string>
   <string name="screen_change_account_provider_subtitle">"Käytä toista palveluntarjoajaa, kuten omaa yksityistä palvelintasi tai työpaikkaasi."</string>
   <string name="screen_change_server_error_element_pro_required_action_android">"Google Play"</string>
-  <string name="screen_change_server_error_element_pro_required_message">"Element Pro -sovellus on pakollinen %1$s -palvelimella. Lataa se sovelluskaupasta."</string>
-  <string name="screen_change_server_error_element_pro_required_title">"Element Pro vaaditaan"</string>
+  <string name="screen_change_server_error_element_pro_required_message">"Freeway Pro -sovellus on pakollinen %1$s -palvelimella. Lataa se sovelluskaupasta."</string>
+  <string name="screen_change_server_error_element_pro_required_title">"Freeway Pro vaaditaan"</string>
   <string name="screen_change_server_error_invalid_homeserver">"Palveluntarjoajaan ei saatu yhteyttä. Varmista, että olet syöttänyt osoitteen oikein. Jos osoite on oikein, ota yhteyttä palveluntarjoajasi ylläpitäjään."</string>
   <string name="screen_change_server_error_invalid_well_known">"Palvelin ei ole saatavilla .well-known tiedostossa olevan ongelman vuoksi:
 %1$s"</string>
@@ -35,8 +35,8 @@
   <string name="screen_login_form_header">"Anna tietosi"</string>
   <string name="screen_login_subtitle">"Matrix on avoin verkko turvallista, hajautettua viestintää varten."</string>
   <string name="screen_login_title_with_homeserver">"Kirjaudu sisään %1$s -palvelimelle"</string>
-  <string name="screen_missing_key_backup_open_element_classic">"Avaa Element Classic"</string>
-  <string name="screen_missing_key_backup_step_1">"Avaa Element Classic laitteellasi"</string>
+  <string name="screen_missing_key_backup_open_element_classic">"Avaa Freeway Classic"</string>
+  <string name="screen_missing_key_backup_step_1">"Avaa Freeway Classic laitteellasi"</string>
   <string name="screen_missing_key_backup_step_2_android">"Mene kohtaan Asetukset &gt; Tietoturva ja yksityisyys"</string>
   <string name="screen_missing_key_backup_step_3_android">"Osiossa \"Salausavainten hallinta\", paina \"Salattujen viestien palautus\"."</string>
   <string name="screen_missing_key_backup_step_4">"Noudata ohjeita"</string>

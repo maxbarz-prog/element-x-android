@@ -6,8 +6,8 @@
   <string name="screen_account_provider_signin_title">"你即将登录到 %s"</string>
   <string name="screen_change_account_provider_subtitle">"使用其它账户提供者，例如你自己的私有服务器或工作账户。"</string>
   <string name="screen_change_server_error_element_pro_required_action_android">"Google Play"</string>
-  <string name="screen_change_server_error_element_pro_required_message">"%1$s 要求 Element Pro。请从应用商店下载。"</string>
-  <string name="screen_change_server_error_element_pro_required_title">"需要 Element Pro"</string>
+  <string name="screen_change_server_error_element_pro_required_message">"%1$s 要求 Freeway Pro。请从应用商店下载。"</string>
+  <string name="screen_change_server_error_element_pro_required_title">"需要 Freeway Pro"</string>
   <string name="screen_change_server_error_invalid_homeserver">"我们无法访问此账户提供者。请检查输入的账户提供者 URL 是否正确。如果 URL 正确，请联系账户提供者管理员寻求进一步帮助。"</string>
   <string name="screen_change_server_error_invalid_well_known">"由于 .well-known 文件存在问题，服务器不可用：
 %1$s"</string>
@@ -35,8 +35,8 @@
   <string name="screen_login_form_header">"输入详细信息"</string>
   <string name="screen_login_subtitle">"Matrix 是一个用于安全、去中心化通信的开放网络。"</string>
   <string name="screen_login_title_with_homeserver">"登录到 %1$s"</string>
-  <string name="screen_missing_key_backup_open_element_classic">"打开 Element Classic"</string>
-  <string name="screen_missing_key_backup_step_1">"在你的设备上打开 Element Classic"</string>
+  <string name="screen_missing_key_backup_open_element_classic">"打开 Freeway Classic"</string>
+  <string name="screen_missing_key_backup_step_1">"在你的设备上打开 Freeway Classic"</string>
   <string name="screen_missing_key_backup_step_2_android">"前往“设置” &gt; “安全与隐私”"</string>
   <string name="screen_missing_key_backup_step_3_android">"在加密密钥管理中选择“恢复加密消息”。"</string>
   <string name="screen_missing_key_backup_step_4">"按指示启用密钥存储"</string>

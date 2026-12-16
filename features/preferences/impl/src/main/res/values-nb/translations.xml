@@ -5,8 +5,8 @@
   <string name="full_screen_intent_banner_message_android">"For å sikre at du aldri går glipp av en viktig samtale, må du endre innstillingene dine for å tillate fullskjermvarsler når telefonen er låst."</string>
   <string name="full_screen_intent_banner_title_android">"Forbedre samtaleopplevelsen din"</string>
   <string name="screen_advanced_settings_choose_distributor_dialog_title_android">"Velg hvordan du vil motta varsler"</string>
-  <string name="screen_advanced_settings_element_call_base_url">"Egendefinert Element Call base URL"</string>
-  <string name="screen_advanced_settings_element_call_base_url_description">"Angi en egendefinert base URL for Element Call."</string>
+  <string name="screen_advanced_settings_element_call_base_url">"Egendefinert Freeway base URL"</string>
+  <string name="screen_advanced_settings_element_call_base_url_description">"Angi en egendefinert base URL for Freeway."</string>
   <string name="screen_advanced_settings_element_call_base_url_validation_error">"Ugyldig URL. Pass på at du inkluderer protokollen (http/https) og riktig adresse."</string>
   <string name="screen_advanced_settings_hide_invite_avatars_toggle_title">"Skjul avatarer i invitasjonsforespørsler til rom"</string>
   <string name="screen_advanced_settings_labs">"Prøvefunksjoner"</string>

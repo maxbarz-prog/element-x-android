@@ -5,8 +5,8 @@
   <string name="full_screen_intent_banner_message_android">"Abyste nikdy nezmeškali důležitý hovor, změňte nastavení tak, abyste povolili oznámení na celé obrazovce, když je telefon uzamčen."</string>
   <string name="full_screen_intent_banner_title_android">"Vylepšete si zážitek z volání"</string>
   <string name="screen_advanced_settings_choose_distributor_dialog_title_android">"Vyberte, jak chcete přijímat oznámení"</string>
-  <string name="screen_advanced_settings_element_call_base_url">"Vlastní URL pro Element Call"</string>
-  <string name="screen_advanced_settings_element_call_base_url_description">"Nastavte vlastní URL pro Element Call."</string>
+  <string name="screen_advanced_settings_element_call_base_url">"Vlastní URL pro Freeway"</string>
+  <string name="screen_advanced_settings_element_call_base_url_description">"Nastavte vlastní URL pro Freeway."</string>
   <string name="screen_advanced_settings_element_call_base_url_validation_error">"Neplatné URL, ujistěte se, že jste uvedli protokol (http/https) a správnou adresu."</string>
   <string name="screen_advanced_settings_hide_invite_avatars_toggle_title">"Skrýt avatary v žádostech o pozvání do místnosti"</string>
   <string name="screen_advanced_settings_labs">"Experimentální funkce"</string>
@@ -87,7 +87,7 @@ Pokud budete pokračovat, některá nastavení se mohou změnit."</string>
   <string name="screen_notification_settings_sound_custom_sound_button_title">"Vlastní zvuk…"</string>
   <string name="screen_notification_settings_sound_delete_sound_error_title">"Chyba při mazání souboru"</string>
   <string name="screen_notification_settings_sound_element_default">"Výchozí nastavení Elementu"</string>
-  <string name="screen_notification_settings_sound_element_fade">"Element Fade"</string>
+  <string name="screen_notification_settings_sound_element_fade">"Freeway Fade"</string>
   <string name="screen_notification_settings_sound_import_sound_error_title">"Chyba při importu souboru"</string>
   <string name="screen_notification_settings_sound_preview_sound_error_title">"Problém s náhledem zvuku upozornění"</string>
   <string name="screen_notification_settings_sound_section_title">"Zvuk"</string>
