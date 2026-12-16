@@ -11,6 +11,7 @@ package io.element.android.features.messages.impl.timeline.factories.event
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
+import io.element.android.features.messages.impl.freeway.freewayName
 import io.element.android.features.messages.impl.timeline.factories.TimelineItemsFactoryConfig
 import io.element.android.features.messages.impl.timeline.groups.canBeDisplayedInBubbleBlock
 import io.element.android.features.messages.impl.timeline.model.AggregatedReaction
@@ -32,7 +33,6 @@ import io.element.android.libraries.matrix.api.permalink.PermalinkParser
 import io.element.android.libraries.matrix.api.timeline.MatrixTimelineItem
 import io.element.android.libraries.matrix.api.timeline.item.EventThreadInfo
 import io.element.android.libraries.matrix.api.timeline.item.event.getAvatarUrl
-import io.element.android.libraries.matrix.api.timeline.item.event.getDisambiguatedDisplayName
 import io.element.android.libraries.matrix.ui.messages.reply.map
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
@@ -73,7 +73,7 @@ class TimelineItemEventFactory(
         )
         val senderAvatarData = AvatarData(
             id = currentSender.value,
-            name = senderProfile.getDisambiguatedDisplayName(currentSender),
+            name = senderProfile.freewayName(currentSender),
             url = senderProfile.getAvatarUrl(),
             size = AvatarSize.TimelineSender
         )
@@ -124,7 +124,8 @@ class TimelineItemEventFactory(
             threadInfo = mappedThreadInfo,
             origin = currentTimelineItem.event.origin,
             timelineItemDebugInfoProvider = currentTimelineItem.event.timelineItemDebugInfoProvider,
-            messageShieldProvider = currentTimelineItem.event.messageShieldProvider,
+            // Freeway doesn't use encryption, so its shields would only ever say "Not encrypted".
+            messageShieldProvider = { null },
             sendHandleProvider = currentTimelineItem.event.sendHandleProvider,
             forwarder = currentTimelineItem.event.forwarder,
             forwarderProfile = currentTimelineItem.event.forwarderProfile,

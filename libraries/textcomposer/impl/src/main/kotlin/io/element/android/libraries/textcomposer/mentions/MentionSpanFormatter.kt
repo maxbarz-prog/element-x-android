@@ -10,6 +10,7 @@ package io.element.android.libraries.textcomposer.mentions
 
 import dev.zacsweers.metro.ContributesBinding
 import io.element.android.libraries.di.RoomScope
+import io.element.android.libraries.freeway.FreewayNames
 import io.element.android.libraries.matrix.api.core.RoomIdOrAlias
 import io.element.android.libraries.matrix.api.core.UserId
 import io.element.android.libraries.matrix.ui.messages.RoomMemberProfilesCache
@@ -48,12 +49,12 @@ class DefaultMentionSpanFormatter(
     }
 
     private fun formatUserMention(userId: UserId): String {
-        // Try to get the display name from cache, fallback to userId
+        // Try to get the display name from cache, fallback to the name part of the userId: Freeway never shows full user IDs
         val displayName = roomMemberProfilesCache.getDisplayName(userId)
         return if (displayName != null) {
             "@$displayName"
         } else {
-            userId.value
+            "@${FreewayNames.localpart(userId.value)}"
         }
     }
 

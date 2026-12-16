@@ -84,6 +84,8 @@ fun TimelineItemEventContentView(
     eventSink: (TimelineEvent.TimelineItemEvent) -> Unit,
     modifier: Modifier = Modifier,
     onContentLayoutChange: (ContentAvoidingLayoutData) -> Unit = {},
+    // Set for messages sent by others, which Freeway shows in the reader's language.
+    translateText: Boolean = false,
 ) {
     val hideMediaContent = remember(eventId, timelineProtectionState.protectionState) {
         timelineProtectionState.hideMediaContent(eventId)
@@ -146,12 +148,22 @@ fun TimelineItemEventContentView(
                     content = content,
                     onContentLayoutChange = calculatedOnContentLayoutChange,
                 )
-                is TimelineItemTextBasedContent -> TimelineItemTextView(
-                    content = content,
-                    onLinkClick = onLinkClick,
-                    onLinkLongClick = onLinkLongClick,
-                    onContentLayoutChange = calculatedOnContentLayoutChange,
-                )
+                is TimelineItemTextBasedContent -> if (translateText) {
+                    TimelineItemTranslatedTextView(
+                        eventId = eventId,
+                        content = content,
+                        onLinkClick = onLinkClick,
+                        onLinkLongClick = onLinkLongClick,
+                        onContentLayoutChange = calculatedOnContentLayoutChange,
+                    )
+                } else {
+                    TimelineItemTextView(
+                        content = content,
+                        onLinkClick = onLinkClick,
+                        onLinkLongClick = onLinkLongClick,
+                        onContentLayoutChange = calculatedOnContentLayoutChange,
+                    )
+                }
                 is TimelineItemUnknownContent -> TimelineItemUnknownView(
                     content = content,
                     onContentLayoutChange = calculatedOnContentLayoutChange,

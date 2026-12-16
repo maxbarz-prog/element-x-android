@@ -54,6 +54,7 @@ import io.element.android.libraries.emoji.api.recentemojis.AddRecentEmoji
 import io.element.android.libraries.emoji.api.recentemojis.GetRecentEmojis
 import io.element.android.libraries.featureflag.api.FeatureFlagService
 import io.element.android.libraries.featureflag.api.FeatureFlags
+import io.element.android.libraries.freeway.FreewayTranslator
 import io.element.android.libraries.matrix.api.core.EventId
 import io.element.android.libraries.matrix.api.core.ThreadId
 import io.element.android.libraries.matrix.api.core.UserId
@@ -260,11 +261,13 @@ class MessageComposerPresenter(
             }
         }
 
+        // Freeway doesn't use encryption, so the composer never shows the "Not encrypted" badge.
+        val isRoomEncrypted = roomInfo.isEncrypted?.takeIf { it }
         val textEditorState by rememberUpdatedState(
             if (showTextFormatting) {
-                TextEditorState.Rich(richTextEditorState, roomInfo.isEncrypted == true)
+                TextEditorState.Rich(richTextEditorState, isRoomEncrypted)
             } else {
-                TextEditorState.Markdown(markdownTextEditorState, roomInfo.isEncrypted == true)
+                TextEditorState.Markdown(markdownTextEditorState, isRoomEncrypted)
             }
         )
 
@@ -628,6 +631,11 @@ class MessageComposerPresenter(
                     }
                 }
             }
+        }
+
+        if (capturedMode !is MessageComposerMode.EditCaption) {
+            // Lets the Freeway server translate the message for the chat's other members straight away.
+            FreewayTranslator.announceOutgoingMessage(message.markdown, room.roomId.value)
         }
 
         val roomInfo = room.info()

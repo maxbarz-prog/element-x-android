@@ -28,6 +28,7 @@ import io.element.android.features.location.api.live.ActiveLiveLocationShareMana
 import io.element.android.features.messages.impl.MessagesNavigator
 import io.element.android.features.messages.impl.R
 import io.element.android.features.messages.impl.UserEventPermissions
+import io.element.android.features.messages.impl.freeway.isHiddenByFreeway
 import io.element.android.features.messages.impl.crypto.sendfailure.resolve.ResolveVerifiedUserSendFailureEvent
 import io.element.android.features.messages.impl.crypto.sendfailure.resolve.ResolveVerifiedUserSendFailureState
 import io.element.android.features.messages.impl.timeline.components.MessageShieldData
@@ -410,7 +411,8 @@ class TimelinePresenter(
                     val parent = analyticsService.getLongRunningTransaction(DisplayFirstTimelineItems)
                     val transaction = parent?.startChild("timelineItemsFactory.replaceWith", "Processing timeline items")
                     transaction?.putExtraData(AnalyticsUserData.TIMELINE_ITEM_COUNT, items.count().toString())
-                    timelineItemsFactory.replaceWith(timelineItems = items)
+                    val isDm = room.info().isDm
+                    timelineItemsFactory.replaceWith(timelineItems = items.filterNot { it.isHiddenByFreeway(isDm) })
                     transaction?.finish()
                 }
                 .onEach(redactedVoiceMessageManager::onEachMatrixTimelineItem)

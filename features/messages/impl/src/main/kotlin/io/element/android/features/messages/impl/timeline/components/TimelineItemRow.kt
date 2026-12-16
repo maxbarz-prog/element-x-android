@@ -107,6 +107,7 @@ internal fun TimelineItemRow(
                 eventSink = eventSink,
                 modifier = contentModifier,
                 onContentLayoutChange = onContentLayoutChange,
+                translateText = !event.isMine,
             )
         },
 ) {

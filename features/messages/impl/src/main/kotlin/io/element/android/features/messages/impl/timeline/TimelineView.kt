@@ -87,6 +87,8 @@ import androidx.compose.ui.window.PopupProperties
 import io.element.android.compound.theme.ElementTheme
 import io.element.android.compound.tokens.generated.CompoundIcons
 import io.element.android.features.messages.impl.crypto.sendfailure.resolve.ResolveVerifiedUserSendFailureView
+import io.element.android.features.messages.impl.freeway.FreewayTranslationToggles
+import io.element.android.features.messages.impl.freeway.LocalFreewayTranslationToggles
 import io.element.android.features.messages.impl.timeline.components.FloatingDateBadgeOverlay
 import io.element.android.features.messages.impl.timeline.components.TimelineItemRow
 import io.element.android.features.messages.impl.timeline.components.toText
@@ -238,7 +240,9 @@ fun TimelineView(
                 onDispose {}
             }
         }
+        val freewayTranslationToggles = remember { FreewayTranslationToggles() }
         ProvideTimelineEventRendererConfig(composeLocalTimelineEventRendererConfig) {
+        CompositionLocalProvider(LocalFreewayTranslationToggles provides freewayTranslationToggles) {
         Box(modifier) {
             LazyColumn(
                 modifier = Modifier
@@ -352,6 +356,7 @@ fun TimelineView(
                 isLive = state.isLive,
                 topOffset = floatingDateTopOffset,
             )
+        }
         }
     }
     }

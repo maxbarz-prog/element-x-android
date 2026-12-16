@@ -70,6 +70,7 @@ import io.element.android.libraries.designsystem.text.toDp
 import io.element.android.libraries.designsystem.theme.components.ModalBottomSheet
 import io.element.android.libraries.designsystem.theme.components.Surface
 import io.element.android.libraries.designsystem.theme.components.Text
+import io.element.android.libraries.freeway.FreewayNames
 import io.element.android.libraries.matrix.api.media.MediaSource
 import io.element.android.libraries.matrix.api.user.MatrixUser
 import io.element.android.libraries.matrix.ui.model.getAvatarData
@@ -151,8 +152,7 @@ private fun ReactionSummaryViewContent(
                     val user = sender.user ?: MatrixUser(userId = sender.senderId)
                     SenderRow(
                         avatarData = user.getAvatarData(AvatarSize.UserListItem),
-                        name = user.displayName ?: user.userId.value,
-                        userId = user.userId.value,
+                        name = user.displayName ?: FreewayNames.localpart(user.userId.value),
                         sentTime = sender.sentTime
                     )
                 }
@@ -243,7 +243,6 @@ private fun AggregatedReactionButton(
 private fun SenderRow(
     avatarData: AvatarData,
     name: String,
-    userId: String,
     sentTime: String,
 ) {
     Row(
@@ -283,13 +282,7 @@ private fun SenderRow(
                     style = ElementTheme.typography.fontBodySmRegular,
                 )
             }
-            Text(
-                text = userId,
-                color = ElementTheme.colors.textSecondary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                style = ElementTheme.typography.fontBodySmRegular,
-            )
+            // Freeway never shows the user ID.
         }
     }
 }

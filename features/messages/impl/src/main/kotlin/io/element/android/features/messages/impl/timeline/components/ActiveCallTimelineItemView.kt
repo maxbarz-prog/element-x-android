@@ -43,6 +43,7 @@ import io.element.android.features.messages.impl.timeline.components.receipt.aRe
 import io.element.android.features.messages.impl.timeline.model.TimelineItem
 import io.element.android.features.messages.impl.timeline.model.event.RtcNotificationState
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemRtcNotificationContent
+import io.element.android.features.roomcall.api.RoomCallState
 import io.element.android.libraries.dateformatter.api.toHumanReadableDuration
 import io.element.android.libraries.designsystem.components.avatar.Avatar
 import io.element.android.libraries.designsystem.components.avatar.AvatarData
@@ -121,7 +122,8 @@ internal fun ActiveCallTimelineItemView(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier.padding(top = 12.dp, bottom = 12.dp)
             ) {
-                if (!state.isJoined) {
+                // No join button while calling is unavailable (the Android app doesn't support Freeway calls yet)
+                if (!state.isJoined && timelineRoomInfo.roomCallState != RoomCallState.Unavailable) {
                     Button(
                         text = stringResource(CommonStrings.action_join),
                         size = ButtonSize.Small,

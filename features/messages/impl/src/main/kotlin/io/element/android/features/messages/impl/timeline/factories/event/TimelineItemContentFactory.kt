@@ -10,6 +10,7 @@ package io.element.android.features.messages.impl.timeline.factories.event
 
 import dev.zacsweers.metro.Inject
 import io.element.android.features.location.api.Location
+import io.element.android.features.messages.impl.freeway.freewayName
 import io.element.android.features.messages.impl.timeline.model.event.RtcNotificationState
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemEventContent
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemLegacyCallInviteContent
@@ -18,6 +19,7 @@ import io.element.android.features.messages.impl.timeline.model.event.TimelineIt
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemUnknownContent
 import io.element.android.libraries.dateformatter.api.DateFormatter
 import io.element.android.libraries.dateformatter.api.DateFormatterMode
+import io.element.android.libraries.freeway.FreewayNames
 import io.element.android.libraries.matrix.api.core.EventId
 import io.element.android.libraries.matrix.api.core.SessionId
 import io.element.android.libraries.matrix.api.core.UserId
@@ -38,7 +40,6 @@ import io.element.android.libraries.matrix.api.timeline.item.event.StateContent
 import io.element.android.libraries.matrix.api.timeline.item.event.StickerContent
 import io.element.android.libraries.matrix.api.timeline.item.event.UnableToDecryptContent
 import io.element.android.libraries.matrix.api.timeline.item.event.UnknownContent
-import io.element.android.libraries.matrix.api.timeline.item.event.getDisambiguatedDisplayName
 import io.element.android.libraries.ui.strings.CommonStrings
 import io.element.android.services.toolbox.api.strings.StringProvider
 
@@ -88,17 +89,19 @@ class TimelineItemContentFactory(
                 )
             }
             is ProfileChangeContent -> {
-                val senderDisambiguatedDisplayName = senderProfile.getDisambiguatedDisplayName(sender)
+                val senderDisambiguatedDisplayName = senderProfile.freewayName(sender)
                 profileChangeFactory.create(itemContent, isOutgoing, sender, senderDisambiguatedDisplayName)
             }
             is RedactedContent -> redactedMessageFactory.create(itemContent)
             is RoomMembershipContent -> {
-                val senderDisambiguatedDisplayName = senderProfile.getDisambiguatedDisplayName(sender)
-                roomMembershipFactory.create(itemContent, isOutgoing, sender, senderDisambiguatedDisplayName)
+                val senderDisambiguatedDisplayName = senderProfile.freewayName(sender)
+                // Name the member by the name part of their ID when they have no display name, never by the full ID.
+                val content = itemContent.copy(userDisplayName = itemContent.userDisplayName ?: FreewayNames.localpart(itemContent.userId.value))
+                roomMembershipFactory.create(content, isOutgoing, sender, senderDisambiguatedDisplayName)
             }
             is LegacyCallInviteContent -> TimelineItemLegacyCallInviteContent
             is StateContent -> {
-                val senderDisambiguatedDisplayName = senderProfile.getDisambiguatedDisplayName(sender)
+                val senderDisambiguatedDisplayName = senderProfile.freewayName(sender)
                 stateFactory.create(itemContent, isOutgoing, sender, senderDisambiguatedDisplayName)
             }
             is StickerContent -> stickerFactory.create(itemContent)

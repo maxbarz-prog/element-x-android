@@ -19,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import dev.zacsweers.metro.Inject
 import io.element.android.libraries.architecture.Presenter
+import io.element.android.libraries.freeway.FreewayNames
 import io.element.android.libraries.matrix.api.core.UserId
 import io.element.android.libraries.matrix.api.room.JoinedRoom
 import io.element.android.libraries.matrix.api.room.RoomMember
@@ -85,12 +86,13 @@ class TypingNotificationPresenter(
 
 private fun RoomMember.toTypingRoomMember(): TypingRoomMember {
     return TypingRoomMember(
-        disambiguatedDisplayName = disambiguatedDisplayName,
+        // Freeway never shows user IDs, even to tell apart people with the same name.
+        disambiguatedDisplayName = displayName?.takeIf { it.isNotEmpty() } ?: FreewayNames.localpart(userId.value),
     )
 }
 
 private fun createDefaultRoomMemberForTyping(userId: UserId): TypingRoomMember {
     return TypingRoomMember(
-        disambiguatedDisplayName = userId.value,
+        disambiguatedDisplayName = FreewayNames.localpart(userId.value),
     )
 }

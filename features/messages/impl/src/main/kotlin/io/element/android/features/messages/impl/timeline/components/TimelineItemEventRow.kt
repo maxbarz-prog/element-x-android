@@ -72,6 +72,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import io.element.android.compound.theme.ElementTheme
 import io.element.android.compound.tokens.generated.CompoundIcons
+import io.element.android.features.messages.impl.freeway.LocalFreewayTranslationToggles
+import io.element.android.features.messages.impl.freeway.freewayName
 import io.element.android.features.messages.impl.timeline.TimelineEvent
 import io.element.android.features.messages.impl.timeline.TimelineRoomInfo
 import io.element.android.features.messages.impl.timeline.aTimelineItemEvent
@@ -136,7 +138,6 @@ import io.element.android.libraries.matrix.api.timeline.item.event.MessageShield
 import io.element.android.libraries.matrix.api.timeline.item.event.ProfileDetails
 import io.element.android.libraries.matrix.api.timeline.item.event.TextMessageType
 import io.element.android.libraries.matrix.api.timeline.item.event.getAvatarUrl
-import io.element.android.libraries.matrix.api.timeline.item.event.getDisambiguatedDisplayName
 import io.element.android.libraries.matrix.api.timeline.item.event.getDisplayName
 import io.element.android.libraries.matrix.api.timeline.item.event.mediaSources
 import io.element.android.libraries.matrix.api.timeline.item.event.toMatrixUser
@@ -214,6 +215,7 @@ fun TimelineItemEventRow(
             eventSink = eventSink,
             modifier = contentModifier,
             onContentLayoutChange = onContentLayoutChange,
+            translateText = !event.isMine,
         )
     },
 ) {
@@ -238,9 +240,17 @@ fun TimelineItemEventRow(
         IntOffset(x = selectionSlide() - SELECTION_COLUMN_WIDTH.roundToPx() - selectionContentOffset().x, y = 0)
     }
 
+    val translationToggles = LocalFreewayTranslationToggles.current
+    val translationKey = event.eventId?.value.takeIf { !event.isMine && event.content is TimelineItemTextBasedContent }
     val onContentClick = if (event.mustBeProtected()) {
         // In this case, let the content handle the click
         {}
+    } else if (translationKey != null && !selectionData.isSelectionModeActive) {
+        // A tap on a message from someone else reveals the link to its original text, when it was translated
+        {
+            translationToggles.toggleRevealed(translationKey)
+            onEventClick()
+        }
     } else {
         onEventClick
     }
@@ -483,7 +493,7 @@ private fun ThreadSummaryView(
                 Spacer(modifier = Modifier.width(8.dp))
 
                 Text(
-                    text = latestEvent.senderProfile.getDisambiguatedDisplayName(latestEvent.senderId),
+                    text = latestEvent.senderProfile.freewayName(latestEvent.senderId),
                     style = ElementTheme.typography.fontBodySmMedium,
                     color = ElementTheme.colors.textSecondary,
                     maxLines = 1,

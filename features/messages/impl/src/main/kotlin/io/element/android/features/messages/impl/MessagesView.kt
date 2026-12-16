@@ -134,6 +134,8 @@ import io.element.android.libraries.designsystem.utils.OnLifecycleEvent
 import io.element.android.libraries.designsystem.utils.scaffoldScrollableContentInsets
 import io.element.android.libraries.designsystem.utils.snackbar.SnackbarHost
 import io.element.android.libraries.designsystem.utils.snackbar.rememberSnackbarHostState
+import io.element.android.libraries.freeway.FreewayNames
+import io.element.android.libraries.freeway.R as FreewayR
 import io.element.android.libraries.matrix.api.core.EventId
 import io.element.android.libraries.matrix.api.core.RoomId
 import io.element.android.libraries.matrix.api.core.UserId
@@ -302,7 +304,7 @@ fun MessagesView(
                         }
                         state.timelineState.timelineMode is Timeline.Mode.Thread -> {
                             ThreadTopBar(
-                                roomName = state.roomName,
+                                roomName = FreewayNames.roomName(state.roomName, stringResource(FreewayR.string.freeway_deleted_account)),
                                 roomAvatarData = state.roomAvatar,
                                 heroes = state.heroes,
                                 isTombstoned = state.isTombstoned,
@@ -311,11 +313,12 @@ fun MessagesView(
                         }
                         else -> {
                             MessagesViewTopBar(
-                                roomName = state.roomName,
+                                roomName = FreewayNames.roomName(state.roomName, stringResource(FreewayR.string.freeway_deleted_account)),
                                 roomAvatar = state.roomAvatar,
                                 isTombstoned = state.isTombstoned,
                                 heroes = state.heroes,
-                                dmUserIdentityState = state.dmUserVerificationState,
+                                // Freeway doesn't use encryption, so there are no verification shields.
+                                dmUserIdentityState = null,
                                 sharedHistoryIcon = state.topBarSharedHistoryIcon,
                                 dmUserStatus = state.dmUserStatus,
                                 onBackClick = { hidingKeyboard { onBackClick() } },

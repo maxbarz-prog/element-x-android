@@ -39,6 +39,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.element.android.compound.theme.ElementTheme
 import io.element.android.compound.tokens.generated.CompoundIcons
+import io.element.android.features.messages.impl.freeway.freewayName
 import io.element.android.libraries.designsystem.atomic.atoms.UnreadIndicatorAtom
 import io.element.android.libraries.designsystem.components.avatar.Avatar
 import io.element.android.libraries.designsystem.components.avatar.AvatarData
@@ -67,7 +68,6 @@ import io.element.android.libraries.matrix.api.timeline.item.event.MessageConten
 import io.element.android.libraries.matrix.api.timeline.item.event.ProfileDetails
 import io.element.android.libraries.matrix.api.timeline.item.event.TextMessageType
 import io.element.android.libraries.matrix.api.timeline.item.event.getAvatarUrl
-import io.element.android.libraries.matrix.api.timeline.item.event.getDisambiguatedDisplayName
 import io.element.android.libraries.ui.strings.CommonStrings
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
@@ -199,7 +199,7 @@ private fun ThreadListItemRow(
             modifier = Modifier.align(Alignment.CenterVertically),
             avatarData = AvatarData(
                 id = rootEvent.senderId.value,
-                name = senderProfile.getDisambiguatedDisplayName(rootEvent.senderId),
+                name = senderProfile.freewayName(rootEvent.senderId),
                 url = senderProfile.getAvatarUrl(),
                 size = AvatarSize.ThreadsListItem,
             ),
@@ -221,7 +221,7 @@ private fun ThreadListItemRow(
             ) {
                 Text(
                     modifier = Modifier.weight(1f),
-                    text = senderProfile.getDisambiguatedDisplayName(rootEvent.senderId),
+                    text = senderProfile.freewayName(rootEvent.senderId),
                     style = ElementTheme.typography.fontBodyLgMedium,
                     color = ElementTheme.colors.textPrimary,
                     maxLines = 1,
@@ -299,7 +299,7 @@ private fun ThreadListItemRow(
                     Avatar(
                         avatarData = AvatarData(
                             id = latestEvent.senderId.value,
-                            name = latestEvent.senderProfile.getDisambiguatedDisplayName(latestEvent.senderId),
+                            name = latestEvent.senderProfile.freewayName(latestEvent.senderId),
                             url = latestEvent.senderProfile.getAvatarUrl(),
                             size = AvatarSize.TimelineThreadLatestEventSender,
                         ),

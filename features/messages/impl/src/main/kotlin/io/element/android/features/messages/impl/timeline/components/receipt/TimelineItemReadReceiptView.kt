@@ -46,6 +46,7 @@ import io.element.android.libraries.designsystem.preview.ElementPreview
 import io.element.android.libraries.designsystem.preview.PreviewsDayNight
 import io.element.android.libraries.designsystem.theme.components.Icon
 import io.element.android.libraries.designsystem.theme.components.Text
+import io.element.android.libraries.freeway.FreewayNames
 import io.element.android.libraries.matrix.api.timeline.item.event.LocalEventSendState
 import io.element.android.libraries.matrix.ui.messages.ProvideRoomMemberProfiles
 import io.element.android.libraries.matrix.ui.messages.rememberRoomMember
@@ -232,7 +233,7 @@ private fun computeReceiptDescription(receipts: ImmutableList<ReadReceiptData>):
 
 @Composable
 private fun rememberBestName(readReceiptData: ReadReceiptData): String {
-    return rememberRoomMember(readReceiptData.userId)?.displayName ?: readReceiptData.userId.value
+    return rememberRoomMember(readReceiptData.userId)?.displayName ?: FreewayNames.localpart(readReceiptData.userId.value)
 }
 
 @PreviewsDayNight
