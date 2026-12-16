@@ -6,11 +6,10 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+
 package io.element.android.features.deactivation.impl
 
 sealed interface AccountDeactivationEvent {
-    data class SetEraseData(val eraseData: Boolean) : AccountDeactivationEvent
-    data class SetPassword(val password: String) : AccountDeactivationEvent
     data class DeactivateAccount(val isRetry: Boolean) : AccountDeactivationEvent
     data object CloseDialogs : AccountDeactivationEvent
 }

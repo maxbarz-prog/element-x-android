@@ -205,6 +205,32 @@ class RustMatrixAuthenticationService(
             }
         }
 
+    override suspend fun loginWithJwt(token: String): Result<SessionId> =
+        withContext(coroutineDispatchers.io) {
+            runCatchingExceptions {
+                val client = currentClient ?: error("You need to call `setHomeserver()` first")
+                val currentSessionPaths = sessionPaths ?: error("You need to call `setHomeserver()` first")
+                client.customLoginWithJwt(
+                    jwt = token,
+                    initialDeviceName = "Element X Android",
+                    deviceId = null,
+                )
+                // Ensure that the user is not already logged in with the same account
+                ensureNotAlreadyLoggedIn(client)
+                val sessionData = client.session()
+                    .toSessionData(
+                        isTokenValid = true,
+                        loginType = LoginType.CUSTOM,
+                        passphrase = pendingKey.formattedAsString(),
+                        sessionPaths = currentSessionPaths,
+                    )
+                finalizeClientCreation(sessionData)
+            }.mapFailure { failure ->
+                Timber.e(failure, "Failed to login with JWT")
+                failure.mapAuthenticationException()
+            }
+        }
+
     private suspend fun tryToImportSecretForElementClassicSession(client: Client) {
         elementClassicSession
             ?.takeIf {

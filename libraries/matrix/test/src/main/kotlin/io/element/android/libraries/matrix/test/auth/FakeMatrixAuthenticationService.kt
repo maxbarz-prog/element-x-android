@@ -65,6 +65,13 @@ class FakeMatrixAuthenticationService(
         }
     }
 
+    override suspend fun loginWithJwt(token: String): Result<SessionId> = simulateLongTask {
+        loginError?.let { Result.failure(it) } ?: run {
+            onAuthenticationListener?.invoke(matrixClient ?: FakeMatrixClient())
+            Result.success(A_USER_ID)
+        }
+    }
+
     /** The login hint passed to the most recent [getOAuthUrl] call. */
     var getOAuthUrlLoginHint: String? = null
         private set

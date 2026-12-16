@@ -19,6 +19,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import io.element.android.compound.tokens.generated.CompoundIcons
+import io.element.android.features.logout.impl.ui.LogoutConfirmationDialog
 import io.element.android.libraries.designsystem.atomic.molecules.ButtonColumnMolecule
 import io.element.android.libraries.designsystem.atomic.molecules.IconTitleSubtitleMolecule
 import io.element.android.libraries.designsystem.components.BigIcon
@@ -40,6 +41,7 @@ import io.element.android.libraries.matrix.ui.components.accountinfo.AccountInfo
 import io.element.android.libraries.testtags.TestTags
 import io.element.android.libraries.testtags.testTag
 import io.element.android.libraries.ui.strings.CommonStrings
+import io.element.android.libraries.freeway.R as FreewayR
 
 /**
  * What the user is shown before the device is removed, over the screen they started from.
@@ -61,21 +63,25 @@ fun LogoutView(
     Box(modifier = modifier)
 
     when {
-        state.logoutAction.isLoading() -> ProgressDialog(text = stringResource(id = R.string.screen_signout_in_progress_dialog_content))
+        state.logoutAction.isLoading() -> ProgressDialog(text = stringResource(id = FreewayR.string.freeway_sign_out_in_progress))
         state.logoutAction.isFailure() -> RetryDialog(
             title = stringResource(id = CommonStrings.dialog_title_error),
             content = stringResource(id = CommonStrings.error_unknown),
-            retryText = stringResource(id = CommonStrings.action_signout_anyway),
+            retryText = stringResource(id = FreewayR.string.freeway_sign_out_anyway),
             onRetry = { eventSink(LogoutEvent.Logout(ignoreSdkError = true)) },
             onDismiss = { eventSink(LogoutEvent.CloseDialogs) },
         )
         else -> when (state.confirmation) {
+            LogoutConfirmation.SignOut -> LogoutConfirmationDialog(
+                onSubmitClick = onLogoutClick,
+                onDismiss = onDismiss,
+            )
             LogoutConfirmation.Loading -> ProgressDialog(
                 showCancelButton = true,
                 onDismissRequest = onDismiss,
             )
             LogoutConfirmation.WaitingForBackup -> ProgressDialog(
-                text = stringResource(id = R.string.screen_signout_in_progress_dialog_content),
+                text = stringResource(id = FreewayR.string.freeway_sign_out_in_progress),
                 showCancelButton = true,
                 onDismissRequest = onDismiss,
             )

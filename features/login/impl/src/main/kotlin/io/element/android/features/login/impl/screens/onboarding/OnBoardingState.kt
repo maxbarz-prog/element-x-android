@@ -10,6 +10,7 @@ package io.element.android.features.login.impl.screens.onboarding
 
 import androidx.annotation.DrawableRes
 import io.element.android.features.login.impl.login.LoginModeState
+import io.element.android.libraries.architecture.AsyncAction
 import io.element.android.libraries.architecture.AsyncData
 import io.element.android.libraries.matrix.api.accountprovider.AccountProvider
 
@@ -27,6 +28,7 @@ data class OnBoardingState(
     @DrawableRes
     val onBoardingLogoResId: Int?,
     val loginModeState: LoginModeState,
+    val freewaySignInAction: AsyncAction<Unit>,
     val eventSink: (OnBoardingEvent) -> Unit,
 ) {
     val submitEnabled: Boolean

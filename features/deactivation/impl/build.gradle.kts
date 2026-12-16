@@ -31,6 +31,7 @@ dependencies {
     implementation(projects.libraries.architecture)
     implementation(projects.libraries.matrix.api)
     implementation(projects.libraries.designsystem)
+    implementation(projects.libraries.freeway)
     implementation(projects.libraries.testtags)
     implementation(projects.libraries.uiStrings)
     api(projects.features.deactivation.api)

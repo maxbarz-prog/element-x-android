@@ -12,6 +12,7 @@ import androidx.annotation.DrawableRes
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import io.element.android.features.login.impl.login.LoginModeState
 import io.element.android.features.login.impl.login.aLoginModeState
+import io.element.android.libraries.architecture.AsyncAction
 import io.element.android.libraries.designsystem.R
 import io.element.android.libraries.matrix.api.accountprovider.AccountProvider
 
@@ -38,6 +39,8 @@ open class OnBoardingStatePreviewParam : PreviewParameterProvider<OnBoardingStat
                 showBackButton = true,
                 showDeveloperSettings = true,
             ),
+            anOnBoardingState(freewaySignInAction = AsyncAction.Loading),
+            anOnBoardingState(freewaySignInAction = AsyncAction.Failure(FreewaySignInException())),
         )
 }
 
@@ -55,6 +58,7 @@ fun anOnBoardingState(
     @DrawableRes
     customLogoResId: Int? = null,
     loginModeState: LoginModeState = aLoginModeState(),
+    freewaySignInAction: AsyncAction<Unit> = AsyncAction.Uninitialized,
     eventSink: (OnBoardingEvent) -> Unit = {},
 ) = OnBoardingState(
     isAddingAccount = isAddingAccount,
@@ -68,6 +72,7 @@ fun anOnBoardingState(
     canReportBug = canReportBug,
     version = version,
     loginModeState = loginModeState,
+    freewaySignInAction = freewaySignInAction,
     onBoardingLogoResId = customLogoResId,
     eventSink = eventSink,
 )

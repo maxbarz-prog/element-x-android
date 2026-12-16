@@ -854,7 +854,14 @@ class RustMatrixClient(
             .orFalse()
     }
 
-    override suspend fun deactivateAccount(password: String, eraseData: Boolean): Result<Unit> = withContext(sessionDispatcher) {
+    override suspend fun deactivateAccount(password: String, eraseData: Boolean): Result<Unit> = deleteAccountWith {
+        innerClient.deactivateAccount(
+            password = password,
+            eraseData = eraseData,
+        )
+    }
+
+    override suspend fun deleteAccountWith(deleteAccount: suspend () -> Unit): Result<Unit> = withContext(sessionDispatcher) {
         _isShuttingDown.set(true)
 
         Timber.w("Deactivating account")
@@ -867,10 +874,7 @@ class RustMatrixClient(
         @Suppress("SuspendFunSwallowedCancellation")
         val deactivationResult = try {
             runCatchingExceptions {
-                innerClient.deactivateAccount(
-                    password = password,
-                    eraseData = eraseData,
-                )
+                deleteAccount()
             }
         } catch (e: CancellationException) {
             withContext(NonCancellable) { restoreSessionAfterFailedShutdown() }

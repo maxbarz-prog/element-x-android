@@ -113,6 +113,7 @@ class FakeMatrixClient(
     private val userIdServerNameLambda: () -> String = { lambdaError() },
     private val canDeactivateAccountResult: () -> Boolean = { lambdaError() },
     private val deactivateAccountResult: (String, Boolean) -> Result<Unit> = { _, _ -> lambdaError() },
+    private val deleteAccountWithResult: () -> Result<Unit> = { lambdaError() },
     private val ignoreUserResult: (UserId) -> Result<Unit> = { lambdaError() },
     private val canLinkNewDeviceResult: () -> Result<Boolean> = { lambdaError() },
     private val createLinkMobileHandlerResult: () -> Result<LinkMobileHandler> = { lambdaError() },
@@ -250,6 +251,10 @@ class FakeMatrixClient(
 
     override suspend fun deactivateAccount(password: String, eraseData: Boolean): Result<Unit> = simulateLongTask {
         deactivateAccountResult(password, eraseData)
+    }
+
+    override suspend fun deleteAccountWith(deleteAccount: suspend () -> Unit): Result<Unit> = simulateLongTask {
+        deleteAccountWithResult()
     }
 
     override suspend fun getUserProfile(): Result<MatrixUser> = simulateLongTask {

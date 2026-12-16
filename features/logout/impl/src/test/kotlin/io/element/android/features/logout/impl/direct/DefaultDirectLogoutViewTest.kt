@@ -25,6 +25,7 @@ import io.element.android.tests.testutils.pressBackKey
 import io.element.android.tests.testutils.robolectric.RobolectricTest
 import org.junit.Ignore
 import org.junit.Test
+import io.element.android.libraries.freeway.R as FreewayR
 
 class DefaultDirectLogoutViewTest : RobolectricTest() {
     @Test
@@ -36,7 +37,7 @@ class DefaultDirectLogoutViewTest : RobolectricTest() {
                 eventSink = eventsRecorder,
             )
         )
-        clickOn(CommonStrings.action_signout)
+        clickOn(FreewayR.string.freeway_sign_out)
         eventsRecorder.assertSingle(DirectLogoutEvent.Logout(ignoreSdkError = false, skipConfirmation = false))
     }
 
@@ -76,7 +77,7 @@ class DefaultDirectLogoutViewTest : RobolectricTest() {
                 eventSink = eventsRecorder,
             )
         )
-        clickOn(CommonStrings.action_signout_anyway)
+        clickOn(FreewayR.string.freeway_sign_out_anyway)
         eventsRecorder.assertSingle(DirectLogoutEvent.Logout(ignoreSdkError = true, skipConfirmation = false))
     }
 

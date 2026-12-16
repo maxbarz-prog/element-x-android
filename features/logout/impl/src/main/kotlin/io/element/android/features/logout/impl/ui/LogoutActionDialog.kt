@@ -10,11 +10,11 @@ package io.element.android.features.logout.impl.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
-import io.element.android.features.logout.impl.R
 import io.element.android.libraries.architecture.AsyncAction
 import io.element.android.libraries.designsystem.components.ProgressDialog
 import io.element.android.libraries.designsystem.components.dialogs.RetryDialog
 import io.element.android.libraries.ui.strings.CommonStrings
+import io.element.android.libraries.freeway.R as FreewayR
 
 @Composable
 fun LogoutActionDialog(
@@ -34,14 +34,14 @@ fun LogoutActionDialog(
             )
         is AsyncAction.Loading -> {
             if (showProgressDialog) {
-                ProgressDialog(text = stringResource(id = R.string.screen_signout_in_progress_dialog_content))
+                ProgressDialog(text = stringResource(id = FreewayR.string.freeway_sign_out_in_progress))
             }
         }
         is AsyncAction.Failure ->
             RetryDialog(
                 title = stringResource(id = CommonStrings.dialog_title_error),
                 content = stringResource(id = CommonStrings.error_unknown),
-                retryText = stringResource(id = CommonStrings.action_signout_anyway),
+                retryText = stringResource(id = FreewayR.string.freeway_sign_out_anyway),
                 onRetry = onForceLogoutClick,
                 onDismiss = onDismissDialog,
             )

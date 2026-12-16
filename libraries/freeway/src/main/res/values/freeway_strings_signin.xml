@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeway_sign_out_in_progress">Signing out…</string>
+    <string name="freeway_sign_out_anyway">Sign out anyway</string>
+</resources>

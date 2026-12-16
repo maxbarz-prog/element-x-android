@@ -18,7 +18,6 @@ import io.element.android.libraries.matrix.test.AN_EXCEPTION
 import io.element.android.libraries.matrix.test.FakeMatrixClient
 import io.element.android.tests.testutils.WarmUpRule
 import io.element.android.tests.testutils.lambda.lambdaRecorder
-import io.element.android.tests.testutils.lambda.value
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
@@ -28,125 +27,45 @@ class AccountDeactivationPresenterTest {
     val warmUpRule = WarmUpRule()
 
     @Test
-    fun `present - initial state`() = runTest {
+    fun `present - initial state asks for confirmation`() = runTest {
         val presenter = createPresenter()
         moleculeFlow(RecompositionMode.Immediate) {
             presenter.present()
         }.test {
             val initialState = awaitItem()
-            assertThat(initialState.accountDeactivationAction).isEqualTo(AsyncAction.Uninitialized)
-            assertThat(initialState.deactivateFormState).isEqualTo(DeactivateFormState.Default)
+            assertThat(initialState.accountDeactivationAction).isEqualTo(AsyncAction.ConfirmingNoParams)
         }
     }
 
     @Test
-    fun `present - form update`() = runTest {
-        val presenter = createPresenter()
+    fun `present - confirm`() = runTest {
+        val recorder = lambdaRecorder<Result<Unit>> { Result.success(Unit) }
+        val presenter = createPresenter(FakeMatrixClient(deleteAccountWithResult = recorder))
         moleculeFlow(RecompositionMode.Immediate) {
             presenter.present()
         }.test {
-            val initialState = awaitItem()
-            assertThat(initialState.deactivateFormState).isEqualTo(DeactivateFormState.Default)
-            initialState.eventSink(AccountDeactivationEvent.SetEraseData(true))
-            val updatedState = awaitItem()
-            assertThat(updatedState.deactivateFormState).isEqualTo(DeactivateFormState.Default.copy(eraseData = true))
-            assertThat(updatedState.submitEnabled).isFalse()
-            updatedState.eventSink(AccountDeactivationEvent.SetPassword("password"))
-            val updatedState2 = awaitItem()
-            assertThat(updatedState2.deactivateFormState).isEqualTo(DeactivateFormState(password = "password", eraseData = true))
-            assertThat(updatedState2.submitEnabled).isTrue()
+            awaitItem().eventSink(AccountDeactivationEvent.DeactivateAccount(isRetry = false))
+            assertThat(awaitItem().accountDeactivationAction).isEqualTo(AsyncAction.Loading)
+            assertThat(awaitItem().accountDeactivationAction).isEqualTo(AsyncAction.Success(Unit))
+            recorder.assertions().isCalledOnce()
         }
     }
 
     @Test
-    fun `present - submit`() = runTest {
-        val recorder = lambdaRecorder<String, Boolean, Result<Unit>> { _, _ ->
-            Result.success(Unit)
-        }
-        val matrixClient = FakeMatrixClient(
-            deactivateAccountResult = recorder
-        )
-        val presenter = createPresenter(matrixClient)
+    fun `present - confirm with error and retry`() = runTest {
+        val recorder = lambdaRecorder<Result<Unit>> { Result.failure(AN_EXCEPTION) }
+        val presenter = createPresenter(FakeMatrixClient(deleteAccountWithResult = recorder))
         moleculeFlow(RecompositionMode.Immediate) {
             presenter.present()
         }.test {
-            val initialState = awaitItem()
-            initialState.eventSink(AccountDeactivationEvent.SetPassword("password"))
-            skipItems(1)
-            initialState.eventSink(AccountDeactivationEvent.DeactivateAccount(isRetry = false))
-            val updatedState = awaitItem()
-            assertThat(updatedState.accountDeactivationAction).isEqualTo(AsyncAction.ConfirmingNoParams)
-            updatedState.eventSink(AccountDeactivationEvent.DeactivateAccount(isRetry = false))
-            val updatedState2 = awaitItem()
-            assertThat(updatedState2.accountDeactivationAction).isEqualTo(AsyncAction.Loading)
-            val finalState = awaitItem()
-            assertThat(finalState.accountDeactivationAction).isEqualTo(AsyncAction.Success(Unit))
-            recorder.assertions().isCalledOnce().with(value("password"), value(false))
-        }
-    }
-
-    @Test
-    fun `present - submit with error and retry`() = runTest {
-        val recorder = lambdaRecorder<String, Boolean, Result<Unit>> { _, _ ->
-            Result.failure(AN_EXCEPTION)
-        }
-        val matrixClient = FakeMatrixClient(
-            deactivateAccountResult = recorder
-        )
-        val presenter = createPresenter(matrixClient)
-        moleculeFlow(RecompositionMode.Immediate) {
-            presenter.present()
-        }.test {
-            val initialState = awaitItem()
-            initialState.eventSink(AccountDeactivationEvent.SetPassword("password"))
-            initialState.eventSink(AccountDeactivationEvent.SetEraseData(true))
-            skipItems(2)
-            initialState.eventSink(AccountDeactivationEvent.DeactivateAccount(isRetry = false))
-            val updatedState = awaitItem()
-            assertThat(updatedState.accountDeactivationAction).isEqualTo(AsyncAction.ConfirmingNoParams)
-            updatedState.eventSink(AccountDeactivationEvent.DeactivateAccount(isRetry = false))
-            val updatedState2 = awaitItem()
-            assertThat(updatedState2.accountDeactivationAction).isEqualTo(AsyncAction.Loading)
-            val finalState = awaitItem()
-            assertThat(finalState.accountDeactivationAction).isEqualTo(AsyncAction.Failure(AN_EXCEPTION))
-            recorder.assertions().isCalledOnce().with(value("password"), value(true))
-            // Retry
-            finalState.eventSink(AccountDeactivationEvent.DeactivateAccount(isRetry = true))
-            val finalState2 = awaitItem()
-            assertThat(finalState2.accountDeactivationAction).isEqualTo(AsyncAction.Loading)
+            awaitItem().eventSink(AccountDeactivationEvent.DeactivateAccount(isRetry = false))
+            assertThat(awaitItem().accountDeactivationAction).isEqualTo(AsyncAction.Loading)
+            val failureState = awaitItem()
+            assertThat(failureState.accountDeactivationAction).isEqualTo(AsyncAction.Failure(AN_EXCEPTION))
+            failureState.eventSink(AccountDeactivationEvent.DeactivateAccount(isRetry = true))
+            assertThat(awaitItem().accountDeactivationAction).isEqualTo(AsyncAction.Loading)
             assertThat(awaitItem().accountDeactivationAction).isEqualTo(AsyncAction.Failure(AN_EXCEPTION))
-        }
-    }
-
-    @Test
-    fun `present - submit with error and cancel`() = runTest {
-        val recorder = lambdaRecorder<String, Boolean, Result<Unit>> { _, _ ->
-            Result.failure(AN_EXCEPTION)
-        }
-        val matrixClient = FakeMatrixClient(
-            deactivateAccountResult = recorder
-        )
-        val presenter = createPresenter(matrixClient)
-        moleculeFlow(RecompositionMode.Immediate) {
-            presenter.present()
-        }.test {
-            val initialState = awaitItem()
-            initialState.eventSink(AccountDeactivationEvent.SetPassword("password"))
-            initialState.eventSink(AccountDeactivationEvent.SetEraseData(true))
-            skipItems(2)
-            initialState.eventSink(AccountDeactivationEvent.DeactivateAccount(isRetry = false))
-            val updatedState = awaitItem()
-            assertThat(updatedState.accountDeactivationAction).isEqualTo(AsyncAction.ConfirmingNoParams)
-            updatedState.eventSink(AccountDeactivationEvent.DeactivateAccount(isRetry = false))
-            val updatedState2 = awaitItem()
-            assertThat(updatedState2.accountDeactivationAction).isEqualTo(AsyncAction.Loading)
-            val finalState = awaitItem()
-            assertThat(finalState.accountDeactivationAction).isEqualTo(AsyncAction.Failure(AN_EXCEPTION))
-            recorder.assertions().isCalledOnce().with(value("password"), value(true))
-            // Cancel
-            finalState.eventSink(AccountDeactivationEvent.CloseDialogs)
-            val finalState2 = awaitItem()
-            assertThat(finalState2.accountDeactivationAction).isEqualTo(AsyncAction.Uninitialized)
+            recorder.assertions().isCalledExactly(2)
         }
     }
 }

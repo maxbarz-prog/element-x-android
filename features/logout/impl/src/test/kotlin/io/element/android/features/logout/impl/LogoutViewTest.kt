@@ -25,6 +25,7 @@ import io.element.android.tests.testutils.ensureCalledOnceWithParam
 import io.element.android.tests.testutils.robolectric.RobolectricTest
 import org.junit.Test
 import org.robolectric.annotation.Config
+import io.element.android.libraries.freeway.R as FreewayR
 
 class LogoutViewTest : RobolectricTest() {
     @Test
@@ -155,7 +156,7 @@ class LogoutViewTest : RobolectricTest() {
     fun `failing to remove the device - removing anyway sends a LogoutEvent`() = runAndroidComposeUiTest {
         val eventsRecorder = EventsRecorder<LogoutEvent>()
         setLogoutView(aLogoutState(logoutAction = AsyncAction.Failure(Exception("Failed to logout")), eventSink = eventsRecorder))
-        clickOn(CommonStrings.action_signout_anyway)
+        clickOn(FreewayR.string.freeway_sign_out_anyway)
         eventsRecorder.assertSingle(LogoutEvent.Logout(ignoreSdkError = true))
     }
 
@@ -170,7 +171,7 @@ class LogoutViewTest : RobolectricTest() {
     @Test
     fun `removing the device shows that it is in progress`() = runAndroidComposeUiTest {
         setLogoutView(aLogoutState(logoutAction = AsyncAction.Loading, eventSink = EventsRecorder(expectEvents = false)))
-        onNodeWithText(activity!!.getString(R.string.screen_signout_in_progress_dialog_content)).assertExists()
+        onNodeWithText(activity!!.getString(FreewayR.string.freeway_sign_out_in_progress)).assertExists()
     }
 
     private fun AndroidComposeUiTest<ComponentActivity>.setLogoutView(

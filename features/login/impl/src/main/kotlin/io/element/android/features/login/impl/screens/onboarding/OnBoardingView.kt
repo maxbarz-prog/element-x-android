@@ -9,7 +9,6 @@
 package io.element.android.features.login.impl.screens.onboarding
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -27,8 +26,12 @@ import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import io.element.android.compound.theme.ElementTheme
@@ -43,35 +46,37 @@ import io.element.android.libraries.designsystem.atomic.molecules.ButtonColumnMo
 import io.element.android.libraries.designsystem.atomic.pages.FlowStepPage
 import io.element.android.libraries.designsystem.atomic.pages.OnBoardingPage
 import io.element.android.libraries.designsystem.components.BigIcon
+import io.element.android.libraries.designsystem.components.async.AsyncActionView
 import io.element.android.libraries.designsystem.preview.ElementPreview
 import io.element.android.libraries.designsystem.preview.PreviewsDayNight
 import io.element.android.libraries.designsystem.theme.components.Button
 import io.element.android.libraries.designsystem.theme.components.Icon
 import io.element.android.libraries.designsystem.theme.components.IconButton
-import io.element.android.libraries.designsystem.theme.components.IconSource
+import io.element.android.libraries.designsystem.theme.components.OutlinedButton
 import io.element.android.libraries.designsystem.theme.components.Text
 import io.element.android.libraries.designsystem.theme.components.TextButton
+import io.element.android.libraries.freeway.FreewaySignIn
+import io.element.android.libraries.matrix.api.accountprovider.freewayAccountProvider
 import io.element.android.libraries.matrix.api.auth.OAuthDetails
 import io.element.android.libraries.permissions.api.localnetwork.LocalNetworkPermissionDialogView
 import io.element.android.libraries.testtags.TestTags
 import io.element.android.libraries.testtags.testTag
 import io.element.android.libraries.ui.strings.CommonStrings
+import io.element.android.libraries.freeway.R as FreewayR
 
 /**
  * Ref: https://www.figma.com/design/pDlJZGBsri47FNTXMnEdXB/Compound-Android-Templates?node-id=41-6503
+ *
+ * Freeway: the start screen only offers Apple, Google and password sign-in to the Freeway server.
  */
 @Composable
 fun OnBoardingView(
     state: OnBoardingState,
     onBackClick: () -> Unit,
-    onDeveloperSettingsClick: () -> Unit,
-    onSignInWithQrCode: () -> Unit,
-    onSignIn: (mustChooseAccountProvider: Boolean) -> Unit,
-    onCreateAccount: () -> Unit,
+    onContinueWith: (FreewaySignIn.Provider) -> Unit,
     onOAuthDetails: (OAuthDetails) -> Unit,
     onNeedLoginPassword: () -> Unit,
     onLearnMoreClick: () -> Unit,
-    onReportProblem: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val loginView = @Composable {
@@ -93,14 +98,18 @@ fun OnBoardingView(
                 state.loginModeState.eventSink(LoginModeEvent.DismissLocalNetworkPermission)
             }
         )
+        AsyncActionView(
+            async = state.freewaySignInAction,
+            // On success the app moves on to the signed-in screens, as after a password login.
+            onSuccess = {},
+            onErrorDismiss = { state.eventSink(OnBoardingEvent.ClearFreewaySignInError) },
+            errorMessage = { stringResource(FreewayR.string.freeway_onboarding_sign_in_failed) },
+        )
     }
     val buttons = @Composable {
         OnBoardingButtons(
             state = state,
-            onSignInWithQrCode = onSignInWithQrCode,
-            onSignIn = onSignIn,
-            onCreateAccount = onCreateAccount,
-            onReportProblem = onReportProblem,
+            onContinueWith = onContinueWith,
         )
     }
 
@@ -118,7 +127,6 @@ fun OnBoardingView(
             loginView = loginView,
             buttons = buttons,
             onBackClick = onBackClick,
-            onDeveloperSettingsClick = onDeveloperSettingsClick,
         )
     }
 }
@@ -129,7 +137,6 @@ private fun AddFirstAccountScaffold(
     loginView: @Composable () -> Unit,
     buttons: @Composable () -> Unit,
     onBackClick: () -> Unit,
-    onDeveloperSettingsClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     OnBoardingPage(
@@ -144,19 +151,7 @@ private fun AddFirstAccountScaffold(
                         onBoardingLogoResId = state.onBoardingLogoResId,
                     )
                 } else {
-                    OnBoardingContent(state = state)
-                }
-                if (state.showDeveloperSettings) {
-                    IconButton(
-                        onClick = onDeveloperSettingsClick,
-                        modifier = Modifier
-                            .align(Alignment.TopStart),
-                    ) {
-                        Icon(
-                            imageVector = CompoundIcons.SettingsSolid(),
-                            contentDescription = stringResource(CommonStrings.common_developer_options),
-                        )
-                    }
+                    OnBoardingContent()
                 }
                 if (state.showBackButton) {
                     // Add icon button to "navigate back"
@@ -202,7 +197,7 @@ private fun AddOtherAccountScaffold(
 }
 
 @Composable
-private fun OnBoardingContent(state: OnBoardingState) {
+private fun OnBoardingContent() {
     Box(
         modifier = Modifier.fillMaxSize(),
     ) {
@@ -231,14 +226,14 @@ private fun OnBoardingContent(state: OnBoardingState) {
                 horizontalAlignment = CenterHorizontally,
             ) {
                 Text(
-                    text = stringResource(id = R.string.screen_onboarding_welcome_title),
+                    text = stringResource(id = FreewayR.string.freeway_onboarding_title),
                     color = ElementTheme.colors.textPrimary,
                     style = ElementTheme.typography.fontHeadingLgBold,
                     textAlign = TextAlign.Center,
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = stringResource(id = R.string.screen_onboarding_welcome_message, state.productionApplicationName),
+                    text = stringResource(id = FreewayR.string.freeway_onboarding_message),
                     color = ElementTheme.colors.textPrimary,
                     style = ElementTheme.typography.fontBodyLgRegular,
                     textAlign = TextAlign.Center,
@@ -269,10 +264,7 @@ private fun OnBoardingLogo(
 @Composable
 private fun OnBoardingButtons(
     state: OnBoardingState,
-    onSignInWithQrCode: () -> Unit,
-    onSignIn: (mustChooseAccountProvider: Boolean) -> Unit,
-    onCreateAccount: () -> Unit,
-    onReportProblem: () -> Unit,
+    onContinueWith: (FreewaySignIn.Provider) -> Unit,
 ) {
     val isLoading by remember(state.loginModeState.loginMode) {
         derivedStateOf {
@@ -281,76 +273,64 @@ private fun OnBoardingButtons(
     }
 
     ButtonColumnMolecule {
-        val signInButtonStringRes = if (state.canLoginWithQrCode || state.canCreateAccount) {
-            R.string.screen_onboarding_sign_in_manually
-        } else {
-            CommonStrings.action_continue
-        }
-        if (state.canLoginWithQrCode) {
-            Button(
-                text = stringResource(id = R.string.screen_onboarding_sign_in_with_qr_code),
-                leadingIcon = IconSource.Vector(CompoundIcons.QrCode()),
-                onClick = onSignInWithQrCode,
-                modifier = Modifier.fillMaxWidth()
-            )
-        }
-        val defaultAccountProvider = state.defaultAccountProvider
-        if (defaultAccountProvider == null) {
-            Button(
-                text = stringResource(id = signInButtonStringRes),
-                onClick = {
-                    onSignIn(state.mustChooseAccountProvider)
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag(TestTags.onBoardingSignIn)
-            )
-        } else {
-            Button(
-                text = stringResource(id = R.string.screen_onboarding_sign_in_to, defaultAccountProvider.friendlyServerName()),
-                showProgress = isLoading,
-                onClick = {
-                    state.eventSink(OnBoardingEvent.OnSignIn(defaultAccountProvider))
-                },
-                enabled = state.submitEnabled || isLoading,
-                modifier = Modifier
-                    .fillMaxWidth()
-            )
-        }
-        if (state.canCreateAccount) {
-            TextButton(
-                text = stringResource(id = R.string.screen_onboarding_sign_up),
-                onClick = onCreateAccount,
-                modifier = Modifier
-                    .fillMaxWidth()
-            )
-        }
-        if (state.isAddingAccount.not()) {
-            if (state.canReportBug) {
-                // Add a report problem text button. Use a Text since we need a special theme here.
-                Text(
-                    modifier = Modifier
-                        .clickable(onClick = onReportProblem)
-                        .padding(16.dp),
-                    text = stringResource(id = CommonStrings.common_report_a_problem),
-                    style = ElementTheme.typography.fontBodySmRegular,
-                    color = ElementTheme.colors.textSecondary,
-                )
-            } else {
-                Text(
-                    modifier = Modifier
-                        .clickable(role = Role.Button) {
-                            state.eventSink(OnBoardingEvent.OnVersionClick)
-                        }
-                        .padding(16.dp),
-                    text = stringResource(id = R.string.screen_onboarding_app_version, state.version),
-                    style = ElementTheme.typography.fontBodySmRegular,
-                    color = ElementTheme.colors.textSecondary,
-                )
+        Button(
+            text = stringResource(id = FreewayR.string.freeway_onboarding_continue_with_google),
+            onClick = { onContinueWith(FreewaySignIn.Provider.GOOGLE) },
+            modifier = Modifier.fillMaxWidth()
+        )
+        OutlinedButton(
+            text = stringResource(id = FreewayR.string.freeway_onboarding_continue_with_apple),
+            onClick = { onContinueWith(FreewaySignIn.Provider.APPLE) },
+            modifier = Modifier.fillMaxWidth()
+        )
+        TextButton(
+            text = stringResource(id = FreewayR.string.freeway_onboarding_sign_in_with_password),
+            showProgress = isLoading,
+            onClick = {
+                // Always the Freeway server: there is no choice of account provider.
+                state.eventSink(OnBoardingEvent.OnSignIn(freewayAccountProvider))
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag(TestTags.onBoardingSignIn)
+        )
+        OnBoardingAgreement()
+    }
+}
+
+@Composable
+private fun OnBoardingAgreement() {
+    val terms = stringResource(FreewayR.string.freeway_onboarding_terms)
+    val privacy = stringResource(FreewayR.string.freeway_onboarding_privacy)
+    val fullText = stringResource(FreewayR.string.freeway_onboarding_agreement, terms, privacy)
+    val linkStyles = TextLinkStyles(
+        style = SpanStyle(
+            textDecoration = TextDecoration.Underline,
+            color = ElementTheme.colors.textPrimary,
+        )
+    )
+    val text = buildAnnotatedString {
+        append(fullText)
+        listOf(terms to TERMS_URL, privacy to PRIVACY_URL).forEach { (linkText, url) ->
+            val start = fullText.indexOf(linkText)
+            if (start >= 0) {
+                addLink(LinkAnnotation.Url(url = url, styles = linkStyles), start, start + linkText.length)
             }
         }
     }
+    Text(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        text = text,
+        style = ElementTheme.typography.fontBodySmRegular,
+        color = ElementTheme.colors.textSecondary,
+        textAlign = TextAlign.Center,
+    )
 }
+
+private const val TERMS_URL = "https://freewaychat.com/terms"
+private const val PRIVACY_URL = "https://freewaychat.com/privacy"
 
 @PreviewsDayNight
 @Composable
@@ -360,11 +340,7 @@ internal fun OnBoardingViewPreview(
     OnBoardingView(
         state = state,
         onBackClick = {},
-        onDeveloperSettingsClick = {},
-        onSignInWithQrCode = {},
-        onSignIn = {},
-        onCreateAccount = {},
-        onReportProblem = {},
+        onContinueWith = {},
         onOAuthDetails = {},
         onNeedLoginPassword = {},
         onLearnMoreClick = {},

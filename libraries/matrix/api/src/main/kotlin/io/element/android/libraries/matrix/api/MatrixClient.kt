@@ -434,6 +434,14 @@ interface MatrixClient {
     suspend fun deactivateAccount(password: String, eraseData: Boolean): Result<Unit>
 
     /**
+     * Like [deactivateAccount], but the account is deleted by [deleteAccount] instead of the homeserver's deactivation API.
+     * Freeway deletes accounts through its own service, which needs no password.
+     *
+     * @param deleteAccount deletes the account on the server, failing with an exception if it could not.
+     */
+    suspend fun deleteAccountWith(deleteAccount: suspend () -> Unit): Result<Unit>
+
+    /**
      * Whether the homeserver supports reporting a whole room, rather than individual events.
      * Returns `false` if the capability cannot be determined.
      */

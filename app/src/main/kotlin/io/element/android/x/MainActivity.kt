@@ -30,6 +30,7 @@ import com.bumble.appyx.core.integrationpoint.NodeActivity
 import com.bumble.appyx.core.plugin.NodeReadyObserver
 import io.element.android.compound.colors.SemanticColorsLightDark
 import io.element.android.compound.theme.ElementTheme
+import io.element.android.features.login.impl.freeway.FreewaySignInBindings
 import io.element.android.features.lockscreen.api.LockScreenEntryPoint
 import io.element.android.features.lockscreen.api.LockScreenLockState
 import io.element.android.features.lockscreen.api.LockScreenService
@@ -39,6 +40,7 @@ import io.element.android.libraries.architecture.bindings
 import io.element.android.libraries.core.log.logger.LoggerTag
 import io.element.android.libraries.designsystem.theme.ElementThemeApp
 import io.element.android.libraries.designsystem.utils.snackbar.LocalSnackbarDispatcher
+import io.element.android.libraries.freeway.FreewaySignIn
 import io.element.android.services.analytics.compose.LocalAnalyticsService
 import io.element.android.x.di.AppBindings
 import io.element.android.x.intent.SafeUriHandler
@@ -118,7 +120,9 @@ class MainActivity : NodeActivity() {
                         override fun init(node: MainNode) {
                             Timber.tag(loggerTag.value).d("onMainNodeInit")
                             mainNode = node
-                            mainNode.handleIntent(intent)
+                            if (!handleFreewaySignInCallback(intent)) {
+                                mainNode.handleIntent(intent)
+                            }
                         }
                     },
                 ),
@@ -153,6 +157,7 @@ class MainActivity : NodeActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         Timber.tag(loggerTag.value).d("onNewIntent")
+        if (handleFreewaySignInCallback(intent)) return
         // If the mainNode is not init yet, keep the intent for later.
         // It can happen when the activity is killed by the system. The methods are called in this order :
         // onCreate(savedInstanceState=true) -> onNewIntent -> onResume -> onMainNodeInit
@@ -161,6 +166,16 @@ class MainActivity : NodeActivity() {
         } else {
             setIntent(intent)
         }
+    }
+
+    /**
+     * Hands the end of a Freeway Apple/Google sign-in to the login flow.
+     * It uses the same scheme as the OAuth redirect in release builds, so it is checked first.
+     */
+    private fun handleFreewaySignInCallback(intent: Intent): Boolean {
+        val uri = intent.data?.takeIf { intent.action == Intent.ACTION_VIEW && FreewaySignIn.isCallback(it) } ?: return false
+        bindings<FreewaySignInBindings>().freewaySignInCallbackFlow().post(uri)
+        return true
     }
 
     override fun onPause() {

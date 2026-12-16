@@ -8,7 +8,10 @@
 
 package io.element.android.features.login.impl.screens.onboarding
 
+import android.net.Uri
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -24,15 +27,24 @@ import io.element.android.appconfig.OnBoardingConfig
 import io.element.android.features.enterprise.api.EnterpriseService
 import io.element.android.features.login.impl.accesscontrol.DefaultAccountProviderAccessControl
 import io.element.android.features.login.impl.accountprovider.AccountProviderDataSource
+import io.element.android.features.login.impl.accountprovider.SaveAccountProviderToHistory
+import io.element.android.features.login.impl.freeway.FreewaySignInCallbackFlow
 import io.element.android.features.login.impl.login.LoginModeEvent
 import io.element.android.features.login.impl.login.LoginModeState
 import io.element.android.features.rageshake.api.RageshakeFeatureAvailability
+import io.element.android.libraries.architecture.AsyncAction
 import io.element.android.libraries.architecture.Presenter
 import io.element.android.libraries.core.meta.BuildMeta
 import io.element.android.libraries.core.meta.BuildType
+import io.element.android.libraries.di.annotations.AppCoroutineScope
+import io.element.android.libraries.freeway.FreewaySignIn
+import io.element.android.libraries.matrix.api.MatrixClientProvider
 import io.element.android.libraries.matrix.api.accountprovider.AccountProvider
+import io.element.android.libraries.matrix.api.accountprovider.freewayAccountProvider
+import io.element.android.libraries.matrix.api.auth.MatrixAuthenticationService
 import io.element.android.libraries.sessionstorage.api.SessionStore
 import io.element.android.libraries.ui.utils.MultipleTapToUnlock
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import timber.log.Timber
 
@@ -47,6 +59,12 @@ class OnBoardingPresenter(
     private val onBoardingLogoResIdProvider: OnBoardingLogoResIdProvider,
     private val sessionStore: SessionStore,
     private val accountProviderDataSource: AccountProviderDataSource,
+    private val freewaySignInCallbackFlow: FreewaySignInCallbackFlow,
+    private val authenticationService: MatrixAuthenticationService,
+    private val matrixClientProvider: MatrixClientProvider,
+    private val saveAccountProviderToHistory: SaveAccountProviderToHistory,
+    @AppCoroutineScope
+    private val appCoroutineScope: CoroutineScope,
 ) : Presenter<OnBoardingState> {
     @AssistedFactory
     interface Factory {
@@ -110,6 +128,16 @@ class OnBoardingPresenter(
 
         val loginModeState = loginModePresenter.present()
 
+        val freewaySignInAction: MutableState<AsyncAction<Unit>> = remember { mutableStateOf(AsyncAction.Uninitialized) }
+        LaunchedEffect(Unit) {
+            freewaySignInCallbackFlow.flow.collect { uri ->
+                if (uri != null) {
+                    freewaySignInCallbackFlow.reset()
+                    signInWithFreeway(uri, freewaySignInAction)
+                }
+            }
+        }
+
         fun handleEvent(event: OnBoardingEvent) {
             when (event) {
                 is OnBoardingEvent.OnSignIn -> localCoroutineScope.launch {
@@ -125,6 +153,7 @@ class OnBoardingPresenter(
                     )
                 }
                 OnBoardingEvent.ClearError -> loginModeState.eventSink(LoginModeEvent.ClearError)
+                OnBoardingEvent.ClearFreewaySignInError -> freewaySignInAction.value = AsyncAction.Uninitialized
                 OnBoardingEvent.OnVersionClick -> {
                     if (canReportBug) {
                         if (multipleTapToUnlock.unlock(localCoroutineScope)) {
@@ -146,9 +175,48 @@ class OnBoardingPresenter(
             canCreateAccount = defaultAccountProvider == null && canConnectToAnyAccountProvider && OnBoardingConfig.CAN_CREATE_ACCOUNT,
             canReportBug = canReportBug && showReportBug,
             loginModeState = loginModeState,
+            freewaySignInAction = freewaySignInAction.value,
             version = buildMeta.versionName,
             onBoardingLogoResId = onBoardingLogoResId,
             eventSink = ::handleEvent,
         )
     }
+
+    /**
+     * Ends an Apple/Google sign-in: logs in to the Freeway server with the login token the sign-in service returned.
+     */
+    private suspend fun signInWithFreeway(uri: Uri, action: MutableState<AsyncAction<Unit>>) {
+        val credential = FreewaySignIn.finish(uri)
+        if (credential == null) {
+            Timber.w("Freeway sign-in callback was missing, failed or didn't match the request")
+            action.value = AsyncAction.Failure(FreewaySignInException())
+            return
+        }
+        action.value = AsyncAction.Loading
+        // Ensure that the auth service targets the Freeway server, as the password login does.
+        accountProviderDataSource.setAccountProvider(freewayAccountProvider)
+        val sessionId = authenticationService.setHomeserver(freewayAccountProvider.serverNameOrBaseUrl())
+            .fold(
+                onSuccess = { authenticationService.loginWithJwt(credential.loginToken) },
+                onFailure = { Result.failure(it) },
+            )
+            .getOrElse {
+                action.value = AsyncAction.Failure(it)
+                return
+            }
+        credential.displayName?.let { displayName ->
+            // This screen goes away as soon as the session is stored, so don't tie this to its lifecycle.
+            appCoroutineScope.launch {
+                matrixClientProvider.getOrRestore(sessionId)
+                    .onSuccess { client ->
+                        client.setDisplayName(displayName).onFailure { Timber.e(it, "Failed to set the display name") }
+                    }
+            }
+        }
+        saveAccountProviderToHistory()
+        action.value = AsyncAction.Success(Unit)
+    }
 }
+
+/** The sign-in service didn't return a usable credential. */
+class FreewaySignInException : Exception("Freeway sign-in failed")

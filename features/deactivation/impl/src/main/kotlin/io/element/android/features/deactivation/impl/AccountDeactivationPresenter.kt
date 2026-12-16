@@ -6,6 +6,7 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+
 package io.element.android.features.deactivation.impl
 
 import androidx.compose.runtime.Composable
@@ -17,10 +18,14 @@ import dev.zacsweers.metro.Inject
 import io.element.android.libraries.architecture.AsyncAction
 import io.element.android.libraries.architecture.Presenter
 import io.element.android.libraries.architecture.runCatchingUpdatingState
+import io.element.android.libraries.freeway.FreewayAccountDeletion
 import io.element.android.libraries.matrix.api.MatrixClient
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
+/**
+ * Freeway deletes the account through its sign-in service, which needs no password, after a single confirmation.
+ */
 @Inject
 class AccountDeactivationPresenter(
     private val matrixClient: MatrixClient,
@@ -28,30 +33,16 @@ class AccountDeactivationPresenter(
     @Composable
     override fun present(): AccountDeactivationState {
         val localCoroutineScope = rememberCoroutineScope()
+        // The screen is only the confirmation, so it starts by asking.
         val action: MutableState<AsyncAction<Unit>> = remember {
-            mutableStateOf(AsyncAction.Uninitialized)
+            mutableStateOf(AsyncAction.ConfirmingNoParams)
         }
-
-        val formState = remember { mutableStateOf(DeactivateFormState.Default) }
 
         fun handleEvent(event: AccountDeactivationEvent) {
             when (event) {
-                is AccountDeactivationEvent.SetEraseData -> {
-                    updateFormState(formState) {
-                        copy(eraseData = event.eraseData)
-                    }
-                }
-                is AccountDeactivationEvent.SetPassword -> {
-                    updateFormState(formState) {
-                        copy(password = event.password)
-                    }
-                }
                 is AccountDeactivationEvent.DeactivateAccount ->
                     if (action.value.isConfirming() || event.isRetry) {
-                        localCoroutineScope.deactivateAccount(
-                            formState = formState.value,
-                            action
-                        )
+                        localCoroutineScope.deleteAccount(action)
                     } else {
                         action.value = AsyncAction.ConfirmingNoParams
                     }
@@ -62,25 +53,21 @@ class AccountDeactivationPresenter(
         }
 
         return AccountDeactivationState(
-            deactivateFormState = formState.value,
             accountDeactivationAction = action.value,
             eventSink = ::handleEvent,
         )
     }
 
-    private fun updateFormState(formState: MutableState<DeactivateFormState>, updateLambda: DeactivateFormState.() -> DeactivateFormState) {
-        formState.value = updateLambda(formState.value)
-    }
-
-    private fun CoroutineScope.deactivateAccount(
-        formState: DeactivateFormState,
+    private fun CoroutineScope.deleteAccount(
         action: MutableState<AsyncAction<Unit>>,
     ) = launch {
         suspend {
-            matrixClient.deactivateAccount(
-                password = formState.password,
-                eraseData = formState.eraseData,
-            ).getOrThrow()
+            // On success, the local session is cleared as after Element's account deactivation.
+            matrixClient.deleteAccountWith {
+                if (!FreewayAccountDeletion.deleteAccount(eraseData = true)) {
+                    error("The Freeway sign-in service could not delete the account")
+                }
+            }.getOrThrow()
         }.runCatchingUpdatingState(action)
     }
 }

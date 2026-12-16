@@ -17,6 +17,7 @@ import io.element.android.features.login.impl.accesscontrol.DefaultAccountProvid
 import io.element.android.features.login.impl.accountprovider.AccountProviderDataSource
 import io.element.android.features.login.impl.accountprovider.SaveAccountProviderToHistory
 import io.element.android.features.login.impl.accountprovider.anAccountProviderDataSource
+import io.element.android.features.login.impl.freeway.FreewaySignInCallbackFlow
 import io.element.android.features.login.impl.localnetwork.LocalNetworkPermissionGate
 import io.element.android.features.login.impl.login.LoginModePresenter
 import io.element.android.libraries.architecture.AsyncData
@@ -31,6 +32,7 @@ import io.element.android.libraries.matrix.test.AN_EXCEPTION
 import io.element.android.libraries.matrix.test.A_HOMESERVER_URL
 import io.element.android.libraries.matrix.test.A_HOMESERVER_URL_2
 import io.element.android.libraries.matrix.test.A_LOGIN_HINT
+import io.element.android.libraries.matrix.test.FakeMatrixClientProvider
 import io.element.android.libraries.matrix.test.accountprovider.anAccountProviderManaged
 import io.element.android.libraries.matrix.test.auth.FakeMatrixAuthenticationService
 import io.element.android.libraries.matrix.test.core.aBuildMeta
@@ -50,6 +52,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.TestScope
 import org.junit.Rule
 import org.junit.Test
 
@@ -354,6 +357,8 @@ private fun createPresenter(
     onBoardingLogoResIdProvider: OnBoardingLogoResIdProvider = OnBoardingLogoResIdProvider { null },
     sessionStore: SessionStore = InMemorySessionStore(),
     accountProviderDataSource: AccountProviderDataSource = anAccountProviderDataSource(),
+    freewaySignInCallbackFlow: FreewaySignInCallbackFlow = FreewaySignInCallbackFlow(),
+    authenticationService: MatrixAuthenticationService = FakeMatrixAuthenticationService(),
 ) = OnBoardingPresenter(
     params = params,
     buildMeta = buildMeta,
@@ -367,6 +372,11 @@ private fun createPresenter(
     onBoardingLogoResIdProvider = onBoardingLogoResIdProvider,
     sessionStore = sessionStore,
     accountProviderDataSource = accountProviderDataSource,
+    freewaySignInCallbackFlow = freewaySignInCallbackFlow,
+    authenticationService = authenticationService,
+    matrixClientProvider = FakeMatrixClientProvider(),
+    saveAccountProviderToHistory = SaveAccountProviderToHistory(accountProviderDataSource, InMemoryAppPreferencesStore()),
+    appCoroutineScope = TestScope(),
 )
 
 fun createLoginModePresenter(

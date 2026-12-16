@@ -10,19 +10,19 @@ package io.element.android.features.logout.impl.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
-import io.element.android.features.logout.impl.R
 import io.element.android.libraries.designsystem.components.dialogs.ConfirmationDialog
-import io.element.android.libraries.ui.strings.CommonStrings
+import io.element.android.libraries.freeway.R as FreewayR
 
 @Composable
 fun LogoutConfirmationDialog(
     onSubmitClick: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    // Freeway has no encryption, so there is nothing to warn about: a plain question is enough.
     ConfirmationDialog(
-        title = stringResource(id = CommonStrings.action_signout),
-        content = stringResource(id = R.string.screen_signout_confirmation_dialog_content),
-        submitText = stringResource(id = CommonStrings.action_signout),
+        title = stringResource(id = FreewayR.string.freeway_sign_out_confirm_title),
+        content = "",
+        submitText = stringResource(id = FreewayR.string.freeway_sign_out),
         onSubmitClick = onSubmitClick,
         onDismiss = onDismiss,
     )

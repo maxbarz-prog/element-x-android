@@ -17,4 +17,5 @@ sealed interface OnBoardingEvent {
 
     data object OnVersionClick : OnBoardingEvent
     data object ClearError : OnBoardingEvent
+    data object ClearFreewaySignInError : OnBoardingEvent
 }

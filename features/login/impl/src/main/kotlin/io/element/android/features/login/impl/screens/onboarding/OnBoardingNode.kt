@@ -8,6 +8,7 @@
 
 package io.element.android.features.login.impl.screens.onboarding
 
+import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -18,10 +19,13 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedInject
 import io.element.android.annotations.ContributesNode
+import io.element.android.compound.theme.ElementTheme
 import io.element.android.features.login.impl.util.openLearnMorePage
+import io.element.android.libraries.androidutils.browser.openUrlInChromeCustomTab
 import io.element.android.libraries.architecture.NodeInputs
 import io.element.android.libraries.architecture.callback
 import io.element.android.libraries.architecture.inputs
+import io.element.android.libraries.freeway.FreewaySignIn
 import io.element.android.libraries.matrix.api.auth.OAuthDetails
 
 @ContributesNode(AppScope::class)
@@ -62,19 +66,20 @@ class OnBoardingNode(
     override fun View(modifier: Modifier) {
         val state = presenter.present()
         val context = LocalContext.current
+        val activity = LocalActivity.current
+        val darkTheme = !ElementTheme.isLightTheme
 
         OnBoardingView(
             state = state,
             modifier = modifier,
-            onSignIn = callback::navigateToSignInFlow,
-            onCreateAccount = callback::navigateToSignUpFlow,
-            onSignInWithQrCode = callback::navigateToQrCode,
-            onReportProblem = callback::navigateToBugReport,
+            onContinueWith = { provider ->
+                // The sign-in service sends the browser back to the app, see FreewaySignInCallbackFlow.
+                activity?.openUrlInChromeCustomTab(null, darkTheme, FreewaySignIn.start(provider).toString())
+            },
             onOAuthDetails = callback::navigateToOAuth,
             onNeedLoginPassword = callback::navigateToLoginPassword,
             onLearnMoreClick = { openLearnMorePage(context) },
             onBackClick = callback::onDone,
-            onDeveloperSettingsClick = callback::navigateToDeveloperSettings,
         )
     }
 }

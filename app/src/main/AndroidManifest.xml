@@ -74,6 +74,18 @@
                 <data android:scheme="@string/login_redirect_scheme" />
             </intent-filter>
             <!--
+              Freeway: the end of an Apple/Google sign-in (com.freewaychat.android:/signin-callback), whatever the build type.
+              A path can't be matched without a host, so MainActivity checks it.
+            -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data android:scheme="com.freewaychat.android" />
+            </intent-filter>
+            <!--
               Element web links and Element mobile links are declared in the activity-alias
               ".ElementLinksActivity" below, so that they can be disabled at build time.
             -->

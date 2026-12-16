@@ -46,6 +46,14 @@ interface MatrixAuthenticationService {
      */
     suspend fun login(username: String, password: String): Result<SessionId>
 
+    /**
+     * Logs in with a JWT on the homeserver previously set through [setHomeserver].
+     * Freeway's sign-in service issues this token after an Apple or Google sign-in.
+     *
+     * @param token the JWT login token.
+     */
+    suspend fun loginWithJwt(token: String): Result<SessionId>
+
     /*
      * OAuth part.
      */

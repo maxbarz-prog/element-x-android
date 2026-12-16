@@ -21,6 +21,9 @@ data class LogoutState(
  * What the user is shown before the device is removed, which depends on how much they could lose by it.
  */
 sealed interface LogoutConfirmation {
+    /** Freeway: a plain confirmation, as there are no keys or other devices to warn about. */
+    data object SignOut : LogoutConfirmation
+
     /** Still working out what the user has to be told. */
     data object Loading : LogoutConfirmation
 

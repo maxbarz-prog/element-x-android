@@ -35,7 +35,14 @@ object FreewaySignIn {
     /** What the sign-in service returned after a successful sign-in. */
     data class Credential(val loginToken: String, val displayName: String?)
 
-    private var pendingState: String? = null
+    private const val PENDING_STATE_KEY = "freewaySignInState"
+
+    // Kept on disk, since Android may close the app while the browser is open.
+    private var pendingState: String?
+        get() = Freeway.preferences.getString(PENDING_STATE_KEY, null)
+        set(value) {
+            Freeway.preferences.edit().putString(PENDING_STATE_KEY, value).apply()
+        }
 
     /** The web page that starts a sign-in. Remembers a fresh state so only the matching reply is accepted. */
     fun start(provider: Provider): Uri {

@@ -25,6 +25,7 @@ open class LogoutStatePreviewParam : PreviewParameterProvider<LogoutState> {
             aLogoutState(confirmation = LogoutConfirmation.WaitingForBackup),
             aLogoutState(logoutAction = AsyncAction.Loading),
             aLogoutState(logoutAction = AsyncAction.Failure(Exception("Failed to logout"))),
+            aLogoutState(confirmation = LogoutConfirmation.SignOut),
         )
 }
 
