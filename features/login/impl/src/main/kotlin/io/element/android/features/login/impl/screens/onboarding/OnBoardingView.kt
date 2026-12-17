@@ -274,13 +274,13 @@ private fun OnBoardingButtons(
 
     ButtonColumnMolecule {
         Button(
-            text = stringResource(id = FreewayR.string.freeway_onboarding_continue_with_google),
-            onClick = { onContinueWith(FreewaySignIn.Provider.GOOGLE) },
+            text = stringResource(id = FreewayR.string.freeway_onboarding_continue_with_apple),
+            onClick = { onContinueWith(FreewaySignIn.Provider.APPLE) },
             modifier = Modifier.fillMaxWidth()
         )
         OutlinedButton(
-            text = stringResource(id = FreewayR.string.freeway_onboarding_continue_with_apple),
-            onClick = { onContinueWith(FreewaySignIn.Provider.APPLE) },
+            text = stringResource(id = FreewayR.string.freeway_onboarding_continue_with_google),
+            onClick = { onContinueWith(FreewaySignIn.Provider.GOOGLE) },
             modifier = Modifier.fillMaxWidth()
         )
         TextButton(

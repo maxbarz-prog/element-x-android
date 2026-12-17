@@ -68,11 +68,13 @@ import io.element.android.libraries.deeplink.api.DeeplinkData
 import io.element.android.libraries.di.annotations.AppCoroutineScope
 import io.element.android.libraries.featureflag.api.FeatureFlagService
 import io.element.android.libraries.featureflag.api.FeatureFlags
+import io.element.android.libraries.freeway.FreewayUsernames
 import io.element.android.libraries.matrix.api.accountprovider.AccountProvider
 import io.element.android.libraries.matrix.api.core.EventId
 import io.element.android.libraries.matrix.api.core.RoomId
 import io.element.android.libraries.matrix.api.core.SessionId
 import io.element.android.libraries.matrix.api.core.ThreadId
+import io.element.android.libraries.matrix.api.core.UserId
 import io.element.android.libraries.matrix.api.core.asEventId
 import io.element.android.libraries.matrix.api.core.toRoomIdOrAlias
 import io.element.android.libraries.matrix.api.permalink.PermalinkData
@@ -614,7 +616,25 @@ class RootFlowNode(
             is ResolvedIntent.OAuth -> onOAuthAction(resolvedIntent.oAuthAction)
             is ResolvedIntent.Permalink -> navigateTo(resolvedIntent.permalinkData)
             is ResolvedIntent.IncomingShare -> onIncomingShare(resolvedIntent.shareIntentData)
+            is ResolvedIntent.FreewayContact -> onFreewayContact(resolvedIntent.username)
         }
+    }
+
+    /** Opens the profile of the person a Freeway contact link is for, as a matrix.to link to them would. */
+    private suspend fun onFreewayContact(username: String) {
+        val latestSessionId = sessionStore.getLatestSessionId()
+        if (latestSessionId == null) {
+            switchToNotLoggedInFlow(null)
+            return
+        }
+        // The link carries the username people share; the user ID behind it is looked up with the signed-in account.
+        val userId = FreewayUsernames.userId(username)
+        if (userId == null) {
+            Timber.w("No user found for a Freeway contact link")
+            attachSession(latestSessionId)
+            return
+        }
+        navigateTo(PermalinkData.UserLink(UserId(userId)))
     }
 
     private suspend fun onLoginLink(params: LoginParams) {

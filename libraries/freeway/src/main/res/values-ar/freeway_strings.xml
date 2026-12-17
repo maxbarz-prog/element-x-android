@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeway_onboarding_title">Freeway</string>
+    <string name="freeway_onboarding_message">تحدّث بلغتك.</string>
+    <string name="freeway_onboarding_continue_with_apple">المتابعة باستخدام Apple</string>
+    <string name="freeway_onboarding_continue_with_google">المتابعة باستخدام Google</string>
+    <string name="freeway_onboarding_sign_in_with_password">تسجيل الدخول بكلمة مرور</string>
+    <string name="freeway_onboarding_sign_in_failed">تعذّر تسجيل الدخول. يُرجى المحاولة مرة أخرى.</string>
+    <string name="freeway_onboarding_agreement">بالمتابعة، فإنك توافق على %1$s و%2$s الخاصة بـ Freeway، بما في ذلك ترجمة رسائلك بالذكاء الاصطناعي.</string>
+    <string name="freeway_onboarding_terms">الشروط</string>
+    <string name="freeway_onboarding_privacy">سياسة الخصوصية</string>
+    <string name="freeway_contact_qr_show_title">رمز QR الخاص بي</string>
+    <string name="freeway_contact_qr_show_message">اطلب من أحدهم مسح هذا الرمز لبدء الدردشة معك.</string>
+    <string name="freeway_contact_qr_scan_title">مسح رمز QR</string>
+    <string name="freeway_contact_qr_scan_message">وجّه الكاميرا نحو رمز QR الخاص بشخص على Freeway.</string>
+    <string name="freeway_contact_qr_invalid">هذا ليس رمزًا أو رابطًا من Freeway.</string>
+    <string name="freeway_contact_link_copy">نسخ الرابط</string>
+    <string name="freeway_contact_link_copied">تم النسخ</string>
+    <string name="freeway_contact_link_paste">لصق رابط</string>
+    <string name="freeway_start_chat_new_group">مجموعة جديدة</string>
+    <string name="freeway_translation_language">اللغة</string>
+    <string name="freeway_translation_language_automatic">لغة الهاتف</string>
+    <string name="freeway_translation_show_original">عرض الأصل</string>
+    <string name="freeway_translation_show_translation">عرض الترجمة</string>
+    <string name="freeway_translation_in_progress">جارٍ الترجمة…</string>
+    <string name="freeway_sign_out">تسجيل الخروج</string>
+    <string name="freeway_sign_out_confirm_title">هل تريد تسجيل الخروج من Freeway؟</string>
+    <string name="freeway_username_title">اسم المستخدم</string>
+    <string name="freeway_username_change_title">تغيير اسم المستخدم</string>
+    <string name="freeway_username_footer">يمكن للآخرين العثور عليك وإضافتك باسم المستخدم. استخدم من 3 إلى 20 حرفًا أو رقمًا أو نقطة أو شرطة سفلية.</string>
+    <string name="freeway_username_invalid">استخدم من 3 إلى 20 حرفًا إنجليزيًا أو رقمًا أو نقطة أو شرطة سفلية، على أن يبدأ بحرف.</string>
+    <string name="freeway_username_taken">اسم المستخدم هذا غير متاح.</string>
+    <string name="freeway_delete_account">حذف الحساب</string>
+    <string name="freeway_delete_account_confirm_title">هل تريد حذف حسابك على Freeway؟</string>
+    <string name="freeway_delete_account_confirm_message">لا يمكن التراجع عن ذلك. سيتم حذف حسابك ورسائلك، وسيتم تسجيل خروجك.</string>
+    <string name="freeway_deleted_account">حساب محذوف</string>
+    <string name="freeway_sign_out_in_progress">جارٍ تسجيل الخروج…</string>
+    <string name="freeway_sign_out_anyway">تسجيل الخروج على أي حال</string>
+    <string name="freeway_invited_you">دعاك %1$s</string>
+</resources>

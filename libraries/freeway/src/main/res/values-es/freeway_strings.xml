@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeway_onboarding_title">Freeway</string>
+    <string name="freeway_onboarding_message">Chatea en tu propio idioma.</string>
+    <string name="freeway_onboarding_continue_with_apple">Continuar con Apple</string>
+    <string name="freeway_onboarding_continue_with_google">Continuar con Google</string>
+    <string name="freeway_onboarding_sign_in_with_password">Iniciar sesión con contraseña</string>
+    <string name="freeway_onboarding_sign_in_failed">No se pudo iniciar sesión. Inténtalo de nuevo.</string>
+    <string name="freeway_onboarding_agreement">Al continuar, aceptas los %1$s y la %2$s de Freeway, incluida la traducción de tus mensajes con IA.</string>
+    <string name="freeway_onboarding_terms">Términos</string>
+    <string name="freeway_onboarding_privacy">Política de privacidad</string>
+    <string name="freeway_contact_qr_show_title">Mi código QR</string>
+    <string name="freeway_contact_qr_show_message">Deja que alguien escanee este código para empezar a chatear contigo.</string>
+    <string name="freeway_contact_qr_scan_title">Escanear código QR</string>
+    <string name="freeway_contact_qr_scan_message">Apunta la cámara al código QR de Freeway de otra persona.</string>
+    <string name="freeway_contact_qr_invalid">Eso no es un código ni un enlace de Freeway.</string>
+    <string name="freeway_contact_link_copy">Copiar enlace</string>
+    <string name="freeway_contact_link_copied">Copiado</string>
+    <string name="freeway_contact_link_paste">Pegar un enlace</string>
+    <string name="freeway_start_chat_new_group">Nuevo grupo</string>
+    <string name="freeway_translation_language">Idioma</string>
+    <string name="freeway_translation_language_automatic">Idioma del teléfono</string>
+    <string name="freeway_translation_show_original">Ver original</string>
+    <string name="freeway_translation_show_translation">Ver traducción</string>
+    <string name="freeway_translation_in_progress">Traduciendo…</string>
+    <string name="freeway_sign_out">Cerrar sesión</string>
+    <string name="freeway_sign_out_confirm_title">¿Cerrar sesión en Freeway?</string>
+    <string name="freeway_username_title">Nombre de usuario</string>
+    <string name="freeway_username_change_title">Cambiar nombre de usuario</string>
+    <string name="freeway_username_footer">Otras personas pueden encontrarte y añadirte con tu nombre de usuario. Usa de 3 a 20 letras, números, puntos o guiones bajos.</string>
+    <string name="freeway_username_invalid">Usa de 3 a 20 letras, números, puntos o guiones bajos, empezando por una letra.</string>
+    <string name="freeway_username_taken">Ese nombre de usuario no está disponible.</string>
+    <string name="freeway_delete_account">Eliminar cuenta</string>
+    <string name="freeway_delete_account_confirm_title">¿Eliminar tu cuenta de Freeway?</string>
+    <string name="freeway_delete_account_confirm_message">Esta acción no se puede deshacer. Se eliminarán tu cuenta y tus mensajes, y se cerrará tu sesión.</string>
+    <string name="freeway_deleted_account">Cuenta eliminada</string>
+    <string name="freeway_sign_out_in_progress">Cerrando sesión…</string>
+    <string name="freeway_sign_out_anyway">Cerrar sesión de todos modos</string>
+    <string name="freeway_invited_you">%1$s te ha invitado</string>
+</resources>

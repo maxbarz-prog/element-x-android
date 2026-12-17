@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeway_onboarding_title">Freeway</string>
+    <string name="freeway_onboarding_message">Mengobrol dalam bahasamu sendiri.</string>
+    <string name="freeway_onboarding_continue_with_apple">Lanjutkan dengan Apple</string>
+    <string name="freeway_onboarding_continue_with_google">Lanjutkan dengan Google</string>
+    <string name="freeway_onboarding_sign_in_with_password">Masuk dengan kata sandi</string>
+    <string name="freeway_onboarding_sign_in_failed">Tidak bisa masuk. Silakan coba lagi.</string>
+    <string name="freeway_onboarding_agreement">Dengan melanjutkan, kamu menyetujui %1$s dan %2$s Freeway, termasuk terjemahan pesanmu dengan AI.</string>
+    <string name="freeway_onboarding_terms">Ketentuan</string>
+    <string name="freeway_onboarding_privacy">Kebijakan Privasi</string>
+    <string name="freeway_contact_qr_show_title">Kode QR saya</string>
+    <string name="freeway_contact_qr_show_message">Minta seseorang memindai kode ini untuk mulai chat denganmu.</string>
+    <string name="freeway_contact_qr_scan_title">Pindai kode QR</string>
+    <string name="freeway_contact_qr_scan_message">Arahkan kamera ke kode QR Freeway milik seseorang.</string>
+    <string name="freeway_contact_qr_invalid">Itu bukan kode atau tautan Freeway.</string>
+    <string name="freeway_contact_link_copy">Salin tautan</string>
+    <string name="freeway_contact_link_copied">Disalin</string>
+    <string name="freeway_contact_link_paste">Tempel tautan</string>
+    <string name="freeway_start_chat_new_group">Grup baru</string>
+    <string name="freeway_translation_language">Bahasa</string>
+    <string name="freeway_translation_language_automatic">Bahasa ponsel</string>
+    <string name="freeway_translation_show_original">Lihat asli</string>
+    <string name="freeway_translation_show_translation">Lihat terjemahan</string>
+    <string name="freeway_translation_in_progress">Menerjemahkan…</string>
+    <string name="freeway_sign_out">Keluar</string>
+    <string name="freeway_sign_out_confirm_title">Keluar dari Freeway?</string>
+    <string name="freeway_username_title">Nama pengguna</string>
+    <string name="freeway_username_change_title">Ubah nama pengguna</string>
+    <string name="freeway_username_footer">Orang lain bisa menemukan dan menambahkanmu lewat nama pengguna. Gunakan 3–20 huruf, angka, titik, atau garis bawah.</string>
+    <string name="freeway_username_invalid">Gunakan 3–20 huruf, angka, titik, atau garis bawah, diawali huruf.</string>
+    <string name="freeway_username_taken">Nama pengguna itu tidak tersedia.</string>
+    <string name="freeway_delete_account">Hapus akun</string>
+    <string name="freeway_delete_account_confirm_title">Hapus akun Freeway kamu?</string>
+    <string name="freeway_delete_account_confirm_message">Tindakan ini tidak bisa dibatalkan. Akun dan pesanmu akan dihapus, dan kamu akan keluar.</string>
+    <string name="freeway_deleted_account">Akun dihapus</string>
+    <string name="freeway_sign_out_in_progress">Sedang keluar…</string>
+    <string name="freeway_sign_out_anyway">Tetap keluar</string>
+    <string name="freeway_invited_you">%1$s mengundangmu</string>
+</resources>

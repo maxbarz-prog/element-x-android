@@ -19,6 +19,8 @@ sealed interface LoginModeEvent {
         // it first), these are its resolved details. When set, login reuses them instead of calling
         // setHomeserver again, avoiding a redundant network round-trip.
         val preConfiguredDetails: MatrixHomeServerDetails? = null,
+        // Freeway: "Sign in with a password" always uses the in-app form, never the server's web sign-in.
+        val passwordOnly: Boolean = false,
     ) : LoginModeEvent
 
     data object ClearError : LoginModeEvent

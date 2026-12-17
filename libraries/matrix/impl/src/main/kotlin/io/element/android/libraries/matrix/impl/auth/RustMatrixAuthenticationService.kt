@@ -185,7 +185,7 @@ class RustMatrixAuthenticationService(
                 client.login(
                     username = username,
                     password = password,
-                    initialDeviceName = "Element X Android",
+                    initialDeviceName = "Freeway Android",
                     deviceId = null,
                 )
                 // Ensure that the user is not already logged in with the same account
@@ -212,7 +212,7 @@ class RustMatrixAuthenticationService(
                 val currentSessionPaths = sessionPaths ?: error("You need to call `setHomeserver()` first")
                 client.customLoginWithJwt(
                     jwt = token,
-                    initialDeviceName = "Element X Android",
+                    initialDeviceName = "Freeway Android",
                     deviceId = null,
                 )
                 // Ensure that the user is not already logged in with the same account

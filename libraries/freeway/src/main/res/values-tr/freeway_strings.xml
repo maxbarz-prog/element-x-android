@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeway_onboarding_title">Freeway</string>
+    <string name="freeway_onboarding_message">Kendi dilinde sohbet et.</string>
+    <string name="freeway_onboarding_continue_with_apple">Apple ile devam et</string>
+    <string name="freeway_onboarding_continue_with_google">Google ile devam et</string>
+    <string name="freeway_onboarding_sign_in_with_password">Parolayla giriş yap</string>
+    <string name="freeway_onboarding_sign_in_failed">Giriş yapılamadı. Lütfen tekrar dene.</string>
+    <string name="freeway_onboarding_agreement">Devam ederek, mesajlarının yapay zekâ ile çevrilmesi dahil olmak üzere Freeway\'in %1$s ve %2$s kabul etmiş olursun.</string>
+    <string name="freeway_onboarding_terms">Koşullarını</string>
+    <string name="freeway_onboarding_privacy">Gizlilik Politikasını</string>
+    <string name="freeway_contact_qr_show_title">QR kodum</string>
+    <string name="freeway_contact_qr_show_message">Seninle sohbet başlatması için birine bu kodu okut.</string>
+    <string name="freeway_contact_qr_scan_title">QR kodu tara</string>
+    <string name="freeway_contact_qr_scan_message">Kamerayı birinin Freeway QR koduna doğrult.</string>
+    <string name="freeway_contact_qr_invalid">Bu bir Freeway kodu veya bağlantısı değil.</string>
+    <string name="freeway_contact_link_copy">Bağlantıyı kopyala</string>
+    <string name="freeway_contact_link_copied">Kopyalandı</string>
+    <string name="freeway_contact_link_paste">Bağlantı yapıştır</string>
+    <string name="freeway_start_chat_new_group">Yeni grup</string>
+    <string name="freeway_translation_language">Dil</string>
+    <string name="freeway_translation_language_automatic">Telefon dili</string>
+    <string name="freeway_translation_show_original">Orijinali göster</string>
+    <string name="freeway_translation_show_translation">Çeviriyi göster</string>
+    <string name="freeway_translation_in_progress">Çevriliyor…</string>
+    <string name="freeway_sign_out">Çıkış yap</string>
+    <string name="freeway_sign_out_confirm_title">Freeway\'den çıkış yapılsın mı?</string>
+    <string name="freeway_username_title">Kullanıcı adı</string>
+    <string name="freeway_username_change_title">Kullanıcı adını değiştir</string>
+    <string name="freeway_username_footer">İnsanlar seni kullanıcı adınla bulup ekleyebilir. 3–20 harf, rakam, nokta veya alt çizgi kullan.</string>
+    <string name="freeway_username_invalid">Harfle başlayan 3–20 harf, rakam, nokta veya alt çizgi kullan.</string>
+    <string name="freeway_username_taken">Bu kullanıcı adı kullanılamıyor.</string>
+    <string name="freeway_delete_account">Hesabı sil</string>
+    <string name="freeway_delete_account_confirm_title">Freeway hesabın silinsin mi?</string>
+    <string name="freeway_delete_account_confirm_message">Bu işlem geri alınamaz. Hesabın ve mesajların silinecek ve oturumun kapatılacak.</string>
+    <string name="freeway_deleted_account">Silinmiş hesap</string>
+    <string name="freeway_sign_out_in_progress">Çıkış yapılıyor…</string>
+    <string name="freeway_sign_out_anyway">Yine de çıkış yap</string>
+    <string name="freeway_invited_you">%1$s seni davet etti</string>
+</resources>

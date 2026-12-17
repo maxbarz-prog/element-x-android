@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeway_onboarding_title">Freeway</string>
+    <string name="freeway_onboarding_message">自分の言語でチャットしよう。</string>
+    <string name="freeway_onboarding_continue_with_apple">Appleで続ける</string>
+    <string name="freeway_onboarding_continue_with_google">Googleで続ける</string>
+    <string name="freeway_onboarding_sign_in_with_password">パスワードでサインイン</string>
+    <string name="freeway_onboarding_sign_in_failed">サインインできませんでした。もう一度お試しください。</string>
+    <string name="freeway_onboarding_agreement">続行すると、Freewayの%1$sと%2$s(AIによるメッセージ翻訳を含む)に同意したことになります。</string>
+    <string name="freeway_onboarding_terms">利用規約</string>
+    <string name="freeway_onboarding_privacy">プライバシーポリシー</string>
+    <string name="freeway_contact_qr_show_title">マイQRコード</string>
+    <string name="freeway_contact_qr_show_message">このコードを相手にスキャンしてもらうと、チャットを始められます。</string>
+    <string name="freeway_contact_qr_scan_title">QRコードをスキャン</string>
+    <string name="freeway_contact_qr_scan_message">相手のFreeway QRコードにカメラを向けてください。</string>
+    <string name="freeway_contact_qr_invalid">Freewayのコードまたはリンクではありません。</string>
+    <string name="freeway_contact_link_copy">リンクをコピー</string>
+    <string name="freeway_contact_link_copied">コピーしました</string>
+    <string name="freeway_contact_link_paste">リンクを貼り付け</string>
+    <string name="freeway_start_chat_new_group">新しいグループ</string>
+    <string name="freeway_translation_language">言語</string>
+    <string name="freeway_translation_language_automatic">端末の言語</string>
+    <string name="freeway_translation_show_original">原文を表示</string>
+    <string name="freeway_translation_show_translation">翻訳を表示</string>
+    <string name="freeway_translation_in_progress">翻訳中…</string>
+    <string name="freeway_sign_out">サインアウト</string>
+    <string name="freeway_sign_out_confirm_title">Freewayからサインアウトしますか?</string>
+    <string name="freeway_username_title">ユーザー名</string>
+    <string name="freeway_username_change_title">ユーザー名を変更</string>
+    <string name="freeway_username_footer">ユーザー名であなたを見つけて追加できます。英字・数字・ピリオド・アンダースコアを3〜20文字で。</string>
+    <string name="freeway_username_invalid">英字で始まる3〜20文字の英字・数字・ピリオド・アンダースコアを使ってください。</string>
+    <string name="freeway_username_taken">このユーザー名は使用できません。</string>
+    <string name="freeway_delete_account">アカウントを削除</string>
+    <string name="freeway_delete_account_confirm_title">Freewayのアカウントを削除しますか?</string>
+    <string name="freeway_delete_account_confirm_message">この操作は取り消せません。アカウントとメッセージが削除され、サインアウトされます。</string>
+    <string name="freeway_deleted_account">削除されたアカウント</string>
+    <string name="freeway_sign_out_in_progress">サインアウトしています…</string>
+    <string name="freeway_sign_out_anyway">それでもサインアウト</string>
+    <string name="freeway_invited_you">%1$sさんから招待されました</string>
+</resources>

@@ -149,6 +149,7 @@ class OnBoardingPresenter(
                             homeserverUrl = event.defaultAccountProvider.serverNameOrBaseUrl(),
                             resolvedHomeserverUrl = null,
                             loginHint = params.loginHint?.takeIf { forcedAccountProvider == null },
+                            passwordOnly = true,
                         )
                     )
                 }

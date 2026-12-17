@@ -68,6 +68,7 @@ import io.element.android.libraries.designsystem.theme.components.TopAppBar
 import io.element.android.libraries.testtags.TestTags
 import io.element.android.libraries.testtags.testTag
 import io.element.android.libraries.ui.strings.CommonStrings
+import io.element.android.libraries.freeway.R as FreewayR
 
 @Composable
 fun LoginPasswordView(
@@ -127,11 +128,12 @@ fun LoginPasswordView(
             IconTitleSubtitleMolecule(
                 modifier = Modifier.padding(top = 20.dp, start = 16.dp, end = 16.dp),
                 iconStyle = BigIcon.Style.Default(CompoundIcons.UserProfileSolid()),
+                // Freeway: "Sign in to Freeway", as on iPhone, instead of the server's address.
                 title = stringResource(
-                    id = R.string.screen_account_provider_signin_title,
-                    state.accountProvider.friendlyServerName()
+                    id = R.string.screen_login_title_with_homeserver,
+                    stringResource(FreewayR.string.freeway_onboarding_title)
                 ),
-                subTitle = stringResource(id = R.string.screen_login_subtitle)
+                subTitle = stringResource(id = FreewayR.string.freeway_onboarding_message)
             )
             Spacer(Modifier.height(40.dp))
             LoginForm(

@@ -10,6 +10,10 @@ import android.content.SharedPreferences
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.serialization.json.Json
 import okhttp3.Call
@@ -53,12 +57,20 @@ object Freeway {
         .callTimeout(20, TimeUnit.SECONDS)
         .build()
 
-    fun init(context: Context, accessToken: suspend () -> String?) {
+    /**
+     * @param accessToken reads the access token of the account in use.
+     * @param accessTokens emits that token whenever it changes: at start-up with a stored session, and after each sign-in.
+     */
+    fun init(context: Context, accessToken: suspend () -> String?, accessTokens: Flow<String?>) {
         preferences = context.getSharedPreferences("freeway", Context.MODE_PRIVATE)
         cacheDir = context.cacheDir
         appContext = context.applicationContext
         tokenProvider = accessToken
         FreewayTranslator.load()
+        // As on iPhone, the reading language is sent each time a token is set, so the service knows it before any message arrives.
+        scope.launch {
+            accessTokens.filterNotNull().distinctUntilChanged().collect { FreewayTranslator.registerReadingLanguage() }
+        }
     }
 
     internal suspend fun accessToken(): String? = tokenProvider()

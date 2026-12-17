@@ -16,6 +16,7 @@ import io.element.android.features.share.api.ShareIntentData
 import io.element.android.features.share.api.ShareIntentHandler
 import io.element.android.libraries.deeplink.api.DeeplinkData
 import io.element.android.libraries.deeplink.api.DeeplinkParser
+import io.element.android.libraries.freeway.FreewayUsernames
 import io.element.android.libraries.matrix.api.permalink.PermalinkData
 import io.element.android.libraries.matrix.api.permalink.PermalinkParser
 import io.element.android.libraries.oauth.api.OAuthAction
@@ -28,6 +29,7 @@ sealed interface ResolvedIntent {
     data class Permalink(val permalinkData: PermalinkData) : ResolvedIntent
     data class Login(val params: LoginParams) : ResolvedIntent
     data class IncomingShare(val shareIntentData: ShareIntentData) : ResolvedIntent
+    data class FreewayContact(val username: String) : ResolvedIntent
 }
 
 @Inject
@@ -52,6 +54,10 @@ class IntentResolver(
         val actionViewData = intent
             .takeIf { it.action == Intent.ACTION_VIEW }
             ?.dataString
+
+        // Freeway contact link clicked or scanned? (freewaychat.com/u/<username>)
+        val contactUsername = actionViewData?.let(FreewayUsernames::usernameFromLink)
+        if (contactUsername != null) return ResolvedIntent.FreewayContact(contactUsername)
 
         // Mobile configuration link clicked? (mobile.element.io)
         val mobileLoginData = actionViewData

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeway_onboarding_title">Freeway</string>
+    <string name="freeway_onboarding_message">Спілкуйтеся своєю мовою.</string>
+    <string name="freeway_onboarding_continue_with_apple">Продовжити з Apple</string>
+    <string name="freeway_onboarding_continue_with_google">Продовжити з Google</string>
+    <string name="freeway_onboarding_sign_in_with_password">Увійти з паролем</string>
+    <string name="freeway_onboarding_sign_in_failed">Не вдалося увійти. Спробуйте ще раз.</string>
+    <string name="freeway_onboarding_agreement">Продовжуючи, ви погоджуєтеся з %1$s і %2$s Freeway, зокрема з перекладом ваших повідомлень за допомогою ШІ.</string>
+    <string name="freeway_onboarding_terms">Умовами</string>
+    <string name="freeway_onboarding_privacy">Політикою конфіденційності</string>
+    <string name="freeway_contact_qr_show_title">Мій QR-код</string>
+    <string name="freeway_contact_qr_show_message">Попросіть когось відсканувати цей код, щоб почати з вами чат.</string>
+    <string name="freeway_contact_qr_scan_title">Сканувати QR-код</string>
+    <string name="freeway_contact_qr_scan_message">Наведіть камеру на QR-код Freeway іншої людини.</string>
+    <string name="freeway_contact_qr_invalid">Це не код і не посилання Freeway.</string>
+    <string name="freeway_contact_link_copy">Копіювати посилання</string>
+    <string name="freeway_contact_link_copied">Скопійовано</string>
+    <string name="freeway_contact_link_paste">Вставити посилання</string>
+    <string name="freeway_start_chat_new_group">Нова група</string>
+    <string name="freeway_translation_language">Мова</string>
+    <string name="freeway_translation_language_automatic">Мова телефону</string>
+    <string name="freeway_translation_show_original">Показати оригінал</string>
+    <string name="freeway_translation_show_translation">Показати переклад</string>
+    <string name="freeway_translation_in_progress">Переклад…</string>
+    <string name="freeway_sign_out">Вийти</string>
+    <string name="freeway_sign_out_confirm_title">Вийти з Freeway?</string>
+    <string name="freeway_username_title">Ім\'я користувача</string>
+    <string name="freeway_username_change_title">Змінити ім\'я користувача</string>
+    <string name="freeway_username_footer">Вас можна знайти й додати за іменем користувача. Використовуйте 3–20 латинських літер, цифр, крапок або підкреслень.</string>
+    <string name="freeway_username_invalid">Використовуйте 3–20 латинських літер, цифр, крапок або підкреслень, починаючи з літери.</string>
+    <string name="freeway_username_taken">Це ім\'я користувача недоступне.</string>
+    <string name="freeway_delete_account">Видалити обліковий запис</string>
+    <string name="freeway_delete_account_confirm_title">Видалити обліковий запис Freeway?</string>
+    <string name="freeway_delete_account_confirm_message">Цю дію не можна скасувати. Ваш обліковий запис і повідомлення буде видалено, і ви вийдете з програми.</string>
+    <string name="freeway_deleted_account">Видалений обліковий запис</string>
+    <string name="freeway_sign_out_in_progress">Вихід…</string>
+    <string name="freeway_sign_out_anyway">Усе одно вийти</string>
+    <string name="freeway_invited_you">%1$s запрошує вас</string>
+</resources>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeway_onboarding_title">Freeway</string>
+    <string name="freeway_onboarding_message">用你自己的語言聊天。</string>
+    <string name="freeway_onboarding_continue_with_apple">使用 Apple 繼續</string>
+    <string name="freeway_onboarding_continue_with_google">使用 Google 繼續</string>
+    <string name="freeway_onboarding_sign_in_with_password">使用密碼登入</string>
+    <string name="freeway_onboarding_sign_in_failed">無法登入，請再試一次。</string>
+    <string name="freeway_onboarding_agreement">繼續即表示你同意 Freeway 的%1$s與%2$s,包括使用 AI 翻譯你的訊息。</string>
+    <string name="freeway_onboarding_terms">條款</string>
+    <string name="freeway_onboarding_privacy">隱私權政策</string>
+    <string name="freeway_contact_qr_show_title">我的 QR 碼</string>
+    <string name="freeway_contact_qr_show_message">讓對方掃描這個 QR 碼，就能開始和你聊天。</string>
+    <string name="freeway_contact_qr_scan_title">掃描 QR 碼</string>
+    <string name="freeway_contact_qr_scan_message">將相機對準對方的 Freeway QR 碼。</string>
+    <string name="freeway_contact_qr_invalid">這不是 Freeway 的 QR 碼或連結。</string>
+    <string name="freeway_contact_link_copy">複製連結</string>
+    <string name="freeway_contact_link_copied">已複製</string>
+    <string name="freeway_contact_link_paste">貼上連結</string>
+    <string name="freeway_start_chat_new_group">新增群組</string>
+    <string name="freeway_translation_language">語言</string>
+    <string name="freeway_translation_language_automatic">手機語言</string>
+    <string name="freeway_translation_show_original">顯示原文</string>
+    <string name="freeway_translation_show_translation">顯示譯文</string>
+    <string name="freeway_translation_in_progress">正在翻譯…</string>
+    <string name="freeway_sign_out">登出</string>
+    <string name="freeway_sign_out_confirm_title">要登出 Freeway 嗎?</string>
+    <string name="freeway_username_title">使用者名稱</string>
+    <string name="freeway_username_change_title">變更使用者名稱</string>
+    <string name="freeway_username_footer">其他人可以透過你的使用者名稱找到並加入你。可使用 3–20 個字母、數字、點或底線。</string>
+    <string name="freeway_username_invalid">請使用以字母開頭的 3–20 個字母、數字、點或底線。</string>
+    <string name="freeway_username_taken">此使用者名稱無法使用。</string>
+    <string name="freeway_delete_account">刪除帳號</string>
+    <string name="freeway_delete_account_confirm_title">要刪除你的 Freeway 帳號嗎?</string>
+    <string name="freeway_delete_account_confirm_message">此操作無法復原。你的帳號和訊息將被刪除,你將會登出。</string>
+    <string name="freeway_deleted_account">已刪除的帳號</string>
+    <string name="freeway_sign_out_in_progress">正在登出…</string>
+    <string name="freeway_sign_out_anyway">仍要登出</string>
+    <string name="freeway_invited_you">%1$s 邀請了你</string>
+</resources>

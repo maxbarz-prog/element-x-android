@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeway_onboarding_title">Freeway</string>
+    <string name="freeway_onboarding_message">اپنی زبان میں بات کریں۔</string>
+    <string name="freeway_onboarding_continue_with_apple">Apple کے ساتھ جاری رکھیں</string>
+    <string name="freeway_onboarding_continue_with_google">Google کے ساتھ جاری رکھیں</string>
+    <string name="freeway_onboarding_sign_in_with_password">پاس ورڈ سے سائن ان کریں</string>
+    <string name="freeway_onboarding_sign_in_failed">سائن ان نہیں ہو سکا۔ براہ کرم دوبارہ کوشش کریں۔</string>
+    <string name="freeway_onboarding_agreement">جاری رکھ کر، آپ Freeway کی %1$s اور %2$s سے اتفاق کرتے ہیں، بشمول AI کے ذریعے آپ کے پیغامات کا ترجمہ۔</string>
+    <string name="freeway_onboarding_terms">شرائط</string>
+    <string name="freeway_onboarding_privacy">رازداری کی پالیسی</string>
+    <string name="freeway_contact_qr_show_title">میرا QR کوڈ</string>
+    <string name="freeway_contact_qr_show_message">کسی کو یہ کوڈ اسکین کرنے دیں تاکہ وہ آپ سے چیٹ شروع کر سکے۔</string>
+    <string name="freeway_contact_qr_scan_title">QR کوڈ اسکین کریں</string>
+    <string name="freeway_contact_qr_scan_message">کیمرا کسی کے Freeway QR کوڈ کی طرف کریں۔</string>
+    <string name="freeway_contact_qr_invalid">یہ Freeway کا کوڈ یا لنک نہیں ہے۔</string>
+    <string name="freeway_contact_link_copy">لنک کاپی کریں</string>
+    <string name="freeway_contact_link_copied">کاپی ہو گیا</string>
+    <string name="freeway_contact_link_paste">لنک پیسٹ کریں</string>
+    <string name="freeway_start_chat_new_group">نیا گروپ</string>
+    <string name="freeway_translation_language">زبان</string>
+    <string name="freeway_translation_language_automatic">فون کی زبان</string>
+    <string name="freeway_translation_show_original">اصل دکھائیں</string>
+    <string name="freeway_translation_show_translation">ترجمہ دکھائیں</string>
+    <string name="freeway_translation_in_progress">ترجمہ ہو رہا ہے…</string>
+    <string name="freeway_sign_out">سائن آؤٹ</string>
+    <string name="freeway_sign_out_confirm_title">Freeway سے سائن آؤٹ کریں؟</string>
+    <string name="freeway_username_title">صارف نام</string>
+    <string name="freeway_username_change_title">صارف نام تبدیل کریں</string>
+    <string name="freeway_username_footer">لوگ آپ کو آپ کے صارف نام سے تلاش اور شامل کر سکتے ہیں۔ 3 سے 20 حروف، اعداد، نقطے یا انڈر اسکور استعمال کریں۔</string>
+    <string name="freeway_username_invalid">حرف سے شروع ہونے والے 3 سے 20 انگریزی حروف، اعداد، نقطے یا انڈر اسکور استعمال کریں۔</string>
+    <string name="freeway_username_taken">یہ صارف نام دستیاب نہیں ہے۔</string>
+    <string name="freeway_delete_account">اکاؤنٹ حذف کریں</string>
+    <string name="freeway_delete_account_confirm_title">اپنا Freeway اکاؤنٹ حذف کریں؟</string>
+    <string name="freeway_delete_account_confirm_message">یہ عمل واپس نہیں ہو سکتا۔ آپ کا اکاؤنٹ اور پیغامات حذف ہو جائیں گے اور آپ سائن آؤٹ ہو جائیں گے۔</string>
+    <string name="freeway_deleted_account">حذف شدہ اکاؤنٹ</string>
+    <string name="freeway_sign_out_in_progress">سائن آؤٹ ہو رہا ہے…</string>
+    <string name="freeway_sign_out_anyway">پھر بھی سائن آؤٹ کریں</string>
+    <string name="freeway_invited_you">%1$s نے آپ کو مدعو کیا</string>
+</resources>

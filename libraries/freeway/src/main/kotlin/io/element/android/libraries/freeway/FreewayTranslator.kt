@@ -49,6 +49,8 @@ object FreewayTranslator {
     private const val MAXIMUM_STORED = 5000
     private const val RETRY_DELAY_AFTER_FAILURE_MS = 5_000L
     private const val RETRY_FAILED_AFTER_MS = 30_000L
+    private const val RETRY_ATTEMPTS = 6
+    private const val RETRY_INTERVAL_MS = 31_000L
 
     @Serializable
     private data class Key(val text: String, val language: String)
@@ -86,24 +88,26 @@ object FreewayTranslator {
 
     private val storeFile: File get() = File(Freeway.cacheDir, "FreewayTranslations.json")
 
+    /** Read straight away (the file is small), so saved translations show from the very first frame, as on iPhone. */
     internal fun load() {
-        Freeway.scope.launch {
-            val entries = runCatching {
-                Freeway.json.decodeFromString(ListSerializer(StoredEntry.serializer()), storeFile.readText())
-            }.getOrNull() ?: return@launch
-            lock.withLock { entries.forEach { cache[it.key] = it.translation } }
-            _version.value++
-        }
+        val entries = runCatching {
+            Freeway.json.decodeFromString(ListSerializer(StoredEntry.serializer()), storeFile.readText())
+        }.getOrNull() ?: return
+        synchronized(cache) { entries.forEach { cache[it.key] = it.translation } }
+        _version.value++
     }
 
-    /** What to show for an incoming message right now. Cheap: safe to call while drawing. */
+    /**
+     * What to show for an incoming message right now. Decided at once, so a clearly foreign message shows "Translating…"
+     * from its first frame instead of flashing its original. The language check runs once per message.
+     */
     fun display(text: String, language: String = FreewayLanguages.target): FreewayDisplay {
         val key = Key(text, language)
         synchronized(cache) {
             cache[key]?.let { return if (it.isSameLanguage) FreewayDisplay.Original else FreewayDisplay.Translated(it) }
-            if (isTranslatable(text) && foreign[key] == true && failedAt[key] == null) return FreewayDisplay.Pending
+            if (!isTranslatable(text) || failedAt[key] != null) return FreewayDisplay.Original
         }
-        return FreewayDisplay.Original
+        return if (isForeign(key) == true) FreewayDisplay.Pending else FreewayDisplay.Original
     }
 
     /**
@@ -132,11 +136,6 @@ object FreewayTranslator {
         }
         running?.let { return it.await() }
 
-        // Checked on the phone first, so a clearly foreign message shows "Translating…" instead of its original.
-        val isForeign = isForeign(text, language)
-        synchronized(cache) { foreign[key] = isForeign }
-        if (isForeign == true) _version.value++
-
         val translation = request(key)
         lock.withLock {
             inFlight.remove(key)
@@ -156,6 +155,19 @@ object FreewayTranslator {
         return translation
     }
 
+    /**
+     * [translate], tried again when it fails, as on iPhone: up to 6 attempts about 31 s apart, so a brief outage doesn't leave
+     * the message untranslated. Text that is clearly already in the reader's language isn't sent at all.
+     */
+    suspend fun translateWithRetries(text: String, language: String = FreewayLanguages.target): FreewayTranslation? {
+        if (!isTranslatable(text) || isForeign(Key(text, language)) == false) return null
+        repeat(RETRY_ATTEMPTS) { attempt ->
+            translate(text, language)?.let { return it }
+            if (attempt < RETRY_ATTEMPTS - 1) delay(RETRY_INTERVAL_MS)
+        }
+        return null
+    }
+
     /** Tells the service which language this user reads in, so messages sent to them are translated before they open the chat. */
     fun registerReadingLanguage() {
         val body = Freeway.json.encodeToString(LanguageBody.serializer(), LanguageBody(FreewayLanguages.target))
@@ -172,11 +184,22 @@ object FreewayTranslator {
     /** Whether there is anything in the text worth sending for translation. */
     fun isTranslatable(text: String): Boolean = text.length <= MAXIMUM_LENGTH && text.any { it.isLetter() }
 
+    /** [detectForeign], remembered per message so it runs only once. */
+    private fun isForeign(key: Key): Boolean? {
+        synchronized(cache) { if (foreign.containsKey(key)) return foreign[key] }
+        val verdict = detectForeign(key.text, key.language)
+        synchronized(cache) {
+            if (foreign.size >= MAXIMUM_STORED) foreign.clear()
+            foreign[key] = verdict
+        }
+        return verdict
+    }
+
     /**
      * Checked on the phone, with no request: `true` when the text is clearly in another language, `false` when it is
      * clearly in the reader's, and `null` when it is too short or mixed to tell, or the phone can't tell.
      */
-    private fun isForeign(text: String, language: String): Boolean? {
+    private fun detectForeign(text: String, language: String): Boolean? {
         if (text.length < 12 || Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return null
         val manager = Freeway.textClassificationManager ?: return null
         return runCatching {

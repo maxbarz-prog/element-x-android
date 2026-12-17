@@ -30,6 +30,7 @@ import io.element.android.x.di.ApplicationBindings
 import io.element.android.x.initializer.CacheCleanerInitializer
 import io.element.android.x.initializer.CrashInitializer
 import io.element.android.x.initializer.PlatformInitializer
+import kotlinx.coroutines.flow.map
 
 // The private constructor is there so the native call screen's host can be a delegate: Android instantiates
 // the Application through the public no-arg one.
@@ -65,8 +66,12 @@ class ElementXApplication private constructor(
         bindings<ApplicationBindings>().inject(this)
         elementCallActivityHost.bind { bindings<AppBindings>().nativeCallScreenHost() }
         applicationInfoLogger.log()
-        // Freeway's services check the signed-in user's access token against the chat server.
-        Freeway.init(this) { sessionStore.getLatestSession()?.accessToken }
+        // Freeway's services check the access token of the account in use (the latest session) against the chat server.
+        Freeway.init(
+            context = this,
+            accessToken = { sessionStore.getLatestSession()?.accessToken },
+            accessTokens = sessionStore.sessionsFlow().map { it.firstOrNull()?.accessToken },
+        )
 
         // Disable the strict offset check for anchored draggable components, as it can cause issues with bottom sheets.
         // Remove once https://issuetracker.google.com/issues/477038695 is fixed.

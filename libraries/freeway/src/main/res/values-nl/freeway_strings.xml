@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeway_onboarding_title">Freeway</string>
+    <string name="freeway_onboarding_message">Chat in je eigen taal.</string>
+    <string name="freeway_onboarding_continue_with_apple">Ga verder met Apple</string>
+    <string name="freeway_onboarding_continue_with_google">Ga verder met Google</string>
+    <string name="freeway_onboarding_sign_in_with_password">Log in met wachtwoord</string>
+    <string name="freeway_onboarding_sign_in_failed">Inloggen is mislukt. Probeer het opnieuw.</string>
+    <string name="freeway_onboarding_agreement">Door verder te gaan, ga je akkoord met de %1$s en het %2$s van Freeway, inclusief AI-vertaling van je berichten.</string>
+    <string name="freeway_onboarding_terms">Voorwaarden</string>
+    <string name="freeway_onboarding_privacy">Privacybeleid</string>
+    <string name="freeway_contact_qr_show_title">Mijn QR-code</string>
+    <string name="freeway_contact_qr_show_message">Laat iemand deze code scannen om met je te chatten.</string>
+    <string name="freeway_contact_qr_scan_title">QR-code scannen</string>
+    <string name="freeway_contact_qr_scan_message">Richt de camera op iemands Freeway-QR-code.</string>
+    <string name="freeway_contact_qr_invalid">Dat is geen Freeway-code of -link.</string>
+    <string name="freeway_contact_link_copy">Link kopiëren</string>
+    <string name="freeway_contact_link_copied">Gekopieerd</string>
+    <string name="freeway_contact_link_paste">Link plakken</string>
+    <string name="freeway_start_chat_new_group">Nieuwe groep</string>
+    <string name="freeway_translation_language">Taal</string>
+    <string name="freeway_translation_language_automatic">Taal van telefoon</string>
+    <string name="freeway_translation_show_original">Toon origineel</string>
+    <string name="freeway_translation_show_translation">Toon vertaling</string>
+    <string name="freeway_translation_in_progress">Vertalen…</string>
+    <string name="freeway_sign_out">Uitloggen</string>
+    <string name="freeway_sign_out_confirm_title">Uitloggen bij Freeway?</string>
+    <string name="freeway_username_title">Gebruikersnaam</string>
+    <string name="freeway_username_change_title">Gebruikersnaam wijzigen</string>
+    <string name="freeway_username_footer">Anderen kunnen je vinden en toevoegen met je gebruikersnaam. Gebruik 3–20 letters, cijfers, punten of underscores.</string>
+    <string name="freeway_username_invalid">Gebruik 3–20 letters, cijfers, punten of underscores, beginnend met een letter.</string>
+    <string name="freeway_username_taken">Die gebruikersnaam is niet beschikbaar.</string>
+    <string name="freeway_delete_account">Account verwijderen</string>
+    <string name="freeway_delete_account_confirm_title">Je Freeway-account verwijderen?</string>
+    <string name="freeway_delete_account_confirm_message">Dit kan niet ongedaan worden gemaakt. Je account en je berichten worden verwijderd en je wordt uitgelogd.</string>
+    <string name="freeway_deleted_account">Verwijderd account</string>
+    <string name="freeway_sign_out_in_progress">Uitloggen…</string>
+    <string name="freeway_sign_out_anyway">Toch uitloggen</string>
+    <string name="freeway_invited_you">%1$s heeft je uitgenodigd</string>
+</resources>

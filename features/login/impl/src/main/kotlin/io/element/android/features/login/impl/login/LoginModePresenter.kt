@@ -87,6 +87,7 @@ class LoginModePresenter(
                     }
                 }.getOrThrow()
             when {
+                request.passwordOnly -> LoginMode.PasswordLogin
                 matrixHomeServerDetails.supportsOAuthLogin -> {
                     val oAuthPrompt = if (request.isAccountCreation) OAuthPrompt.Create else OAuthPrompt.Login
                     LoginMode.OAuth(

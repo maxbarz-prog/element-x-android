@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeway_onboarding_title">Freeway</string>
+    <string name="freeway_onboarding_message">Общайтесь на своём языке.</string>
+    <string name="freeway_onboarding_continue_with_apple">Продолжить с Apple</string>
+    <string name="freeway_onboarding_continue_with_google">Продолжить с Google</string>
+    <string name="freeway_onboarding_sign_in_with_password">Войти с паролем</string>
+    <string name="freeway_onboarding_sign_in_failed">Не удалось войти. Попробуйте ещё раз.</string>
+    <string name="freeway_onboarding_agreement">Продолжая, вы соглашаетесь с %1$s и %2$s Freeway, включая перевод ваших сообщений с помощью ИИ.</string>
+    <string name="freeway_onboarding_terms">Условиями</string>
+    <string name="freeway_onboarding_privacy">Политикой конфиденциальности</string>
+    <string name="freeway_contact_qr_show_title">Мой QR-код</string>
+    <string name="freeway_contact_qr_show_message">Попросите кого-нибудь отсканировать этот код, чтобы начать с вами чат.</string>
+    <string name="freeway_contact_qr_scan_title">Сканировать QR-код</string>
+    <string name="freeway_contact_qr_scan_message">Наведите камеру на QR-код Freeway другого человека.</string>
+    <string name="freeway_contact_qr_invalid">Это не код и не ссылка Freeway.</string>
+    <string name="freeway_contact_link_copy">Копировать ссылку</string>
+    <string name="freeway_contact_link_copied">Скопировано</string>
+    <string name="freeway_contact_link_paste">Вставить ссылку</string>
+    <string name="freeway_start_chat_new_group">Новая группа</string>
+    <string name="freeway_translation_language">Язык</string>
+    <string name="freeway_translation_language_automatic">Язык телефона</string>
+    <string name="freeway_translation_show_original">Показать оригинал</string>
+    <string name="freeway_translation_show_translation">Показать перевод</string>
+    <string name="freeway_translation_in_progress">Перевод…</string>
+    <string name="freeway_sign_out">Выйти</string>
+    <string name="freeway_sign_out_confirm_title">Выйти из Freeway?</string>
+    <string name="freeway_username_title">Имя пользователя</string>
+    <string name="freeway_username_change_title">Изменить имя пользователя</string>
+    <string name="freeway_username_footer">Вас можно найти и добавить по имени пользователя. Используйте 3–20 латинских букв, цифр, точек или подчёркиваний.</string>
+    <string name="freeway_username_invalid">Используйте 3–20 латинских букв, цифр, точек или подчёркиваний, начиная с буквы.</string>
+    <string name="freeway_username_taken">Это имя пользователя недоступно.</string>
+    <string name="freeway_delete_account">Удалить аккаунт</string>
+    <string name="freeway_delete_account_confirm_title">Удалить аккаунт Freeway?</string>
+    <string name="freeway_delete_account_confirm_message">Это действие нельзя отменить. Ваш аккаунт и сообщения будут удалены, и вы выйдете из приложения.</string>
+    <string name="freeway_deleted_account">Удалённый аккаунт</string>
+    <string name="freeway_sign_out_in_progress">Выход…</string>
+    <string name="freeway_sign_out_anyway">Всё равно выйти</string>
+    <string name="freeway_invited_you">%1$s приглашает вас</string>
+</resources>
