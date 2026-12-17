@@ -67,6 +67,12 @@ import io.element.android.libraries.matrix.ui.components.InviteSenderView
 import io.element.android.libraries.matrix.ui.model.InviteSender
 import io.element.android.libraries.ui.strings.CommonStrings
 import timber.log.Timber
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.text.font.FontWeight
+import io.element.android.libraries.freeway.FreewayDisplay
+import io.element.android.libraries.freeway.FreewayTranslator
 
 internal val minHeight = 84.dp
 
@@ -327,7 +333,9 @@ private fun MessagePreviewAndIndicatorRow(
                     Spacer(modifier = Modifier.width(6.dp))
                 }
                 val messagePreview = room.latestEvent.content()
-                val annotatedMessagePreview = messagePreview as? AnnotatedString ?: AnnotatedString(text = messagePreview?.toString().orEmpty())
+                val annotatedMessagePreview = freewayTranslatedPreview(
+                    messagePreview as? AnnotatedString ?: AnnotatedString(text = messagePreview?.toString().orEmpty())
+                )
                 Text(
                     modifier = Modifier
                         .weight(1f)
@@ -473,3 +481,31 @@ internal fun RoomSummaryRowPreview(@PreviewParameter(RoomListRoomSummaryPreviewP
         showAllActivity = true,
     )
 }
+
+/**
+ * The preview in the reader's language, like the chat itself. A group's "Name: " prefix stays as it is; a foreign
+ * preview whose translation is on its way shows only the prefix, never the foreign text.
+ */
+@Composable
+private fun freewayTranslatedPreview(preview: AnnotatedString): AnnotatedString {
+    val prefixEnd = preview.spanStyles
+        .firstOrNull { it.start == 0 && it.item.fontWeight == FontWeight.Bold }
+        ?.end
+        ?.takeIf { preview.text.startsWith(": ", startIndex = it) }
+        ?.plus(2) ?: 0
+    val prefix = preview.subSequence(0, prefixEnd)
+    val body = preview.text.substring(prefixEnd)
+    val version by FreewayTranslator.version.collectAsState()
+    LaunchedEffect(body) {
+        // Fails quietly where Freeway isn't set up, such as in previews.
+        runCatching { FreewayTranslator.translate(body) }
+    }
+    return remember(preview, version) {
+        when (val display = runCatching { FreewayTranslator.display(body) }.getOrDefault(FreewayDisplay.Original)) {
+            is FreewayDisplay.Translated -> prefix + AnnotatedString(display.translation.text)
+            FreewayDisplay.Pending -> prefix
+            FreewayDisplay.Original -> preview
+        }
+    }
+}
+
