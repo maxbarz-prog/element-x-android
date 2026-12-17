@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeway_invite_friends_title">%1$s에서 만나요</string>
+    <string name="freeway_invite_friends_text">안녕하세요, %1$s에서 대화해요: %2$s</string>
+</resources>

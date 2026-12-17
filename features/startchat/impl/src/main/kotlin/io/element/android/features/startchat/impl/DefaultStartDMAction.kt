@@ -36,7 +36,8 @@ class DefaultStartDMAction(
         actionState.value = AsyncAction.Loading
         when (val result = matrixClient.startDM(
             userId = matrixUser.userId,
-            createIfDmDoesNotExist = createIfDmDoesNotExist,
+            // Like iOS, Freeway opens or creates the chat straight away, with no "Start chat with X?" confirmation.
+            createIfDmDoesNotExist = true,
             // Freeway's server translates messages, so it refuses encrypted rooms.
             isEncryped = false,
         )) {

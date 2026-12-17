@@ -15,6 +15,8 @@ sealed interface LatestEvent {
 
     data class Synced(
         val content: CharSequence?,
+        /** Set when the event is only a notice like "X joined": its timestamp, so the last real message is shown instead. */
+        val chatChangeTimestamp: Long? = null,
     ) : LatestEvent
 
     data class Sending(

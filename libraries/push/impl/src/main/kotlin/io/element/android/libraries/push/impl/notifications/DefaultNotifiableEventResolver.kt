@@ -23,6 +23,7 @@ import io.element.android.libraries.core.log.logger.LoggerTag
 import io.element.android.libraries.di.annotations.ApplicationContext
 import io.element.android.libraries.featureflag.api.FeatureFlagService
 import io.element.android.libraries.featureflag.api.FeatureFlags
+import io.element.android.libraries.freeway.FreewayTranslator
 import io.element.android.libraries.matrix.api.MatrixClient
 import io.element.android.libraries.matrix.api.MatrixClientProvider
 import io.element.android.libraries.matrix.api.core.EventId
@@ -60,9 +61,14 @@ import io.element.android.libraries.push.impl.notifications.model.ResolvedPushEv
 import io.element.android.libraries.sessionstorage.api.SessionStore
 import io.element.android.libraries.ui.strings.CommonStrings
 import io.element.android.services.toolbox.api.strings.StringProvider
+import kotlinx.coroutines.withTimeoutOrNull
 import timber.log.Timber
+import kotlin.time.Duration.Companion.seconds
 
 private val loggerTag = LoggerTag("DefaultNotifiableEventResolver", LoggerTag.NotificationLoggerTag)
+
+// The translation service usually has the translation ready, since it translates messages as they are sent.
+private val FREEWAY_TRANSLATION_TIMEOUT = 3.seconds
 
 /**
  * Result of resolving a batch of push events.
@@ -199,6 +205,7 @@ class DefaultNotifiableEventResolver(
                     content = content,
                     senderDisambiguatedDisplayName = senderDisambiguatedDisplayName,
                     hasImageUri = imageUriString != null,
+                    translate = !client.isMe(content.senderId),
                 )
                 val notifiableMessageEvent = buildNotifiableMessageEvent(
                     sessionId = userId,
@@ -410,15 +417,18 @@ class DefaultNotifiableEventResolver(
         }
     }
 
-    private fun descriptionFromMessageContent(
+    private suspend fun descriptionFromMessageContent(
         content: NotificationContent.MessageLike.RoomMessage,
         senderDisambiguatedDisplayName: String,
         hasImageUri: Boolean,
+        translate: Boolean,
     ): String? {
+        // Freeway shows other people's text in the reader's language, like the chat itself.
+        suspend fun String.inReadersLanguage(): String = if (translate) freewayTranslated(this) else this
         return when (val messageType = content.messageType) {
             is AudioMessageType -> messageType.bestDescription
             is VoiceMessageType -> stringProvider.getString(CommonStrings.common_voice_message)
-            is EmoteMessageType -> "* $senderDisambiguatedDisplayName ${messageType.body}"
+            is EmoteMessageType -> "* $senderDisambiguatedDisplayName ${messageType.body.inReadersLanguage()}"
             is FileMessageType -> messageType.bestDescription
             is ImageMessageType -> if (hasImageUri) {
                 messageType.caption
@@ -426,13 +436,21 @@ class DefaultNotifiableEventResolver(
                 messageType.bestDescription
             }
             is StickerMessageType -> messageType.bestDescription
-            is NoticeMessageType -> messageType.body
-            is TextMessageType -> messageType.toPlainText(permalinkParser = permalinkParser)
+            is NoticeMessageType -> messageType.body.inReadersLanguage()
+            is TextMessageType -> messageType.toPlainText(permalinkParser = permalinkParser).inReadersLanguage()
             is VideoMessageType -> messageType.bestDescription
             is LocationMessageType -> messageType.body
             is GalleryMessageType -> messageType.body
             is OtherMessageType -> messageType.body
         }
+    }
+
+    /** The translation of a message, or the message itself when it isn't ready in time or isn't needed. */
+    private suspend fun freewayTranslated(text: String): String {
+        val translation = withTimeoutOrNull(FREEWAY_TRANSLATION_TIMEOUT) {
+            runCatchingExceptions { FreewayTranslator.translate(text) }.getOrNull()
+        }
+        return translation?.takeIf { !it.isSameLanguage }?.text ?: text
     }
 
     private fun descriptionFromRoomMembershipInvite(

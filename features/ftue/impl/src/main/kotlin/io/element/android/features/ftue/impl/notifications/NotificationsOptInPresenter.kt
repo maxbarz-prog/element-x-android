@@ -61,6 +61,13 @@ class NotificationsOptInPresenter(
                         notificationsPermissionsState.eventSink(PermissionsEvent.RequestPermissions)
                     }
                 }
+                // Not asked again after a refusal, like iOS, which asks only once.
+                is NotificationsOptInEvent.SystemPromptAnswered -> {
+                    if (!event.granted && buildVersionSdkIntProvider.isAtLeast(Build.VERSION_CODES.TIRAMISU)) {
+                        appCoroutineScope.setPermissionDenied()
+                    }
+                    callback.onNotificationsOptInFinished()
+                }
                 NotificationsOptInEvent.NotNowClicked -> {
                     if (buildVersionSdkIntProvider.isAtLeast(Build.VERSION_CODES.TIRAMISU)) {
                         appCoroutineScope.setPermissionDenied()

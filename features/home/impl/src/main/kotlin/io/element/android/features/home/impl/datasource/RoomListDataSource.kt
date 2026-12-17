@@ -10,6 +10,7 @@ package io.element.android.features.home.impl.datasource
 
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
+import io.element.android.features.home.impl.model.LatestEvent
 import io.element.android.features.home.impl.model.RoomListRoomSummary
 import io.element.android.libraries.androidutils.diff.DiffCacheUpdater
 import io.element.android.libraries.androidutils.diff.MutableListDiffCache
@@ -34,6 +35,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
@@ -60,6 +62,7 @@ class RoomListDataSource(
     private val sessionCoroutineScope: CoroutineScope,
     private val dateTimeObserver: DateTimeObserver,
     private val analyticsService: AnalyticsService,
+    private val freewayLatestMessages: FreewayLatestMessages,
 ) {
     init {
         observeNotificationSettings()
@@ -79,7 +82,21 @@ class RoomListDataSource(
         old?.roomId == new?.roomId
     }
 
-    val roomSummariesFlow: Flow<ImmutableList<RoomListRoomSummary>> = _roomSummariesFlow
+    val roomSummariesFlow: Flow<ImmutableList<RoomListRoomSummary>> = combine(
+        _roomSummariesFlow,
+        freewayLatestMessages.messages,
+    ) { summaries, messages ->
+        summaries.map { it.withLastRealMessage(messages) }.toImmutableList()
+    }
+
+    // When the latest event is only a notice like "X joined", the chat list shows the chat's last real message instead.
+    private fun RoomListRoomSummary.withLastRealMessage(messages: Map<RoomId, String>): RoomListRoomSummary {
+        val latest = latestEvent as? LatestEvent.Synced ?: return this
+        val noticeTimestamp = latest.chatChangeTimestamp ?: return this
+        freewayLatestMessages.load(roomId, noticeTimestamp)
+        val message = messages[roomId] ?: return this
+        return copy(latestEvent = latest.copy(content = message))
+    }
 
     val loadingState = roomList.loadingState
 

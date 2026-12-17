@@ -101,10 +101,11 @@ fun StartChatView(
             )
 
             if (!state.userListState.isSearchActive) {
-                // Freeway has no room directory, room addresses or app invites, so only "New group" is offered.
+                // Freeway has no room directory or room addresses, so only "New group" and the invite are offered, like iOS.
                 CreateRoomActionButtonsList(
                     state = state,
                     onNewRoomClick = onNewRoomClick,
+                    onInvitePeopleClick = onInviteFriendsClick,
                     onDmClick = onOpenDM,
                 )
             }
@@ -163,6 +164,7 @@ private fun CreateRoomRootViewTopBar(
 private fun CreateRoomActionButtonsList(
     state: StartChatState,
     onNewRoomClick: () -> Unit,
+    onInvitePeopleClick: () -> Unit,
     onDmClick: (RoomId) -> Unit,
 ) {
     LazyColumn(
@@ -173,6 +175,13 @@ private fun CreateRoomActionButtonsList(
                 iconRes = CompoundDrawables.ic_compound_plus,
                 text = stringResource(id = FreewayR.string.freeway_start_chat_new_group),
                 onClick = onNewRoomClick,
+            )
+        }
+        item {
+            CreateRoomActionButton(
+                iconRes = CompoundDrawables.ic_compound_share_android,
+                text = stringResource(id = CommonStrings.action_invite_friends_to_app, state.applicationName),
+                onClick = onInvitePeopleClick,
             )
         }
         if (state.userListState.recentDirectRooms.isNotEmpty()) {

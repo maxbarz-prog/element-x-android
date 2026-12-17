@@ -10,7 +10,7 @@ import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 open class MyQrCodeStatePreviewParam : PreviewParameterProvider<MyQrCodeState> {
     override val values: Sequence<MyQrCodeState>
         get() = sequenceOf(
-            MyQrCodeState(username = "maria.4821"),
-            MyQrCodeState(username = null),
+            MyQrCodeState(displayName = "Maria", username = "maria.4821"),
+            MyQrCodeState(displayName = null, username = null),
         )
 }

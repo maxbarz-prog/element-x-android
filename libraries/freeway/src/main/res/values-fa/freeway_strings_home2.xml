@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeway_invite_friends_title">در %1$s به من بپیوند</string>
+    <string name="freeway_invite_friends_text">سلام، در %1$s با من گفتگو کن: %2$s</string>
+</resources>

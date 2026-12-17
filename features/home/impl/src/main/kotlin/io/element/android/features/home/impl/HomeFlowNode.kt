@@ -28,6 +28,7 @@ import com.bumble.appyx.core.plugin.Plugin
 import com.bumble.appyx.navmodel.backstack.BackStack
 import com.bumble.appyx.navmodel.backstack.operation.pop
 import com.bumble.appyx.navmodel.backstack.operation.push
+import com.bumble.appyx.navmodel.backstack.operation.replace
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedInject
 import im.vector.app.features.analytics.plan.MobileScreen
@@ -45,6 +46,7 @@ import io.element.android.features.leaveroom.api.LeaveRoomRenderer
 import io.element.android.features.reportroom.api.ReportRoomEntryPoint
 import io.element.android.features.rolesandpermissions.api.ChangeRoomMemberRolesEntryPoint
 import io.element.android.features.rolesandpermissions.api.ChangeRoomMemberRolesListType
+import io.element.android.features.userprofile.api.UserProfileEntryPoint
 import io.element.android.libraries.architecture.AsyncData
 import io.element.android.libraries.architecture.BackstackView
 import io.element.android.libraries.architecture.BaseFlowNode
@@ -60,6 +62,7 @@ import io.element.android.libraries.di.annotations.SessionCoroutineScope
 import io.element.android.libraries.matrix.api.MatrixClient
 import io.element.android.libraries.matrix.api.core.EventId
 import io.element.android.libraries.matrix.api.core.RoomId
+import io.element.android.libraries.matrix.api.core.UserId
 import io.element.android.services.analytics.api.AnalyticsService
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -89,6 +92,7 @@ class HomeFlowNode(
     private val declineInviteAndBlockUserEntryPoint: DeclineInviteAndBlockEntryPoint,
     private val changeRoomMemberRolesEntryPoint: ChangeRoomMemberRolesEntryPoint,
     private val leaveRoomRenderer: LeaveRoomRenderer,
+    private val userProfileEntryPoint: UserProfileEntryPoint,
     @SessionCoroutineScope private val sessionCoroutineScope: CoroutineScope,
 ) : BaseFlowNode<HomeFlowNode.NavTarget>(
     backstack = BackStack(
@@ -142,6 +146,9 @@ class HomeFlowNode(
 
         @Parcelize
         data object ScanQrCode : NavTarget
+
+        @Parcelize
+        data class UserProfile(val userId: UserId) : NavTarget
     }
 
     private fun navigateToReportRoom(roomId: RoomId) {
@@ -311,12 +318,26 @@ class HomeFlowNode(
                         backstack.pop()
                     }
 
-                    override fun openChat(roomId: RoomId) {
+                    override fun openProfile(userId: UserId) {
+                        // Like iOS, a scanned contact opens the person's profile, where they can be messaged.
+                        backstack.replace(NavTarget.UserProfile(userId))
+                    }
+                }
+                createNode<ScanContactNode>(buildContext, listOf(scanCallback))
+            }
+            is NavTarget.UserProfile -> {
+                val profileCallback = object : UserProfileEntryPoint.Callback {
+                    override fun navigateToRoom(roomId: RoomId) {
                         backstack.pop()
                         this@HomeFlowNode.callback.navigateToRoom(roomId = roomId, eventId = null, joinedRoom = null)
                     }
                 }
-                createNode<ScanContactNode>(buildContext, listOf(scanCallback))
+                userProfileEntryPoint.createNode(
+                    parentNode = this,
+                    buildContext = buildContext,
+                    params = UserProfileEntryPoint.Params(userId = navTarget.userId),
+                    callback = profileCallback,
+                )
             }
             NavTarget.Root -> rootNode(buildContext)
         }

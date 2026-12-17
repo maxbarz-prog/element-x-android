@@ -25,11 +25,12 @@ fun UserPreferences(
     modifier: Modifier = Modifier,
     username: String? = null,
 ) {
-    // Freeway shows the username, never the user ID.
+    // Freeway shows the username, never the user ID, which also stands in for a missing display name.
+    val hasDisplayName = !matrixUser.displayName.isNullOrBlank()
     MatrixUserHeader(
         modifier = modifier,
-        matrixUser = matrixUser,
-        subtitle = username?.let { "@$it" },
+        matrixUser = if (hasDisplayName || username == null) matrixUser else matrixUser.copy(displayName = "@$username"),
+        subtitle = username?.takeIf { hasDisplayName }?.let { "@$it" },
     )
 }
 

@@ -11,4 +11,7 @@ package io.element.android.features.ftue.impl.notifications
 sealed interface NotificationsOptInEvent {
     data object ContinueClicked : NotificationsOptInEvent
     data object NotNowClicked : NotificationsOptInEvent
+
+    /** The system's own notifications prompt, shown without Element's explainer screen, was answered. */
+    data class SystemPromptAnswered(val granted: Boolean) : NotificationsOptInEvent
 }

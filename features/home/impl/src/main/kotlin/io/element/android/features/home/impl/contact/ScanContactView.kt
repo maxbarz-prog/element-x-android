@@ -34,7 +34,7 @@ import io.element.android.libraries.designsystem.preview.PreviewsDayNight
 import io.element.android.libraries.designsystem.theme.components.Button
 import io.element.android.libraries.designsystem.theme.components.IconSource
 import io.element.android.libraries.designsystem.theme.components.OutlinedButton
-import io.element.android.libraries.matrix.api.core.RoomId
+import io.element.android.libraries.matrix.api.core.UserId
 import io.element.android.libraries.permissions.api.PermissionsView
 import io.element.android.libraries.qrcode.QrCodeCameraView
 import io.element.android.libraries.ui.strings.CommonStrings
@@ -44,7 +44,7 @@ import io.element.android.libraries.freeway.R as FreewayR
 fun ScanContactView(
     state: ScanContactState,
     onBackClick: () -> Unit,
-    onOpenChat: (RoomId) -> Unit,
+    onOpenProfile: (UserId) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -86,8 +86,8 @@ fun ScanContactView(
     PermissionsView(state = state.cameraPermissionState)
 
     AsyncActionView(
-        async = state.openChatAction,
-        onSuccess = onOpenChat,
+        async = state.openProfileAction,
+        onSuccess = onOpenProfile,
         onErrorDismiss = { state.eventSink(ScanContactEvent.ClearError) },
         errorMessage = { error ->
             if (error is InvalidContactException) {
@@ -146,6 +146,6 @@ internal fun ScanContactViewPreview(@PreviewParameter(ScanContactStatePreviewPar
     ScanContactView(
         state = state,
         onBackClick = {},
-        onOpenChat = {},
+        onOpenProfile = {},
     )
 }

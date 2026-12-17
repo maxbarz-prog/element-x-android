@@ -28,13 +28,8 @@ internal fun SecurityBannerState.toRoomListBanner(): RoomListBanner? = when (thi
 /**
  * Banner precedence (top-to-bottom): security > full-screen-intent > battery-optimization >
  * new-notification-sound > swipe-avatar. At most one renders at a time.
+ *
+ * Freeway, like its iOS app, keeps the chat list free of banners, so none is ever shown.
  */
-internal fun RoomListContentState.Rooms.toRoomListBanner(): RoomListBanner? {
-    return securityBannerState.toRoomListBanner() ?: when {
-        fullScreenIntentPermissionsState.shouldDisplayBanner -> RoomListBanner.FullScreenIntentPermission
-        batteryOptimizationState.shouldDisplayBanner -> RoomListBanner.BatteryOptimization
-        showNewNotificationSoundBanner -> RoomListBanner.NewNotificationSound
-        showSwipeAvatarBanner -> RoomListBanner.SwipeAvatar
-        else -> null
-    }
-}
+@Suppress("FunctionOnlyReturningConstant", "UnusedReceiverParameter")
+internal fun RoomListContentState.Rooms.toRoomListBanner(): RoomListBanner? = null

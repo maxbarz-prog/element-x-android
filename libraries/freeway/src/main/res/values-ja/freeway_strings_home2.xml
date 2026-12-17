@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeway_invite_friends_title">%1$sで話そう</string>
+    <string name="freeway_invite_friends_text">%1$sで話そう：%2$s</string>
+</resources>

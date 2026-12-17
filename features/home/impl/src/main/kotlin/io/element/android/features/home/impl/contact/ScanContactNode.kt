@@ -15,9 +15,9 @@ import dev.zacsweers.metro.AssistedInject
 import io.element.android.annotations.ContributesNode
 import io.element.android.libraries.architecture.callback
 import io.element.android.libraries.di.SessionScope
-import io.element.android.libraries.matrix.api.core.RoomId
+import io.element.android.libraries.matrix.api.core.UserId
 
-/** Scans someone's contact QR code, or reads a pasted contact link, and opens the chat with them. */
+/** Scans someone's contact QR code, or reads a pasted contact link, and opens their profile. */
 @ContributesNode(SessionScope::class)
 @AssistedInject
 class ScanContactNode(
@@ -27,7 +27,7 @@ class ScanContactNode(
 ) : Node(buildContext, plugins = plugins) {
     interface Callback : Plugin {
         fun navigateBack()
-        fun openChat(roomId: RoomId)
+        fun openProfile(userId: UserId)
     }
 
     private val callback: Callback = callback()
@@ -38,7 +38,7 @@ class ScanContactNode(
         ScanContactView(
             state = state,
             onBackClick = callback::navigateBack,
-            onOpenChat = callback::openChat,
+            onOpenProfile = callback::openProfile,
             modifier = modifier,
         )
     }

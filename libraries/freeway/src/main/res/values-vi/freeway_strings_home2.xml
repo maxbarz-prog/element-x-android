@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeway_invite_friends_title">Tham gia cùng tôi trên %1$s</string>
+    <string name="freeway_invite_friends_text">Chào bạn, nhắn tin với tôi trên %1$s: %2$s</string>
+</resources>

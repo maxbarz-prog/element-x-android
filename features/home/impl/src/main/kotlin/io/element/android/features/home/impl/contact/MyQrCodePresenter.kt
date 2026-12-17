@@ -11,18 +11,23 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import dev.zacsweers.metro.Inject
 import io.element.android.libraries.architecture.Presenter
+import io.element.android.libraries.freeway.FreewayNames
 import io.element.android.libraries.freeway.FreewayUsernames
+import io.element.android.libraries.matrix.api.MatrixClient
 
 @Inject
-class MyQrCodePresenter : Presenter<MyQrCodeState> {
+class MyQrCodePresenter(
+    private val matrixClient: MatrixClient,
+) : Presenter<MyQrCodeState> {
     @Composable
     override fun present(): MyQrCodeState {
         val username by FreewayUsernames.myUsername.collectAsState()
+        val profile by matrixClient.userProfile.collectAsState()
         LaunchedEffect(Unit) {
-            if (FreewayUsernames.myUsername.value == null) {
-                FreewayUsernames.refresh()
-            }
+            FreewayUsernames.refresh()
         }
-        return MyQrCodeState(username = username)
+        // Like iOS: the display name, or the username, never the hidden user ID.
+        val displayName = profile.displayName?.takeIf { it.isNotBlank() && !FreewayNames.looksLikeId(it) } ?: username?.let { "@$it" }
+        return MyQrCodeState(displayName = displayName, username = username)
     }
 }

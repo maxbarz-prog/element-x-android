@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeway_invite_friends_title">來 %1$s 找我聊天</string>
+    <string name="freeway_invite_friends_text">嗨，在 %1$s 上和我聊天：%2$s</string>
+</resources>

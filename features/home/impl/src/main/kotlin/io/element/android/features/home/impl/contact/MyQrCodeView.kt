@@ -13,11 +13,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,15 +31,18 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import io.element.android.compound.theme.ElementTheme
 import io.element.android.compound.tokens.generated.CompoundIcons
+import io.element.android.libraries.androidutils.system.startSharePlainTextIntent
 import io.element.android.libraries.androidutils.system.toast
 import io.element.android.libraries.designsystem.atomic.pages.FlowStepPage
 import io.element.android.libraries.designsystem.components.BigIcon
 import io.element.android.libraries.designsystem.preview.ElementPreview
 import io.element.android.libraries.designsystem.preview.PreviewsDayNight
-import io.element.android.libraries.designsystem.theme.components.Button
+import io.element.android.libraries.designsystem.theme.components.IconSource
+import io.element.android.libraries.designsystem.theme.components.OutlinedButton
 import io.element.android.libraries.designsystem.theme.components.CircularProgressIndicator
 import io.element.android.libraries.designsystem.theme.components.Text
 import io.element.android.libraries.qrcode.QrCodeImage
+import io.element.android.libraries.ui.strings.CommonStrings
 import io.element.android.libraries.freeway.R as FreewayR
 
 @Composable
@@ -76,23 +81,47 @@ fun MyQrCodeView(
                             .padding(12.dp),
                     )
                 }
-                if (state.username != null) {
+                if (state.displayName != null) {
                     Text(
-                        text = "@${state.username}",
-                        style = ElementTheme.typography.fontBodyLgMedium,
+                        text = state.displayName,
+                        style = ElementTheme.typography.fontHeadingSmMedium,
                         color = ElementTheme.colors.textPrimary,
                         textAlign = TextAlign.Center,
                     )
                 }
+                if (state.contactLink != null) {
+                    SelectionContainer {
+                        Text(
+                            text = state.contactLink,
+                            style = ElementTheme.typography.fontBodySmRegular,
+                            color = ElementTheme.colors.textSecondary,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                }
             }
         },
         buttons = {
-            Button(
-                text = stringResource(FreewayR.string.freeway_contact_link_copy),
-                enabled = state.contactLink != null,
-                onClick = { state.contactLink?.let { context.copyContactLink(it) } },
-                modifier = Modifier.fillMaxWidth(),
-            )
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutlinedButton(
+                    text = stringResource(FreewayR.string.freeway_contact_link_copy),
+                    leadingIcon = IconSource.Vector(CompoundIcons.Copy()),
+                    enabled = state.contactLink != null,
+                    onClick = { state.contactLink?.let { context.copyContactLink(it) } },
+                    modifier = Modifier.weight(1f),
+                )
+                OutlinedButton(
+                    text = stringResource(CommonStrings.action_share),
+                    leadingIcon = IconSource.Vector(CompoundIcons.ShareAndroid()),
+                    enabled = state.contactLink != null,
+                    onClick = {
+                        state.contactLink?.let { link ->
+                            context.startSharePlainTextIntent(activityResultLauncher = null, chooserTitle = null, text = link)
+                        }
+                    },
+                    modifier = Modifier.weight(1f),
+                )
+            }
         },
     )
 }

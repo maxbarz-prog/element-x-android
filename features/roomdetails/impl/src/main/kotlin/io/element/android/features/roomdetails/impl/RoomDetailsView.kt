@@ -399,7 +399,8 @@ private fun MainActionsSection(
                 )
             }
         }
-        if (state.roomCallState.hasPermissionToJoin()) {
+        // Freeway calls start from the chat's header, as on iPhone; chat details has no call buttons.
+        if (false && state.roomCallState.hasPermissionToJoin()) {
             // TODO Improve the view depending on all the cases here?
             if (state.roomType is RoomDetailsType.Dm) {
                 // As per design, only show voice call in DM

@@ -6,16 +6,16 @@
 package io.element.android.features.home.impl.contact
 
 import io.element.android.libraries.architecture.AsyncAction
-import io.element.android.libraries.matrix.api.core.RoomId
+import io.element.android.libraries.matrix.api.core.UserId
 import io.element.android.libraries.permissions.api.PermissionsState
 
 data class ScanContactState(
     val cameraPermissionState: PermissionsState,
-    /** Opening the chat with the scanned or pasted contact. */
-    val openChatAction: AsyncAction<RoomId>,
+    /** Finding the person behind the scanned or pasted contact. */
+    val openProfileAction: AsyncAction<UserId>,
     val eventSink: (ScanContactEvent) -> Unit,
 ) {
-    val isScanning = cameraPermissionState.permissionGranted && openChatAction.isUninitialized()
+    val isScanning = cameraPermissionState.permissionGranted && openProfileAction.isUninitialized()
 }
 
 /** The scanned or pasted text isn't a Freeway contact, or nobody has that username. */

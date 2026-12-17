@@ -8,7 +8,7 @@ package io.element.android.features.home.impl.contact
 import android.Manifest
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import io.element.android.libraries.architecture.AsyncAction
-import io.element.android.libraries.matrix.api.core.RoomId
+import io.element.android.libraries.matrix.api.core.UserId
 import io.element.android.libraries.permissions.api.aPermissionsState
 
 open class ScanContactStatePreviewParam : PreviewParameterProvider<ScanContactState> {
@@ -16,20 +16,20 @@ open class ScanContactStatePreviewParam : PreviewParameterProvider<ScanContactSt
         get() = sequenceOf(
             aScanContactState(),
             aScanContactState(permissionGranted = false),
-            aScanContactState(openChatAction = AsyncAction.Loading),
-            aScanContactState(openChatAction = AsyncAction.Failure(InvalidContactException())),
+            aScanContactState(openProfileAction = AsyncAction.Loading),
+            aScanContactState(openProfileAction = AsyncAction.Failure(InvalidContactException())),
         )
 }
 
 private fun aScanContactState(
     permissionGranted: Boolean = true,
-    openChatAction: AsyncAction<RoomId> = AsyncAction.Uninitialized,
+    openProfileAction: AsyncAction<UserId> = AsyncAction.Uninitialized,
 ) = ScanContactState(
     cameraPermissionState = aPermissionsState(
         showDialog = false,
         permission = Manifest.permission.CAMERA,
         permissionGranted = permissionGranted,
     ),
-    openChatAction = openChatAction,
+    openProfileAction = openProfileAction,
     eventSink = {},
 )

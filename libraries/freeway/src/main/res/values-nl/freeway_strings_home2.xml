@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeway_invite_friends_title">Kom bij mij op %1$s</string>
+    <string name="freeway_invite_friends_text">Hoi, praat met me op %1$s: %2$s</string>
+</resources>

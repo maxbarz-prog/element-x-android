@@ -22,10 +22,13 @@ import dev.zacsweers.metro.AssistedInject
 import im.vector.app.features.analytics.plan.MobileScreen
 import io.element.android.annotations.ContributesNode
 import io.element.android.features.startchat.impl.StartChatNavigator
-import io.element.android.libraries.deeplink.api.usecase.InviteFriendsUseCase
+import io.element.android.libraries.androidutils.system.startSharePlainTextIntent
+import io.element.android.libraries.core.meta.BuildMeta
 import io.element.android.libraries.di.SessionScope
 import io.element.android.libraries.matrix.api.core.toRoomIdOrAlias
+import io.element.android.libraries.ui.strings.CommonStrings
 import io.element.android.services.analytics.api.AnalyticsService
+import io.element.android.libraries.freeway.R as FreewayR
 
 @ContributesNode(SessionScope::class)
 @AssistedInject
@@ -34,7 +37,7 @@ class StartChatNode(
     @Assisted plugins: List<Plugin>,
     private val presenter: StartChatPresenter,
     private val analyticsService: AnalyticsService,
-    private val inviteFriendsUseCase: InviteFriendsUseCase,
+    private val buildMeta: BuildMeta,
 ) : Node(buildContext, plugins = plugins) {
     private val navigator = plugins<StartChatNavigator>().first()
 
@@ -62,7 +65,18 @@ class StartChatNode(
         )
     }
 
+    // Element's invite shares a link to the user's long ID, so Freeway shares a link to its website instead.
     private fun invitePeople(activity: Activity) {
-        inviteFriendsUseCase.execute(activity)
+        val appName = buildMeta.applicationName
+        activity.startSharePlainTextIntent(
+            activityResultLauncher = null,
+            chooserTitle = activity.getString(CommonStrings.action_invite_friends),
+            text = activity.getString(FreewayR.string.freeway_invite_friends_text, appName, FREEWAY_WEBSITE),
+            extraTitle = activity.getString(FreewayR.string.freeway_invite_friends_title, appName),
+        )
+    }
+
+    private companion object {
+        const val FREEWAY_WEBSITE = "https://freewaychat.com"
     }
 }

@@ -30,7 +30,7 @@ class MatrixUserRepository(
 ) : UserRepository {
     override fun search(query: String): Flow<UserSearchResultState> = flow {
         val shouldQueryProfile = MatrixPatterns.isUserId(query) && !client.isMe(UserId(query))
-        val shouldFetchSearchResults = query.length >= MINIMUM_SEARCH_LENGTH
+        val shouldFetchSearchResults = query.trim().length >= MINIMUM_SEARCH_LENGTH
         // If the search term is a MXID that's not ours, we'll show a 'fake' result for that user, then update it when we get search results.
         val fakeSearchResult = if (shouldQueryProfile) {
             UserSearchResult(MatrixUser(UserId(query)))
@@ -49,11 +49,17 @@ class MatrixUserRepository(
     private suspend fun fetchSearchResults(query: String, shouldQueryProfile: Boolean): UserSearchResultState {
         // Debounce
         delay(DEBOUNCE_TIME_MILLIS)
-        val results = dataSource
-            .search(query, MAXIMUM_SEARCH_RESULTS)
-            .filter { !client.isMe(it.userId) }
-            .map { UserSearchResult(it) }
-            .toMutableList()
+        val linkedUsername = FreewayUsernames.usernameFromLink(query)
+        // A pasted contact link means nothing to the chat server's user directory.
+        val results = if (linkedUsername != null) {
+            mutableListOf()
+        } else {
+            dataSource
+                .search(query, MAXIMUM_SEARCH_RESULTS)
+                .filter { !client.isMe(it.userId) }
+                .map { UserSearchResult(it) }
+                .toMutableList()
+        }
 
         // If the query is another user's MXID and the result doesn't contain that user ID, query the profile information explicitly
         if (shouldQueryProfile && results.none { it.matrixUser.userId.value == query }) {
@@ -65,17 +71,25 @@ class MatrixUserRepository(
             )
         }
 
-        addFreewayUsernameResults(query, results)
+        if (!shouldQueryProfile) {
+            addFreewayUsernameResults(query, linkedUsername, results)
+        }
 
         return UserSearchResultState(results = results, isSearching = false)
     }
 
     /**
      * People are found by their Freeway username, which the chat server's user directory doesn't know about.
-     * They are listed first, under their display name, or `@username` when they have none.
+     * Like iOS, an exact username or a pasted contact link comes first, then usernames starting with the text.
+     * They are shown under their display name, or `@username` when they have none.
      */
-    private suspend fun addFreewayUsernameResults(query: String, results: MutableList<UserSearchResult>) {
-        val freewayResults = FreewayUsernames.search(query.trim().removePrefix("@"))
+    private suspend fun addFreewayUsernameResults(query: String, linkedUsername: String?, results: MutableList<UserSearchResult>) {
+        val name = linkedUsername ?: query.trim().removePrefix("@").lowercase()
+        if (name.isEmpty() || name.contains(':')) return
+        val exactMatch = FreewayUsernames.userId(name)?.let { FreewayUsernames.User(username = name, userId = it) }
+        val prefixMatches = if (linkedUsername == null) FreewayUsernames.search(name).take(MAXIMUM_USERNAME_RESULTS) else emptyList()
+        val freewayResults = (listOfNotNull(exactMatch) + prefixMatches)
+            .distinctBy { it.userId }
             .filter { MatrixPatterns.isUserId(it.userId) && !client.isMe(UserId(it.userId)) }
             .map { user ->
                 val userId = UserId(user.userId)
@@ -94,7 +108,8 @@ class MatrixUserRepository(
 
     companion object {
         private const val DEBOUNCE_TIME_MILLIS = 250L
-        private const val MINIMUM_SEARCH_LENGTH = 3
+        private const val MINIMUM_SEARCH_LENGTH = 2
         private const val MAXIMUM_SEARCH_RESULTS = 10L
+        private const val MAXIMUM_USERNAME_RESULTS = 5
     }
 }

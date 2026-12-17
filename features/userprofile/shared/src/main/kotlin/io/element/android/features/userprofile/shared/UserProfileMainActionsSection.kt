@@ -23,6 +23,7 @@ import io.element.android.libraries.designsystem.preview.PreviewsDayNight
 import io.element.android.libraries.matrix.api.notification.CallIntent
 import io.element.android.libraries.ui.strings.CommonStrings
 
+@Suppress("UNUSED_PARAMETER")
 @Composable
 fun UserProfileMainActionsSection(
     isCurrentUser: Boolean,
@@ -44,20 +45,7 @@ fun UserProfileMainActionsSection(
                 onClick = onStartDM,
             )
         }
-        if (canCall) {
-            MainActionButton(
-                title = stringResource(CommonStrings.action_call),
-                imageVector = CompoundIcons.VoiceCall(),
-                onClick = { onCall(CallIntent.AUDIO) },
-            )
-
-            MainActionButton(
-                title = stringResource(CommonStrings.common_video),
-                imageVector = CompoundIcons.VideoCall(),
-                onClick = { onCall(CallIntent.VIDEO) },
-            )
-        }
-        // Freeway doesn't share user links, which contain the user ID.
+        // Like iOS, Freeway has no call buttons here, and doesn't share user links, which contain the user ID.
     }
 }
 
