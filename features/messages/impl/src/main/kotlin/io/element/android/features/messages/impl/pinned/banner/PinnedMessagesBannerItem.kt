@@ -14,4 +14,6 @@ import io.element.android.libraries.matrix.api.core.EventId
 data class PinnedMessagesBannerItem(
     val eventId: EventId,
     val formatted: AnnotatedString,
+    /** The message's text when someone else wrote it in words Freeway translates, shown in the reader's language. */
+    val translatableText: String? = null,
 )

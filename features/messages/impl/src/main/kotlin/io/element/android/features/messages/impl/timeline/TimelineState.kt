@@ -52,9 +52,23 @@ data class TimelineState(
     val hasAnyEvent = lastTimelineEvent != null
     val focusedEventId = focusRequestState.eventId()
 
-    fun isLastOutgoingMessage(uniqueId: UniqueId): Boolean {
-        return isLive && lastTimelineEvent != null && lastTimelineEvent.isMine && lastTimelineEvent.id == uniqueId
+    /**
+     * The user's own messages that nobody else has seen yet, like the iPhone app: no one else has a read receipt on
+     * them or on anything after them, and no one else has sent something since. Each of them shows a delivery mark.
+     */
+    private val unreadOutgoingMessageIds: Set<UniqueId> by lazy {
+        val ownUserId = timelineRoomInfo.currentUserId
+        buildSet {
+            // Newest first: once something has been seen, everything before it has been too.
+            for (item in timelineItems) {
+                if (item !is TimelineItem.Event) continue
+                if (!item.isMine || item.readReceiptState.receipts.any { it.userId != ownUserId }) break
+                add(item.id)
+            }
+        }
     }
+
+    fun isUnreadOutgoingMessage(uniqueId: UniqueId): Boolean = uniqueId in unreadOutgoingMessageIds
 }
 
 @Immutable

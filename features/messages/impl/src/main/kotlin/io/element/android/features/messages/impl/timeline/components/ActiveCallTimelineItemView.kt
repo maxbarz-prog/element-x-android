@@ -43,7 +43,6 @@ import io.element.android.features.messages.impl.timeline.components.receipt.aRe
 import io.element.android.features.messages.impl.timeline.model.TimelineItem
 import io.element.android.features.messages.impl.timeline.model.event.RtcNotificationState
 import io.element.android.features.messages.impl.timeline.model.event.TimelineItemRtcNotificationContent
-import io.element.android.features.roomcall.api.RoomCallState
 import io.element.android.libraries.dateformatter.api.toHumanReadableDuration
 import io.element.android.libraries.designsystem.components.avatar.Avatar
 import io.element.android.libraries.designsystem.components.avatar.AvatarData
@@ -71,7 +70,7 @@ internal fun ActiveCallTimelineItemView(
     timelineRoomInfo: TimelineRoomInfo,
     event: TimelineItem.Event,
     state: RtcNotificationState.Active,
-    isLastOutgoingMessage: Boolean,
+    isUnreadOutgoingMessage: Boolean,
     onLongClick: (TimelineItem.Event) -> Unit,
     onReadReceiptsClick: (TimelineItem.Event) -> Unit,
     onJoinCallClick: (isAudioCall: Boolean) -> Unit,
@@ -122,12 +121,12 @@ internal fun ActiveCallTimelineItemView(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier.padding(top = 12.dp, bottom = 12.dp)
             ) {
-                // No join button while calling is unavailable (the Android app doesn't support Freeway calls yet)
-                if (!state.isJoined && timelineRoomInfo.roomCallState != RoomCallState.Unavailable) {
+                if (!state.isJoined) {
                     Button(
                         text = stringResource(CommonStrings.action_join),
                         size = ButtonSize.Small,
-                        onClick = { onJoinCallClick(state.callIntent == CallIntent.AUDIO) }
+                        // Freeway calls are voice only, so calls are always joined with the camera off.
+                        onClick = { onJoinCallClick(true) }
                     )
                 }
                 if (state.callStartTsMillis != null) {
@@ -141,7 +140,7 @@ internal fun ActiveCallTimelineItemView(
         TimelineItemReadReceiptView(
             state = ReadReceiptViewState(
                 sendState = event.localSendState,
-                isLastOutgoingMessage = isLastOutgoingMessage,
+                isUnreadOutgoingMessage = isUnreadOutgoingMessage,
                 renderReadReceipts = timelineRoomInfo.renderReadReceipts,
                 knownReceipts = event.readReceiptState.receipts,
             ),
@@ -338,7 +337,7 @@ internal fun ActiveCallTimelineItemViewPreview() = ElementPreview {
                             readReceiptState = readReceiptState.removeFirstOrNull() ?: aTimelineItemReadReceipts(),
                         ),
                         state,
-                        isLastOutgoingMessage = false,
+                        isUnreadOutgoingMessage = false,
                         onLongClick = {},
                         onReadReceiptsClick = {},
                         onJoinCallClick = {},

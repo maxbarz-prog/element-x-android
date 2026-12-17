@@ -53,7 +53,7 @@ class TimelineItemReadReceiptViewTest : RobolectricTest() {
 
     private fun aReadReceiptViewState(renderReadReceipts: Boolean) = ReadReceiptViewState(
         sendState = LocalEventSendState.Sent(EventId("\$anEventId")),
-        isLastOutgoingMessage = false,
+        isUnreadOutgoingMessage = false,
         renderReadReceipts = renderReadReceipts,
         knownReceipts = kotlinx.collections.immutable.persistentListOf(
             ReadReceiptData(userId = A_USER_ID, formattedDate = "12:34"),

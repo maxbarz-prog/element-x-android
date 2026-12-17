@@ -267,7 +267,7 @@ private fun PinnedMessagesListLoaded(
                     timelineMode = Timeline.Mode.PinnedEvents,
                     timelineRoomInfo = state.timelineRoomInfo,
                     timelineProtectionState = state.timelineProtectionState,
-                    isLastOutgoingMessage = false,
+                    isUnreadOutgoingMessage = false,
                     focusedEventId = null,
                     onUserDataClick = onUserDataClick,
                     onLinkClick = { link ->

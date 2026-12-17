@@ -16,8 +16,10 @@ import java.util.Locale
 class DateTimeFormatters(
     private val locale: Locale,
 ) {
+    // Freeway always shows times on the 24-hour clock, like the iPhone app, so there is no AM/PM taking up room.
     val onlyTimeFormatter: DateTimeFormatter by lazy {
-        DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale)
+        val pattern = bestDateTimePattern("HHmm")
+        DateTimeFormatter.ofPattern(pattern, locale)
     }
 
     val dateWithMonthAndYearFormatter: DateTimeFormatter by lazy {

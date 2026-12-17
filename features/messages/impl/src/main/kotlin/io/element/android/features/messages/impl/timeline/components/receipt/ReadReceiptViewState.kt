@@ -15,7 +15,7 @@ import kotlinx.collections.immutable.persistentListOf
 
 data class ReadReceiptViewState(
     val sendState: LocalEventSendState?,
-    val isLastOutgoingMessage: Boolean,
+    val isUnreadOutgoingMessage: Boolean,
     private val renderReadReceipts: Boolean,
     private val knownReceipts: ImmutableList<ReadReceiptData>,
 ) {

@@ -74,11 +74,16 @@ import io.element.android.compound.theme.ElementTheme
 import io.element.android.compound.tokens.generated.CompoundIcons
 import io.element.android.features.messages.impl.freeway.LocalFreewayTranslationToggles
 import io.element.android.features.messages.impl.freeway.freewayName
+import io.element.android.features.messages.impl.freeway.freewayTranslatableBody
+import io.element.android.features.messages.impl.freeway.freewayTranslation
+import io.element.android.features.messages.impl.freeway.isFreewayTranslatable
 import io.element.android.features.messages.impl.timeline.TimelineEvent
 import io.element.android.features.messages.impl.timeline.TimelineRoomInfo
 import io.element.android.features.messages.impl.timeline.aTimelineItemEvent
 import io.element.android.features.messages.impl.timeline.components.event.TimelineItemEventContentView
 import io.element.android.features.messages.impl.timeline.components.receipt.ReadReceiptViewState
+import io.element.android.features.messages.impl.timeline.components.receipt.SendingIcon
+import io.element.android.features.messages.impl.timeline.components.receipt.SentIcon
 import io.element.android.features.messages.impl.timeline.components.receipt.TimelineItemReadReceiptView
 import io.element.android.features.messages.impl.timeline.model.TimelineItem
 import io.element.android.features.messages.impl.timeline.model.TimelineItemGroupPosition
@@ -133,6 +138,7 @@ import io.element.android.libraries.matrix.api.timeline.Timeline
 import io.element.android.libraries.matrix.api.timeline.item.EmbeddedEventInfo
 import io.element.android.libraries.matrix.api.timeline.item.ThreadSummary
 import io.element.android.libraries.matrix.api.timeline.item.event.EventOrTransactionId
+import io.element.android.libraries.matrix.api.timeline.item.event.LocalEventSendState
 import io.element.android.libraries.matrix.api.timeline.item.event.MessageContent
 import io.element.android.libraries.matrix.api.timeline.item.event.MessageShield
 import io.element.android.libraries.matrix.api.timeline.item.event.ProfileDetails
@@ -182,7 +188,7 @@ fun TimelineItemEventRow(
     timelineMode: Timeline.Mode,
     timelineRoomInfo: TimelineRoomInfo,
     timelineProtectionState: TimelineProtectionState,
-    isLastOutgoingMessage: Boolean,
+    isUnreadOutgoingMessage: Boolean,
     displayThreadSummaries: Boolean,
     onEventClick: () -> Unit,
     onGalleryItemClick: ((Int) -> Unit),
@@ -265,6 +271,14 @@ fun TimelineItemEventRow(
         inReplyToClick(inReplyToEventId)
     }
 
+    // Like the iPhone app, each of the user's own messages carries a delivery mark beside it until someone has seen it.
+    val deliveryMark = when (event.pendingSend()?.second) {
+        is LocalEventSendState.Sending -> DeliveryMark.Sending
+        // The timestamp already shows a failed send in red.
+        is LocalEventSendState.Failed -> null
+        else -> DeliveryMark.Sent.takeIf { isUnreadOutgoingMessage }
+    }.takeIf { event.isMine }
+
     val canReply = timelineRoomInfo.userHasPermissionToSendMessage && event.canBeRepliedTo
     val accessibilityActions = rememberTimelineItemAccessibilityActions(
         isEnabled = !isSelectionToggle,
@@ -299,6 +313,7 @@ fun TimelineItemEventRow(
                         selectionData = selectionData,
                         selectionIndicatorOffset = selectionIndicatorOffset,
                         event = event,
+                        deliveryMark = deliveryMark,
                         timelineMode = timelineMode,
                         timelineProtectionState = timelineProtectionState,
                         timelineRoomInfo = timelineRoomInfo,
@@ -336,6 +351,7 @@ fun TimelineItemEventRow(
                 selectionData = selectionData,
                 selectionIndicatorOffset = selectionIndicatorOffset,
                 event = event,
+                deliveryMark = deliveryMark,
                 timelineMode = timelineMode,
                 timelineProtectionState = timelineProtectionState,
                 timelineRoomInfo = timelineRoomInfo,
@@ -366,6 +382,7 @@ fun TimelineItemEventRow(
                     .hiddenFromAccessibilityWhile(isSelectionToggle),
                 threadSummary = event.threadInfo.summary,
                 latestEventText = event.threadInfo.latestEventText,
+                currentUserId = timelineRoomInfo.currentUserId,
                 isOutgoing = event.isMine,
                 onClick = {
                     event.eventId?.let {
@@ -375,12 +392,11 @@ fun TimelineItemEventRow(
             )
         }
 
-        // Read receipts / Send state
-        val sendState = event.pendingSend()?.second
+        // Read receipts. The send state is shown beside the bubble instead, see [TimelineItemEventRowContent].
         TimelineItemReadReceiptView(
             state = ReadReceiptViewState(
-                sendState = sendState,
-                isLastOutgoingMessage = isLastOutgoingMessage,
+                sendState = null,
+                isUnreadOutgoingMessage = false,
                 renderReadReceipts = timelineRoomInfo.renderReadReceipts,
                 knownReceipts = event.readReceiptState.receipts,
             ),
@@ -445,6 +461,7 @@ private fun rememberTimelineItemAccessibilityActions(
 private fun ThreadSummaryView(
     threadSummary: ThreadSummary,
     latestEventText: String?,
+    currentUserId: UserId,
     isOutgoing: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -502,7 +519,12 @@ private fun ThreadSummaryView(
 
                 Spacer(modifier = Modifier.width(4.dp))
 
-                latestEventText?.let {
+                // Someone else's reply is shown in the reader's language, like in its own bubble.
+                val translation = freewayTranslation(
+                    text = latestEvent.content.freewayTranslatableBody().orEmpty(),
+                    translate = latestEvent.content.isFreewayTranslatable(isMine = latestEvent.senderId == currentUserId),
+                )?.trim()
+                (translation ?: latestEventText)?.let {
                     Text(
                         text = it,
                         style = ElementTheme.typography.fontBodySmRegular,
@@ -542,6 +564,7 @@ private fun SwipeSensitivity(
 @Composable
 private fun TimelineItemEventRowContent(
     event: TimelineItem.Event,
+    deliveryMark: DeliveryMark?,
     timelineMode: Timeline.Mode,
     timelineProtectionState: TimelineProtectionState,
     timelineRoomInfo: TimelineRoomInfo,
@@ -626,6 +649,7 @@ private fun TimelineItemEventRowContent(
         ) {
             MessageEventBubbleContent(
                 event = event,
+                currentUserId = timelineRoomInfo.currentUserId,
                 timelineMode = timelineMode,
                 timelineProtectionState = timelineProtectionState,
                 onMessageLongClick = onLongClick,
@@ -633,6 +657,12 @@ private fun TimelineItemEventRowContent(
                 eventSink = eventSink,
                 eventContentView = eventContentView,
             )
+        }
+
+        when (deliveryMark) {
+            DeliveryMark.Sending -> SendingIcon(Modifier.layoutId(EventRowLayoutId.DeliveryMark).size(DELIVERY_MARK_SIZE))
+            DeliveryMark.Sent -> SentIcon(Modifier.layoutId(EventRowLayoutId.DeliveryMark).size(DELIVERY_MARK_SIZE))
+            null -> Unit
         }
 
         // Pin icon
@@ -697,12 +727,15 @@ private fun TimelineItemEventRowContentLayout(
         val pinIconPlaceable = measure(EventRowLayoutId.PinIcon)
         val reactionsPlaceable = measure(EventRowLayoutId.Reactions)
         val selectionIndicatorPlaceable = measure(EventRowLayoutId.SelectionIndicator)
+        val deliveryMarkPlaceable = measure(EventRowLayoutId.DeliveryMark)
 
         // The message bubble is placed below the sender, and overlaps it if the top start corner is cut out
         val messageTopMargin = if (cutTopStart) NEGATIVE_MARGIN_FOR_BUBBLE.roundToPx() else 0
         val messageY = ((senderPlaceable?.height ?: 0) + messageTopMargin).coerceAtLeast(0)
+        // The delivery mark sits at the end of the row, so the bubble moves aside to make room for it.
+        val deliveryMarkSpace = deliveryMarkPlaceable?.let { it.width + 2.dp.roundToPx() - 12.dp.roundToPx() } ?: 0
         val messageX = if (isMine) {
-            width - 16.dp.roundToPx() - messagePlaceable.width
+            width - 16.dp.roundToPx() - deliveryMarkSpace - messagePlaceable.width
         } else {
             val startMargin = if (isDm) 16.dp else 16.dp + BUBBLE_INCOMING_OFFSET
             startMargin.roundToPx()
@@ -728,6 +761,10 @@ private fun TimelineItemEventRowContentLayout(
             selectionIndicatorPlaceable?.placeRelative(x = 0, y = selectionIndicatorY)
             senderPlaceable?.placeRelative(x = 0, y = 0)
             messagePlaceable.placeRelative(x = messageX, y = messageY)
+            deliveryMarkPlaceable?.placeRelative(
+                x = messageX + messagePlaceable.width + 2.dp.roundToPx(),
+                y = messageBottom - deliveryMarkPlaceable.height,
+            )
             pinIconPlaceable?.placeRelative(
                 x = if (isMine) {
                     messageX - 8.dp.roundToPx() - pinIconPlaceable.width
@@ -744,9 +781,17 @@ private fun TimelineItemEventRowContentLayout(
     }
 }
 
+internal enum class DeliveryMark {
+    Sending,
+    Sent,
+}
+
+private val DELIVERY_MARK_SIZE = 18.dp
+
 private enum class EventRowLayoutId {
     Sender,
     Message,
+    DeliveryMark,
     PinIcon,
     Reactions,
     SelectionIndicator,
@@ -805,6 +850,7 @@ private fun MessageSenderInformation(
 @Composable
 private fun MessageEventBubbleContent(
     event: TimelineItem.Event,
+    currentUserId: UserId,
     timelineMode: Timeline.Mode,
     timelineProtectionState: TimelineProtectionState,
     onMessageLongClick: () -> Unit,
@@ -1011,8 +1057,19 @@ private fun MessageEventBubbleContent(
                     val mediaSources = inReplyTo.content()?.mediaSources() ?: return@LaunchedEffect
                     updatedEventSink(TimelineEvent.ValidateMedia(inReplyTo.eventId(), mediaSources, contentValidationState))
                 }
+                // Someone else's message is quoted in the reader's language, like in its own bubble.
+                val replyReady = inReplyTo as? InReplyToDetails.Ready
+                val replyTranslation = freewayTranslation(
+                    text = replyReady?.eventContent.freewayTranslatableBody().orEmpty(),
+                    translate = replyReady != null && replyReady.eventContent.isFreewayTranslatable(isMine = replyReady.senderId == currentUserId),
+                )
+                val translatedInReplyTo = if (replyReady != null && replyTranslation != null) {
+                    remember(replyReady, replyTranslation) { replyReady.copy(textContent = replyTranslation) }
+                } else {
+                    inReplyTo
+                }
                 InReplyToView(
-                    inReplyTo = inReplyTo,
+                    inReplyTo = translatedInReplyTo,
                     contentValidationValue = currentContentValidationState,
                     hideImage = timelineProtectionState.hideMediaContent(inReplyTo.eventId()),
                 )
@@ -1346,6 +1403,7 @@ internal fun ThreadSummaryViewPreview() {
         ThreadSummaryView(
             threadSummary = threadSummary,
             latestEventText = "Some event with a very long text that should get clipped",
+            currentUserId = UserId("@me:id"),
             isOutgoing = true,
             onClick = {},
         )

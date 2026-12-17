@@ -28,6 +28,7 @@ import io.element.android.features.location.api.live.ActiveLiveLocationShareMana
 import io.element.android.features.messages.impl.MessagesNavigator
 import io.element.android.features.messages.impl.R
 import io.element.android.features.messages.impl.UserEventPermissions
+import io.element.android.features.messages.impl.freeway.FreewayReadMarker
 import io.element.android.features.messages.impl.freeway.isHiddenByFreeway
 import io.element.android.features.messages.impl.crypto.sendfailure.resolve.ResolveVerifiedUserSendFailureEvent
 import io.element.android.features.messages.impl.crypto.sendfailure.resolve.ResolveVerifiedUserSendFailureState
@@ -406,13 +407,17 @@ class TimelinePresenter(
                 .onEach { eventIdsToDeselect -> selectionState.value = selectionState.value.deselect(eventIdsToDeselect) }
                 .launchIn(this)
 
+            // The "New" line stays above the messages that were unread when the chat was opened.
+            val readMarker = FreewayReadMarker(
+                unreadCountWhenOpened = if (timelineMode == Timeline.Mode.Live) room.info().numUnreadMessages.toInt() else 0,
+            )
             timelineController.timelineItems()
                 .onEach { items ->
                     val parent = analyticsService.getLongRunningTransaction(DisplayFirstTimelineItems)
                     val transaction = parent?.startChild("timelineItemsFactory.replaceWith", "Processing timeline items")
                     transaction?.putExtraData(AnalyticsUserData.TIMELINE_ITEM_COUNT, items.count().toString())
                     val isDm = room.info().isDm
-                    timelineItemsFactory.replaceWith(timelineItems = items.filterNot { it.isHiddenByFreeway(isDm) })
+                    timelineItemsFactory.replaceWith(timelineItems = readMarker.place(items.filterNot { it.isHiddenByFreeway(isDm) }))
                     transaction?.finish()
                 }
                 .onEach(redactedVoiceMessageManager::onEachMatrixTimelineItem)

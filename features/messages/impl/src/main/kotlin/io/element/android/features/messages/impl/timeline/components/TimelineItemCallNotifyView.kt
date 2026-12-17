@@ -53,7 +53,7 @@ internal fun TimelineItemCallNotifyView(
     event: TimelineItem.Event,
     content: TimelineItemRtcNotificationContent,
     state: RtcNotificationState.Tombstoned,
-    isLastOutgoingMessage: Boolean,
+    isUnreadOutgoingMessage: Boolean,
     onLongClick: (TimelineItem.Event) -> Unit,
     onReadReceiptsClick: (TimelineItem.Event) -> Unit,
     modifier: Modifier = Modifier
@@ -103,7 +103,7 @@ internal fun TimelineItemCallNotifyView(
         TimelineItemReadReceiptView(
             state = ReadReceiptViewState(
                 sendState = event.localSendState,
-                isLastOutgoingMessage = isLastOutgoingMessage,
+                isUnreadOutgoingMessage = isUnreadOutgoingMessage,
                 renderReadReceipts = timelineRoomInfo.renderReadReceipts,
                 knownReceipts = event.readReceiptState.receipts,
             ),
@@ -169,7 +169,7 @@ internal fun TimelineItemCallNotifyViewPreview() = ElementPreview {
                         ),
                         content = content,
                         state,
-                        isLastOutgoingMessage = false,
+                        isUnreadOutgoingMessage = false,
                         onLongClick = {},
                         onReadReceiptsClick = {},
                     )

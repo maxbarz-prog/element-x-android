@@ -43,7 +43,7 @@ import kotlinx.collections.immutable.persistentListOf
 @Composable
 fun TimelineItemStateEventRow(
     event: TimelineItem.Event,
-    isLastOutgoingMessage: Boolean,
+    isUnreadOutgoingMessage: Boolean,
     timelineRoomInfo: TimelineRoomInfo,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
@@ -89,7 +89,7 @@ fun TimelineItemStateEventRow(
         TimelineItemReadReceiptView(
             state = ReadReceiptViewState(
                 sendState = event.localSendState,
-                isLastOutgoingMessage = isLastOutgoingMessage,
+                isUnreadOutgoingMessage = isUnreadOutgoingMessage,
                 renderReadReceipts = timelineRoomInfo.renderReadReceipts,
                 knownReceipts = event.readReceiptState.receipts,
             ),
@@ -110,7 +110,7 @@ internal fun TimelineItemStateEventRowPreview() = ElementPreview {
                 receipts = persistentListOf(aReadReceiptData(0)),
             )
         ),
-        isLastOutgoingMessage = false,
+        isUnreadOutgoingMessage = false,
         timelineRoomInfo = aTimelineRoomInfo(),
         onClick = {},
         onLongClick = {},

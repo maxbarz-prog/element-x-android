@@ -133,12 +133,13 @@ class MessagesViewTest : RobolectricTest() {
         val state = aMessagesState(
             eventSink = eventsRecorder
         )
-        ensureCalledOnceWithParam(false) { callback ->
+        // Freeway calls are voice only, in every chat.
+        ensureCalledOnceWithParam(true) { callback ->
             setMessagesView(
                 state = state,
                 onJoinCallClick = callback,
             )
-            val joinCallContentDescription = activity!!.getString(CommonStrings.a11y_start_call)
+            val joinCallContentDescription = activity!!.getString(CommonStrings.a11y_start_voice_call)
             onNodeWithContentDescription(joinCallContentDescription).performClick()
         }
     }

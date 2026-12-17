@@ -58,7 +58,7 @@ class DefaultCallWidgetProvider(
             clientId = clientId,
             languageTag = languageTag,
             theme = theme,
-        ).getOrThrow()
+        ).getOrThrow().withScreenSharingHidden()
 
         val driver = room.getWidgetDriver(widgetSettings).getOrThrow()
 
@@ -67,4 +67,12 @@ class DefaultCallWidgetProvider(
             url = callUrl,
         )
     }
+}
+
+/** Freeway calls are voice only, so Element Call's screen-sharing button is hidden. Its settings are read from the URL fragment. */
+private fun String.withScreenSharingHidden(): String = when {
+    contains("hideScreensharing=") -> this
+    contains("#") && substringAfter("#").contains("?") -> "$this&hideScreensharing=true"
+    contains("#") -> "$this?hideScreensharing=true"
+    else -> "$this#?hideScreensharing=true"
 }

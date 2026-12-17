@@ -40,6 +40,9 @@ import androidx.compose.ui.unit.dp
 import io.element.android.compound.theme.ElementTheme
 import io.element.android.compound.tokens.generated.CompoundIcons
 import io.element.android.features.messages.impl.freeway.freewayName
+import io.element.android.features.messages.impl.freeway.freewayTranslatableBody
+import io.element.android.features.messages.impl.freeway.freewayTranslation
+import io.element.android.features.messages.impl.freeway.isFreewayTranslatable
 import io.element.android.libraries.designsystem.atomic.atoms.UnreadIndicatorAtom
 import io.element.android.libraries.designsystem.components.avatar.Avatar
 import io.element.android.libraries.designsystem.components.avatar.AvatarData
@@ -244,7 +247,7 @@ private fun ThreadListItemRow(
             ) {
                 Text(
                     modifier = Modifier.weight(1f),
-                    text = threadItem.rootEventText.orEmpty(),
+                    text = rootEvent.freewayTranslation() ?: threadItem.rootEventText.orEmpty(),
                     style = ElementTheme.typography.fontBodyMdRegular,
                     color = ElementTheme.colors.textSecondary,
                     maxLines = 1,
@@ -310,7 +313,7 @@ private fun ThreadListItemRow(
                     Spacer(modifier = Modifier.width(8.dp))
 
                     Text(
-                        text = threadItem.latestEventText.orEmpty(),
+                        text = latestEvent.freewayTranslation() ?: threadItem.latestEventText.orEmpty(),
                         style = ElementTheme.typography.fontBodySmRegular,
                         color = ElementTheme.colors.textSecondary,
                         maxLines = 1,
@@ -321,6 +324,13 @@ private fun ThreadListItemRow(
         }
     }
 }
+
+/** Someone else's message in the reader's language, like in its own bubble, or `null` to show it as written. */
+@Composable
+private fun ThreadListItemEvent.freewayTranslation(): String? = freewayTranslation(
+    text = content.freewayTranslatableBody().orEmpty(),
+    translate = content.isFreewayTranslatable(isMine = isOwn),
+)?.trim()
 
 @PreviewsDayNight
 @Composable

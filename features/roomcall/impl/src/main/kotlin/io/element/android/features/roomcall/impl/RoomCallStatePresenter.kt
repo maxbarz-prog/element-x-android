@@ -53,7 +53,7 @@ class RoomCallStatePresenter(
         val callState by remember {
             derivedStateOf {
                 when {
-                    !FREEWAY_CALLS_SUPPORTED || isAvailable.not() -> RoomCallState.Unavailable
+                    isAvailable.not() -> RoomCallState.Unavailable
                     roomInfo.hasRoomCall -> RoomCallState.OnGoing(
                         canJoinCall = canJoinCall,
                         isUserInTheCall = isUserInTheCall,
@@ -73,9 +73,6 @@ class RoomCallStatePresenter(
         return callState
     }
 }
-
-/** The Android app doesn't support Freeway calls yet, so calling is shown as unavailable everywhere. */
-private const val FREEWAY_CALLS_SUPPORTED = false
 
 fun CallIntentConsensus.isAudio(): Boolean {
     val intent = when (this) {

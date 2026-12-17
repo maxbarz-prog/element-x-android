@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import im.vector.app.features.analytics.plan.Interaction
 import io.element.android.compound.theme.ElementTheme
 import io.element.android.compound.tokens.generated.CompoundIcons
+import io.element.android.features.messages.impl.freeway.freewayTranslation
 import io.element.android.features.messages.impl.R
 import io.element.android.libraries.designsystem.preview.ElementPreview
 import io.element.android.libraries.designsystem.preview.PreviewsDayNight
@@ -120,10 +121,13 @@ private fun PinnedMessagesBannerRow(
                 .padding(horizontal = 10.dp)
                 .size(20.dp)
         )
+        // Someone else's message is shown in the reader's language, like in its own bubble.
+        val translatableText = (state as? PinnedMessagesBannerState.Loaded)?.currentPinnedMessage?.translatableText
+        val translation = freewayTranslation(text = translatableText.orEmpty(), translate = translatableText != null)
         PinnedMessageItem(
             index = state.currentPinnedMessageIndex(),
             totalCount = state.pinnedMessagesCount(),
-            message = state.formattedMessage(),
+            message = translation?.let { AnnotatedString(it) } ?: state.formattedMessage(),
             modifier = Modifier.weight(1f)
         )
         ViewAllButton(

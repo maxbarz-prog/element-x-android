@@ -64,7 +64,7 @@ fun TimelineItemReadReceiptView(
 ) {
     val content: @Composable (() -> Unit)? = when (state.sendState) {
         // If null, assume it's Sent and act the same way
-        null if state.isLastOutgoingMessage && state.receipts.isEmpty() -> {
+        null if state.isUnreadOutgoingMessage && state.receipts.isEmpty() -> {
             @Composable { SentIcon() }
         }
         is LocalEventSendState.Sending -> {
@@ -74,7 +74,7 @@ fun TimelineItemReadReceiptView(
             // Error? The timestamp is already displayed in red
             null
         }
-        is LocalEventSendState.Sent if state.isLastOutgoingMessage && state.receipts.isEmpty() -> {
+        is LocalEventSendState.Sent if state.isUnreadOutgoingMessage && state.receipts.isEmpty() -> {
             @Composable { SentIcon() }
         }
         is LocalEventSendState.Sent,
@@ -100,9 +100,9 @@ fun TimelineItemReadReceiptView(
 }
 
 @Composable
-private fun SendingIcon() {
+internal fun SendingIcon(modifier: Modifier = Modifier) {
     Icon(
-        modifier = Modifier.padding(2.dp),
+        modifier = modifier.padding(2.dp),
         imageVector = CompoundIcons.Circle(),
         contentDescription = stringResource(id = CommonStrings.common_sending),
         tint = ElementTheme.colors.iconSecondary
@@ -110,9 +110,9 @@ private fun SendingIcon() {
 }
 
 @Composable
-private fun SentIcon() {
+internal fun SentIcon(modifier: Modifier = Modifier) {
     Icon(
-        modifier = Modifier.padding(2.dp),
+        modifier = modifier.padding(2.dp),
         imageVector = CompoundIcons.CheckCircle(),
         contentDescription = stringResource(id = CommonStrings.common_sent),
         tint = ElementTheme.colors.iconSecondary

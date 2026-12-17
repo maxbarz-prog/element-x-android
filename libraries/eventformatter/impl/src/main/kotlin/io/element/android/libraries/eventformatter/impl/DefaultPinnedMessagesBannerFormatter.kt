@@ -13,6 +13,7 @@ import androidx.compose.ui.text.AnnotatedString
 import dev.zacsweers.metro.ContributesBinding
 import io.element.android.libraries.di.SessionScope
 import io.element.android.libraries.eventformatter.api.PinnedMessagesBannerFormatter
+import io.element.android.libraries.freeway.FreewayNames
 import io.element.android.libraries.matrix.api.permalink.PermalinkParser
 import io.element.android.libraries.matrix.api.timeline.item.event.AudioMessageType
 import io.element.android.libraries.matrix.api.timeline.item.event.EmoteMessageType
@@ -33,7 +34,7 @@ import io.element.android.libraries.matrix.api.timeline.item.event.TextMessageTy
 import io.element.android.libraries.matrix.api.timeline.item.event.UnableToDecryptContent
 import io.element.android.libraries.matrix.api.timeline.item.event.VideoMessageType
 import io.element.android.libraries.matrix.api.timeline.item.event.VoiceMessageType
-import io.element.android.libraries.matrix.api.timeline.item.event.getDisambiguatedDisplayName
+import io.element.android.libraries.matrix.api.timeline.item.event.getDisplayName
 import io.element.android.libraries.matrix.ui.messages.toPlainText
 import io.element.android.libraries.ui.strings.CommonStrings
 import io.element.android.services.toolbox.api.strings.StringProvider
@@ -71,8 +72,9 @@ class DefaultPinnedMessagesBannerFormatter(
     ): CharSequence {
         return when (val messageType: MessageType = messageContent.type) {
             is EmoteMessageType -> {
-                val senderDisambiguatedDisplayName = event.senderProfile.getDisambiguatedDisplayName(event.sender)
-                "* $senderDisambiguatedDisplayName ${messageType.body}"
+                // Freeway never shows user IDs, even to tell apart people with the same name.
+                val senderName = event.senderProfile.getDisplayName()?.takeIf { it.isNotEmpty() } ?: FreewayNames.localpart(event.sender.value)
+                "* $senderName ${messageType.body}"
             }
             is TextMessageType -> {
                 messageType.toPlainText(permalinkParser)

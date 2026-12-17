@@ -37,7 +37,7 @@ internal fun TimelineItemEventRowWithRRPreview(
                 timelineItemReactions = aTimelineItemReactions(count = 0),
                 readReceiptState = TimelineItemReadReceipts(state.receipts),
             ),
-            isLastOutgoingMessage = false,
+            isUnreadOutgoingMessage = false,
         )
         // A message from current user
         ATimelineItemEventRow(
@@ -48,7 +48,7 @@ internal fun TimelineItemEventRowWithRRPreview(
                 timelineItemReactions = aTimelineItemReactions(count = 0),
                 readReceiptState = TimelineItemReadReceipts(state.receipts),
             ),
-            isLastOutgoingMessage = false,
+            isUnreadOutgoingMessage = false,
         )
         // Another message from current user
         ATimelineItemEventRow(
@@ -59,7 +59,7 @@ internal fun TimelineItemEventRowWithRRPreview(
                 timelineItemReactions = aTimelineItemReactions(count = 0),
                 readReceiptState = TimelineItemReadReceipts(state.receipts),
             ),
-            isLastOutgoingMessage = true,
+            isUnreadOutgoingMessage = true,
         )
     }
 }

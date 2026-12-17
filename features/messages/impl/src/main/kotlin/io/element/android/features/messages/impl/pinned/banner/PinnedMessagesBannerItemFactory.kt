@@ -10,6 +10,8 @@ package io.element.android.features.messages.impl.pinned.banner
 
 import androidx.compose.ui.text.AnnotatedString
 import dev.zacsweers.metro.Inject
+import io.element.android.features.messages.impl.freeway.freewayTranslatableBody
+import io.element.android.features.messages.impl.freeway.isFreewayTranslatable
 import io.element.android.features.messages.impl.pinned.isDisplayableAsPinnedEvent
 import io.element.android.libraries.core.coroutine.CoroutineDispatchers
 import io.element.android.libraries.eventformatter.api.PinnedMessagesBannerFormatter
@@ -34,6 +36,9 @@ class PinnedMessagesBannerItemFactory(
                     } else {
                         AnnotatedString(formatted.toString())
                     },
+                    translatableText = timelineItem.event.content
+                        .takeIf { it.isFreewayTranslatable(isMine = timelineItem.event.isOwn) }
+                        ?.freewayTranslatableBody(),
                 )
             }
             is MatrixTimelineItem.Virtual,

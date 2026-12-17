@@ -56,7 +56,7 @@ internal fun TimelineItemTranslatedTextView(
     val body = content.body
     LaunchedEffect(body) {
         // The Freeway services aren't set up when the app runs without them (e.g. in tests): show the original then.
-        runCatching { FreewayTranslator.translate(body) }
+        runCatching { FreewayTranslator.translateWithRetries(body) }
     }
     val version by FreewayTranslator.version.collectAsState()
     val display = remember(body, version) {
