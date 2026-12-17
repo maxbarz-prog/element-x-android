@@ -107,6 +107,16 @@ android {
             )
             storePassword = environmentOrGradleValue("ELEMENT_ANDROID_NIGHTLY_STOREPASSWORD", "signing.element.nightly.storePassword")
         }
+        // Freeway's Google Play upload key, used for release builds when its keystore is given.
+        register("freewayUpload") {
+            val store = System.getenv("FREEWAY_UPLOAD_STORE_FILE")
+            if (!store.isNullOrBlank()) {
+                storeFile = file(store)
+                storePassword = System.getenv("FREEWAY_UPLOAD_STORE_PASSWORD")
+                keyAlias = System.getenv("FREEWAY_UPLOAD_KEY_ALIAS") ?: "upload"
+                keyPassword = System.getenv("FREEWAY_UPLOAD_STORE_PASSWORD")
+            }
+        }
     }
 
     val baseAppName = BuildTimeConfig.APPLICATION_NAME
@@ -133,7 +143,11 @@ android {
                 "login_redirect_scheme",
                 oAuthRedirectSchemeBase,
             )
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (System.getenv("FREEWAY_UPLOAD_STORE_FILE").isNullOrBlank()) {
+                signingConfigs.getByName("debug")
+            } else {
+                signingConfigs.getByName("freewayUpload")
+            }
 
             optimization {
                 enable = true
