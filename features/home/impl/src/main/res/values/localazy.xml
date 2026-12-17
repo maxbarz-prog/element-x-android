@@ -28,7 +28,7 @@
   <string name="screen_multi_account_announcement_action">"Add account"</string>
   <string name="screen_multi_account_announcement_description">"Go to %1$s to sign into another account. Then you can easily switch between them."</string>
   <string name="screen_multi_account_announcement_title">"You can now add multiple accounts"</string>
-  <string name="screen_roomlist_a11y_create_message">"Create a new conversation or room"</string>
+  <string name="screen_roomlist_a11y_create_message">"Create a new conversation or chat"</string>
   <string name="screen_roomlist_clear_filters">"Clear filters"</string>
   <string name="screen_roomlist_empty_message">"Get started by messaging someone."</string>
   <string name="screen_roomlist_empty_title">"No chats yet."</string>
@@ -46,8 +46,8 @@ For now, you can deselect filters in order to see your other chats"</string>
   <string name="screen_roomlist_filter_mixed_empty_state_title">"You don’t have chats for this selection"</string>
   <string name="screen_roomlist_filter_people">"People"</string>
   <string name="screen_roomlist_filter_people_empty_state_title">"You don’t have any DMs yet"</string>
-  <string name="screen_roomlist_filter_rooms">"Rooms"</string>
-  <string name="screen_roomlist_filter_rooms_empty_state_title">"You’re not in any room yet"</string>
+  <string name="screen_roomlist_filter_rooms">"Groups"</string>
+  <string name="screen_roomlist_filter_rooms_empty_state_title">"You’re not in any group yet"</string>
   <string name="screen_roomlist_filter_unreads">"Unread"</string>
   <string name="screen_roomlist_filter_unreads_empty_state_title">"Congrats!
 You don’t have any unread messages!"</string>
@@ -55,7 +55,7 @@ You don’t have any unread messages!"</string>
   <string name="screen_roomlist_main_space_title">"Chats"</string>
   <string name="screen_roomlist_mark_as_read">"Mark as read"</string>
   <string name="screen_roomlist_mark_as_unread">"Mark as unread"</string>
-  <string name="screen_roomlist_tombstoned_room_description">"This room has been upgraded"</string>
+  <string name="screen_roomlist_tombstoned_room_description">"This chat has been upgraded"</string>
   <string name="screen_roomlist_your_spaces">"Your spaces"</string>
   <string name="screen_search_empty_state_message">"Search for chats and messages"</string>
   <string name="screen_search_empty_state_title">"Start searching…"</string>
@@ -69,5 +69,5 @@ Your device keeps the most recent 3 months of messages, so older messages can’
   <string name="screen_search_recent_searches">"Recent searches"</string>
   <string name="screen_search_tab_chats">"Chats"</string>
   <string name="screen_search_tab_messages">"Messages"</string>
-  <string name="screen_space_list_empty_state_title">"Create spaces to organize rooms"</string>
+  <string name="screen_space_list_empty_state_title">"Create spaces to organize chats"</string>
 </resources>

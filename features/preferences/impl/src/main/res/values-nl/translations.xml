@@ -3,8 +3,8 @@
   <string name="full_screen_intent_banner_message_android">"Pas je instellingen aan om meldingen op het volledige scherm toe te staan wanneer de telefoon is vergrendeld. Zo mis je nooit een belangrijk gesprek."</string>
   <string name="full_screen_intent_banner_title_android">"Verbeter je gesprekservaring"</string>
   <string name="screen_advanced_settings_choose_distributor_dialog_title_android">"Kies hoe je meldingen wilt ontvangen"</string>
-  <string name="screen_advanced_settings_element_call_base_url">"Aangepaste basis-URL voor Freeway"</string>
-  <string name="screen_advanced_settings_element_call_base_url_description">"Stel een aangepaste basis-URL in voor Freeway."</string>
+  <string name="screen_advanced_settings_element_call_base_url">"Aangepaste basis-URL voor Element Call"</string>
+  <string name="screen_advanced_settings_element_call_base_url_description">"Stel een aangepaste basis-URL in voor Element Call."</string>
   <string name="screen_advanced_settings_element_call_base_url_validation_error">"Ongeldige URL, zorg ervoor dat je het protocol (http/https) en het juiste adres invult."</string>
   <string name="screen_advanced_settings_push_provider_android">"Push-meldingen provider"</string>
   <string name="screen_advanced_settings_share_presence">"Aanwezigheid delen"</string>

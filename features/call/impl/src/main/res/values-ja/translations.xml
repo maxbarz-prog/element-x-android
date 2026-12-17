@@ -4,5 +4,5 @@
   <string name="call_foreground_service_message_android">"タップして通話に戻る"</string>
   <string name="call_foreground_service_title_android">"☎️ 通話中"</string>
   <string name="call_invalid_audio_device_bluetooth_devices_disabled">"FreewayはこのAndroidバージョンにおいて、Bluetoothオーディオデバイスの使用をサポートしていません。別のオーディオデバイスを選択してください。"</string>
-  <string name="screen_incoming_call_subtitle_android">"Freeway の着信"</string>
+  <string name="screen_incoming_call_subtitle_android">"通話着信"</string>
 </resources>

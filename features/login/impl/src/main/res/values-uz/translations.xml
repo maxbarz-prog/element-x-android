@@ -5,8 +5,8 @@
   <string name="screen_account_provider_signin_title">"Siz %sga kirmoqchisiz"</string>
   <string name="screen_change_account_provider_subtitle">"Shaxsiy serveringiz yoki ishchi hisob qaydnomangiz kabi boshqa hisob provayderidan foydalaning."</string>
   <string name="screen_change_server_error_element_pro_required_action_android">"Google Play"</string>
-  <string name="screen_change_server_error_element_pro_required_message">"%1$s da Freeway Pro ilovasi talab qilinadi. Iltimos, do‘kondan yuklab oling."</string>
-  <string name="screen_change_server_error_element_pro_required_title">"Freeway Pro talab qilinadi"</string>
+  <string name="screen_change_server_error_element_pro_required_message">"%1$s da Element Pro ilovasi talab qilinadi. Iltimos, do‘kondan yuklab oling."</string>
+  <string name="screen_change_server_error_element_pro_required_title">"Element Pro talab qilinadi"</string>
   <string name="screen_change_server_error_invalid_homeserver">"Bu uy serveriga kira olmadik. Iltimos, uy serverining URL manzilini to\'ri kiritganingizni tekshiring. Agar URL toʻgʻri boʻlsa, qoʻshimcha yordam olish uchun uy serveri administratoriga murojaat qiling."</string>
   <string name="screen_change_server_error_invalid_well_known">".well-known faylidagi muammo tufayli server mavjud emas: %1$s"</string>
   <string name="screen_change_server_error_no_sliding_sync_message">"Tanlangan hisob provayderi siljitish sinxronizatsiyasini qo‘llab-quvvatlamaydi. %1$s ishlatish uchun serverni yangilash zarur."</string>
@@ -25,8 +25,8 @@
   <string name="screen_login_form_header">"Tafsilotlaringizni kiriting"</string>
   <string name="screen_login_subtitle">"Matrix xavfsiz, markazlashmagan aloqa uchun ochiq tarmoqdir."</string>
   <string name="screen_login_title_with_homeserver">"Kirish%1$s"</string>
-  <string name="screen_missing_key_backup_open_element_classic">"Freeway Classic ilovasini ochish"</string>
-  <string name="screen_missing_key_backup_step_1">"Freeway Classic ilovasini qurilmada oching"</string>
+  <string name="screen_missing_key_backup_open_element_classic">"Element Classic ilovasini ochish"</string>
+  <string name="screen_missing_key_backup_step_1">"Element Classic ilovasini qurilmada oching"</string>
   <string name="screen_missing_key_backup_step_2_android">"Sozlamalar &gt; Xavfsizlik va maxfiylik bo‘limiga kiring"</string>
   <string name="screen_missing_key_backup_step_3_android">"Kriptografiya kalitlarini boshqarishda Shifrlangan xabarlarni tiklash bandini tanlang"</string>
   <string name="screen_missing_key_backup_step_4">"Kalit xotirasini yoqish uchun ko‘rsatmalarga amal qiling"</string>

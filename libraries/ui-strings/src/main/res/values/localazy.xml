@@ -65,7 +65,7 @@
   <string name="a11y_read_receipts_tap_to_show_all_android">"show all read receipts"</string>
   <string name="a11y_remove_reaction">"Remove reaction: %1$s"</string>
   <string name="a11y_remove_reaction_with">"Remove reaction with %1$s"</string>
-  <string name="a11y_room_avatar">"Room avatar"</string>
+  <string name="a11y_room_avatar">"Chat avatar"</string>
   <string name="a11y_send_files">"Send files"</string>
   <string name="a11y_sender_location">"Sender location"</string>
   <string name="a11y_sent_by_sender_at_date">"Sent by %1$s at %2$s"</string>
@@ -80,7 +80,7 @@
   <string name="a11y_status">"Status"</string>
   <string name="a11y_thread_in_room">"Thread in %1$s"</string>
   <string name="a11y_threads_in_room">"Threads in %1$s"</string>
-  <string name="a11y_tombstoned_room">"Tombstoned room"</string>
+  <string name="a11y_tombstoned_room">"Tombstoned chat"</string>
   <string name="a11y_user_avatar">"User avatar"</string>
   <string name="a11y_user_menu">"User menu"</string>
   <string name="a11y_video_preview">"Video preview"</string>
@@ -91,7 +91,7 @@
   <string name="a11y_voice_message_stop_recording">"Stop recording"</string>
   <string name="action_accept">"Accept"</string>
   <string name="action_add_caption">"Add caption"</string>
-  <string name="action_add_existing_rooms">"Add existing rooms"</string>
+  <string name="action_add_existing_rooms">"Add existing chats"</string>
   <string name="action_add_to_timeline">"Add to timeline"</string>
   <string name="action_back">"Back"</string>
   <string name="action_call">"Call"</string>
@@ -112,7 +112,7 @@
   <string name="action_copy_text">"Copy text"</string>
   <string name="action_copy_to_clipboard">"Copy to clipboard"</string>
   <string name="action_create">"Create"</string>
-  <string name="action_create_room">"Create room"</string>
+  <string name="action_create_room">"Create chat"</string>
   <string name="action_create_space">"Create space"</string>
   <string name="action_decline">"Decline"</string>
   <string name="action_decline_and_block">"Decline and block"</string>
@@ -154,11 +154,11 @@
   <string name="action_learn_more">"Learn more"</string>
   <string name="action_leave">"Leave"</string>
   <string name="action_leave_conversation">"Leave conversation"</string>
-  <string name="action_leave_room">"Leave room"</string>
+  <string name="action_leave_room">"Leave chat"</string>
   <string name="action_leave_space">"Leave space"</string>
   <string name="action_load_more">"Load more"</string>
   <string name="action_manage_account_and_devices">"Manage account &amp; devices"</string>
-  <string name="action_manage_rooms">"Manage rooms"</string>
+  <string name="action_manage_rooms">"Manage chats"</string>
   <string name="action_mark_as_read">"Mark as read"</string>
   <string name="action_message">"Message"</string>
   <string name="action_minimize">"Minimise"</string>
@@ -182,7 +182,7 @@
   <string name="action_report">"Report"</string>
   <string name="action_report_content">"Report content"</string>
   <string name="action_report_dm">"Report conversation"</string>
-  <string name="action_report_room">"Report room"</string>
+  <string name="action_report_room">"Report chat"</string>
   <string name="action_reset">"Reset"</string>
   <string name="action_reset_identity">"Reset identity"</string>
   <string name="action_retry">"Retry"</string>
@@ -227,7 +227,7 @@
   <string name="common_advanced_settings">"Advanced settings"</string>
   <string name="common_an_image">"an image"</string>
   <string name="common_analytics">"Analytics"</string>
-  <string name="common_android_shortcuts_remove_reason_left_room">"You left the room"</string>
+  <string name="common_android_shortcuts_remove_reason_left_room">"You left the chat"</string>
   <string name="common_android_shortcuts_remove_reason_session_logged_out">"You were logged out of the session"</string>
   <string name="common_app_settings">"App settings"</string>
   <string name="common_appearance">"Appearance"</string>
@@ -243,10 +243,10 @@
   <string name="common_code_block">"Code block"</string>
   <string name="common_copied_to_clipboard">"Copied to clipboard"</string>
   <string name="common_copyright">"Copyright"</string>
-  <string name="common_creating_room">"Creating room…"</string>
+  <string name="common_creating_room">"Creating chat…"</string>
   <string name="common_creating_space">"Creating space…"</string>
   <string name="common_current_user_canceled_knock">"Request canceled"</string>
-  <string name="common_current_user_left_room">"Left room"</string>
+  <string name="common_current_user_left_room">"Left chat"</string>
   <string name="common_current_user_left_space">"Left space"</string>
   <string name="common_current_user_rejected_invite">"Invite declined"</string>
   <string name="common_decryption_error">"Decryption error"</string>
@@ -293,12 +293,12 @@ Reason: %1$s."</string>
   </plurals>
   <string name="common_gif">"GIF"</string>
   <string name="common_group_call_in_progress">"Group call in progress"</string>
-  <string name="common_header_rooms">"Rooms"</string>
+  <string name="common_header_rooms">"Chats"</string>
   <string name="common_image">"Image"</string>
   <string name="common_in_reply_to">"In reply to %1$s"</string>
   <string name="common_install_apk_android">"Install APK"</string>
-  <string name="common_invite_unknown_profile">"This Matrix ID can\'t be found, so the invite might not be received."</string>
-  <string name="common_leaving_room">"Leaving room"</string>
+  <string name="common_invite_unknown_profile">"This person can\'t be found, so the invite might not be received."</string>
+  <string name="common_leaving_room">"Leaving chat"</string>
   <string name="common_leaving_space">"Leaving space"</string>
   <string name="common_line_copied_to_clipboard">"Line copied to clipboard"</string>
   <string name="common_link_copied_to_clipboard">"Link copied to clipboard"</string>
@@ -329,7 +329,7 @@ Reason: %1$s."</string>
   <string name="common_name_and_id">"%1$s (%2$s)"</string>
   <string name="common_no_results">"No results"</string>
   <string name="common_no_results_for">"There are no results for “%1$s”. Try a new search term."</string>
-  <string name="common_no_room_name">"No room name"</string>
+  <string name="common_no_room_name">"No chat name"</string>
   <string name="common_no_space_name">"No space name"</string>
   <string name="common_not_encrypted">"Not encrypted"</string>
   <string name="common_offline">"Offline"</string>
@@ -356,10 +356,10 @@ Reason: %1$s."</string>
   <string name="common_preparing">"Preparing…"</string>
   <string name="common_privacy_policy">"Privacy policy"</string>
   <string name="common_private">"Private"</string>
-  <string name="common_private_room">"Private room"</string>
+  <string name="common_private_room">"Private chat"</string>
   <string name="common_private_space">"Private space"</string>
   <string name="common_public">"Public"</string>
-  <string name="common_public_room">"Public room"</string>
+  <string name="common_public_room">"Public chat"</string>
   <string name="common_public_space">"Public space"</string>
   <string name="common_reaction">"Reaction"</string>
   <string name="common_reactions">"Reactions"</string>
@@ -377,12 +377,12 @@ Reason: %1$s."</string>
   <string name="common_results_for">"Results for “%1$s”"</string>
   <string name="common_rich_text_editor">"Rich text editor"</string>
   <string name="common_role">"Role"</string>
-  <string name="common_room">"Room"</string>
-  <string name="common_room_name">"Room name"</string>
+  <string name="common_room">"Chat"</string>
+  <string name="common_room_name">"Chat name"</string>
   <string name="common_room_name_placeholder">"e.g. your project name"</string>
   <plurals name="common_rooms">
-    <item quantity="one">"%1$d Room"</item>
-    <item quantity="other">"%1$d Rooms"</item>
+    <item quantity="one">"%1$d Chat"</item>
+    <item quantity="other">"%1$d Chats"</item>
   </plurals>
   <string name="common_saved_changes">"Saved changes"</string>
   <string name="common_saving">"Saving"</string>
@@ -434,7 +434,7 @@ Reason: %1$s."</string>
   <string name="common_thread">"Thread"</string>
   <string name="common_threads">"Threads"</string>
   <string name="common_topic">"Topic"</string>
-  <string name="common_topic_placeholder">"What is this room about?"</string>
+  <string name="common_topic_placeholder">"What is this chat about?"</string>
   <string name="common_unable_to_invite_message">"Invites couldn\'t be sent to one or more users."</string>
   <string name="common_unable_to_invite_title">"Unable to send invite(s)"</string>
   <string name="common_unlock">"Unlock"</string>
@@ -466,12 +466,12 @@ Reason: %1$s."</string>
   <string name="common_your_account">"Your account"</string>
   <string name="content_scanner_unsafe_message">"Preview and download have been disabled."</string>
   <string name="content_scanner_unsafe_title">"The file is not safe"</string>
-  <string name="crypto_history_visible">"This room has been configured so that new members can read history. %1$s"</string>
+  <string name="crypto_history_visible">"This chat has been configured so that new members can read history. %1$s"</string>
   <string name="crypto_identity_change_pin_violation">"%1$s\'s digital identity was reset. %2$s"</string>
   <string name="crypto_identity_change_profile_pin_violation">"%1$s’s digital identity was reset."</string>
   <string name="crypto_identity_change_withdraw_verification_action">"Withdraw verification"</string>
-  <string name="dialog_room_reported">"Room reported"</string>
-  <string name="dialog_room_reported_and_left">"Reported and left room"</string>
+  <string name="dialog_room_reported">"Chat reported"</string>
+  <string name="dialog_room_reported_and_left">"Reported and left chat"</string>
   <string name="dialog_title_confirmation">"Confirmation"</string>
   <string name="dialog_title_error">"Error"</string>
   <string name="dialog_title_success">"Success"</string>

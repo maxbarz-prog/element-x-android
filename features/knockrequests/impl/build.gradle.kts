@@ -32,6 +32,7 @@ dependencies {
     implementation(projects.libraries.matrix.api)
     implementation(projects.libraries.uiStrings)
     implementation(projects.libraries.designsystem)
+    implementation(projects.libraries.freeway)
 
     testCommonDependencies(libs, true)
     testImplementation(projects.libraries.matrix.test)

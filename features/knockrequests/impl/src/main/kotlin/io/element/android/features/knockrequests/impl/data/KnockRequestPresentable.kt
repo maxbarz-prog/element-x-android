@@ -11,6 +11,7 @@ package io.element.android.features.knockrequests.impl.data
 import androidx.compose.runtime.Immutable
 import io.element.android.libraries.designsystem.components.avatar.AvatarData
 import io.element.android.libraries.designsystem.components.avatar.AvatarSize
+import io.element.android.libraries.freeway.FreewayNames
 import io.element.android.libraries.matrix.api.core.EventId
 import io.element.android.libraries.matrix.api.core.UserId
 
@@ -31,6 +32,6 @@ interface KnockRequestPresentable {
     )
 
     fun getBestName(): String {
-        return displayName?.takeIf { it.isNotEmpty() } ?: userId.value
+        return displayName?.takeIf { it.isNotEmpty() } ?: FreewayNames.localpart(userId.value)
     }
 }

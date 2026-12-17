@@ -8,7 +8,7 @@
   <string name="screen_room_change_permissions_invite_people">"Invite people"</string>
   <string name="screen_room_change_permissions_live_location">"Share live location"</string>
   <string name="screen_room_change_permissions_manage_space">"Manage space"</string>
-  <string name="screen_room_change_permissions_manage_space_rooms">"Manage rooms"</string>
+  <string name="screen_room_change_permissions_manage_space_rooms">"Manage chats"</string>
   <string name="screen_room_change_permissions_member_moderation">"Manage members"</string>
   <string name="screen_room_change_permissions_messages_and_content">"Messages and content"</string>
   <string name="screen_room_change_permissions_moderators">"Moderator"</string>
@@ -25,7 +25,7 @@
   <string name="screen_room_change_role_confirm_change_owners_description">"You will not be able to undo this action. You are transferring the ownership to the selected users. Once you leave this will be permanent."</string>
   <string name="screen_room_change_role_confirm_change_owners_title">"Transfer ownership?"</string>
   <string name="screen_room_change_role_confirm_demote_self_action">"Demote"</string>
-  <string name="screen_room_change_role_confirm_demote_self_description">"You will not be able to undo this change as you are demoting yourself, if you are the last privileged user in the room it will be impossible to regain privileges."</string>
+  <string name="screen_room_change_role_confirm_demote_self_description">"You will not be able to undo this change as you are demoting yourself, if you are the last privileged user in the chat it will be impossible to regain privileges."</string>
   <string name="screen_room_change_role_confirm_demote_self_title">"Demote yourself?"</string>
   <string name="screen_room_change_role_invited_member_name">"%1$s (Pending)"</string>
   <string name="screen_room_change_role_invited_member_name_android">"(Pending)"</string>
@@ -52,7 +52,7 @@
   <string name="screen_room_member_list_manage_member_remove_confirmation_ban">"Ban user"</string>
   <string name="screen_room_member_list_manage_member_remove_confirmation_kick">"Only remove member"</string>
   <string name="screen_room_member_list_manage_member_unban_action">"Unban"</string>
-  <string name="screen_room_member_list_manage_member_unban_message">"They will be able to join this room again if invited."</string>
+  <string name="screen_room_member_list_manage_member_unban_message">"They will be able to join this chat again if invited."</string>
   <string name="screen_room_member_list_manage_member_unban_title">"Unban user"</string>
   <string name="screen_room_member_list_mode_banned">"Banned"</string>
   <string name="screen_room_member_list_mode_members">"Members"</string>
@@ -64,7 +64,7 @@
   <string name="screen_room_member_list_role_administrator">"Admin"</string>
   <string name="screen_room_member_list_role_moderator">"Moderator"</string>
   <string name="screen_room_member_list_role_owner">"Owner"</string>
-  <string name="screen_room_member_list_room_members_header_title">"Room members"</string>
+  <string name="screen_room_member_list_room_members_header_title">"Chat members"</string>
   <string name="screen_room_member_list_unbanning_user">"Unbanning %1$s"</string>
   <string name="screen_room_roles_and_permissions_admins">"Admins"</string>
   <string name="screen_room_roles_and_permissions_admins_and_owners">"Admins and owners"</string>
@@ -80,7 +80,7 @@
   <string name="screen_room_roles_and_permissions_reset_confirm_description">"Once you reset permissions, you will lose the current settings."</string>
   <string name="screen_room_roles_and_permissions_reset_confirm_title">"Reset permissions?"</string>
   <string name="screen_room_roles_and_permissions_roles_header">"Roles"</string>
-  <string name="screen_room_roles_and_permissions_room_details">"Room details"</string>
+  <string name="screen_room_roles_and_permissions_room_details">"Chat details"</string>
   <string name="screen_room_roles_and_permissions_space_details">"Space details"</string>
   <string name="screen_room_roles_and_permissions_title">"Roles &amp; permissions"</string>
 </resources>

@@ -6,7 +6,7 @@
   <string name="full_screen_intent_banner_title_android">"통화 경험을 향상시키세요"</string>
   <string name="screen_advanced_settings_choose_distributor_dialog_title_android">"어떻게 알림을 받을지 선택하기"</string>
   <string name="screen_advanced_settings_element_call_base_url">"사용자 정의 요소 호출 베이스 URL"</string>
-  <string name="screen_advanced_settings_element_call_base_url_description">"Freeway에 대한 사용자 지정 기본 URL을 설정하세요."</string>
+  <string name="screen_advanced_settings_element_call_base_url_description">"Element Call에 대한 사용자 지정 기본 URL을 설정하세요."</string>
   <string name="screen_advanced_settings_element_call_base_url_validation_error">"URL이 잘못되었습니다. 프로토콜(http/https)과 올바른 주소를 포함했는지 확인하세요."</string>
   <string name="screen_advanced_settings_hide_invite_avatars_toggle_title">"방 초대 요청에서 아바타 숨기기"</string>
   <string name="screen_advanced_settings_labs">"실험실"</string>

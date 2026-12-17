@@ -20,7 +20,7 @@
   </plurals>
   <string name="notification_incoming_audio_call">"📞 Incoming call"</string>
   <string name="notification_incoming_call">"📹 Incoming call"</string>
-  <string name="notification_inline_reply_failed">"** Failed to send - please open room"</string>
+  <string name="notification_inline_reply_failed">"** Failed to send - please open chat"</string>
   <string name="notification_invite_body">"Invited you to chat"</string>
   <string name="notification_invite_body_with_sender">"%1$s invited you to chat"</string>
   <string name="notification_knock_request_body">"Requested to join"</string>
@@ -29,8 +29,8 @@
   <string name="notification_reaction_body">"Reacted with %1$s"</string>
   <string name="notification_room_action_mark_as_read">"Mark as read"</string>
   <string name="notification_room_action_quick_reply">"Quick reply"</string>
-  <string name="notification_room_invite_body">"Invited you to join the room"</string>
-  <string name="notification_room_invite_body_with_sender">"%1$s invited you to join the room"</string>
+  <string name="notification_room_invite_body">"Invited you to join the chat"</string>
+  <string name="notification_room_invite_body_with_sender">"%1$s invited you to join the chat"</string>
   <string name="notification_sender_me">"Me"</string>
   <string name="notification_sender_mention_reply">"%1$s mentioned or replied"</string>
   <string name="notification_space_invite_body">"Invited you to join the space"</string>
@@ -47,8 +47,8 @@
   <string name="notification_unread_notified_messages_in_room">"%1$s in %2$s"</string>
   <string name="notification_unread_notified_messages_in_room_and_invitation">"%1$s in %2$s and %3$s"</string>
   <plurals name="notification_unread_notified_messages_in_room_rooms">
-    <item quantity="one">"%d room"</item>
-    <item quantity="other">"%d rooms"</item>
+    <item quantity="one">"%d chat"</item>
+    <item quantity="other">"%d chats"</item>
   </plurals>
   <string name="push_distributor_background_sync_android">"Background synchronisation"</string>
   <string name="push_distributor_firebase_android">"Google Services"</string>

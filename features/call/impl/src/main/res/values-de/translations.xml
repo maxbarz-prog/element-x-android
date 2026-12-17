@@ -4,5 +4,5 @@
   <string name="call_foreground_service_message_android">"Tippen, um zum Anruf zurückzukehren"</string>
   <string name="call_foreground_service_title_android">"☎️ Anruf läuft"</string>
   <string name="call_invalid_audio_device_bluetooth_devices_disabled">"Freeway unterstützt in dieser Android-Version keine Bluetooth Geräte. Bitte wähle ein anderes Audiogerät."</string>
-  <string name="screen_incoming_call_subtitle_android">"Eingehender Freeway"</string>
+  <string name="screen_incoming_call_subtitle_android">"Eingehender Anruf"</string>
 </resources>

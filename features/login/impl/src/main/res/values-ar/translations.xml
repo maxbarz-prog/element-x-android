@@ -5,8 +5,8 @@
   <string name="screen_account_provider_signin_title">"أنت على وشك تسجيل الدخول إلى %s"</string>
   <string name="screen_change_account_provider_subtitle">"استخدم مزوّد حسابات آخر كسيرفرك الخاص أو حساب عمل."</string>
   <string name="screen_change_server_error_element_pro_required_action_android">"Google Play"</string>
-  <string name="screen_change_server_error_element_pro_required_message">"تطبيق Freeway Pro مطلوب على %1$s. يرجى تنزيله من المتجر."</string>
-  <string name="screen_change_server_error_element_pro_required_title">"Freeway Pro مطلوب"</string>
+  <string name="screen_change_server_error_element_pro_required_message">"تطبيق Element Pro مطلوب على %1$s. يرجى تنزيله من المتجر."</string>
+  <string name="screen_change_server_error_element_pro_required_title">"Element Pro مطلوب"</string>
   <string name="screen_change_server_error_invalid_homeserver">"لم نستطع الوصول لهذا السيرفر. رجاءً تحقق إذا ما كنت أدخلت عنوان الـURL بشكل صحيح. إذا كان الـURL صحيحاً فراسل إدارة السيرفر خاصتك لمزيد من المساعدة."</string>
   <string name="screen_change_server_error_invalid_well_known">"الخادم غير متاح بسبب مشكلة في ملف .well-known:
 %1$s"</string>
@@ -34,8 +34,8 @@
   <string name="screen_login_form_header">"أدخِل تفاصيلك"</string>
   <string name="screen_login_subtitle">"Matrix عبارة عن شبكة مفتوحة للاتصالات الآمنة واللا مركزية."</string>
   <string name="screen_login_title_with_homeserver">"تسجيل الدخول إلى %1$s"</string>
-  <string name="screen_missing_key_backup_open_element_classic">"فتح Freeway Classic"</string>
-  <string name="screen_missing_key_backup_step_1">"افتح Freeway Classic على جهازك"</string>
+  <string name="screen_missing_key_backup_open_element_classic">"فتح Element Classic"</string>
+  <string name="screen_missing_key_backup_step_1">"افتح Element Classic على جهازك"</string>
   <string name="screen_missing_key_backup_step_2_android">"انتقل إلى الإعدادات &gt; الأمان والخصوصية"</string>
   <string name="screen_missing_key_backup_step_3_android">"في إدارة مفاتيح التشفير، اختر استرداد الرسائل المشفّرة"</string>
   <string name="screen_missing_key_backup_step_4">"اتبع التعليمات لتفعيل تخزين مفاتيحك"</string>

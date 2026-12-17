@@ -5,8 +5,8 @@
   <string name="full_screen_intent_banner_message_android">"Каб не прапусціць важны выклік, зменіце налады, каб дазволіць поўнаэкранныя апавяшчэнні, калі тэлефон заблакіраваны."</string>
   <string name="full_screen_intent_banner_title_android">"Палепшыце якасць выклікаў"</string>
   <string name="screen_advanced_settings_choose_distributor_dialog_title_android">"Выберыце спосаб атрымання апавяшчэнняў"</string>
-  <string name="screen_advanced_settings_element_call_base_url">"Карыстальніцкі URL сервера Freeway"</string>
-  <string name="screen_advanced_settings_element_call_base_url_description">"Усталюйце карыстальніцкі асноўны URL для Freeway."</string>
+  <string name="screen_advanced_settings_element_call_base_url">"Карыстальніцкі URL сервера Element Call"</string>
+  <string name="screen_advanced_settings_element_call_base_url_description">"Усталюйце карыстальніцкі асноўны URL для Element Call."</string>
   <string name="screen_advanced_settings_element_call_base_url_validation_error">"Адрас пазначаны няправільна, пераканайцеся, што вы ўказалі пратакол (http/https) і правільны адрас."</string>
   <string name="screen_advanced_settings_hide_invite_avatars_toggle_title">"Хаваць аватары ў запрашэннях у пакоі"</string>
   <string name="screen_advanced_settings_labs">"Лабараторыя"</string>

@@ -6,7 +6,7 @@
   <string name="full_screen_intent_banner_title_android">"Gør din opkaldsoplevelse bedre"</string>
   <string name="screen_advanced_settings_choose_distributor_dialog_title_android">"Vælg, hvordan du vil modtage notifikationer"</string>
   <string name="screen_advanced_settings_element_call_base_url">"Brugerdefineret URL til opkaldsbase for Element"</string>
-  <string name="screen_advanced_settings_element_call_base_url_description">"Angiv en brugerdefineret basis-URL til Freeway."</string>
+  <string name="screen_advanced_settings_element_call_base_url_description">"Angiv en brugerdefineret basis-URL til Element Call."</string>
   <string name="screen_advanced_settings_element_call_base_url_validation_error">"Ugyldig URL, sørg for at inkludere protokollen (http/https) og den korrekte adresse."</string>
   <string name="screen_advanced_settings_hide_invite_avatars_toggle_title">"Skjul avatarer i anmodninger om invitation til rum"</string>
   <string name="screen_advanced_settings_labs">"Laboratorier"</string>

@@ -2,12 +2,12 @@
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
   <string name="error_account_already_logged_in">"You’re already signed in as %1$s."</string>
   <string name="error_account_already_logged_in_title">"Duplicate sign-in"</string>
-  <string name="error_account_creation_not_possible">"Your account provider needs to be upgraded to support Matrix Authentication Service and account creation."</string>
+  <string name="error_account_creation_not_possible">"Account creation isn\'t available right now."</string>
   <string name="screen_account_provider_signin_title">"You’re about to sign in to %s"</string>
   <string name="screen_change_account_provider_subtitle">"Use a different account provider, such as your own private server or a work account."</string>
   <string name="screen_change_server_error_element_pro_required_action_android">"Google Play"</string>
-  <string name="screen_change_server_error_element_pro_required_message">"The Freeway Pro app is required on %1$s. Please download it from the store."</string>
-  <string name="screen_change_server_error_element_pro_required_title">"Freeway Pro required"</string>
+  <string name="screen_change_server_error_element_pro_required_message">"The Element Pro app is required on %1$s. Please download it from the store."</string>
+  <string name="screen_change_server_error_element_pro_required_title">"Element Pro required"</string>
   <string name="screen_change_server_error_invalid_homeserver">"We couldn\'t reach this account provider. Please check that you have entered the account provider URL correctly. If the URL is correct, contact your account provider administrator for further help."</string>
   <string name="screen_change_server_error_invalid_well_known">"Server isn\'t available due to an issue in the .well-known file:
 %1$s"</string>
@@ -33,10 +33,10 @@
   <string name="screen_login_error_refresh_tokens">"This server is configured to use refresh tokens. These aren\'t supported when using password based login."</string>
   <string name="screen_login_error_unsupported_authentication">"The selected account provider doesn\'t support password or OAuth login. Please contact your account provider or choose a different one."</string>
   <string name="screen_login_form_header">"Enter your details"</string>
-  <string name="screen_login_subtitle">"Matrix is an open network for secure, decentralised communication."</string>
+  <string name="screen_login_subtitle">"Chat in your own language."</string>
   <string name="screen_login_title_with_homeserver">"Sign in to %1$s"</string>
-  <string name="screen_missing_key_backup_open_element_classic">"Open Freeway Classic"</string>
-  <string name="screen_missing_key_backup_step_1">"Open Freeway Classic on your device"</string>
+  <string name="screen_missing_key_backup_open_element_classic">"Open Element Classic"</string>
+  <string name="screen_missing_key_backup_step_1">"Open Element Classic on your device"</string>
   <string name="screen_missing_key_backup_step_2_android">"Go to Settings &gt; Security &amp; Privacy"</string>
   <string name="screen_missing_key_backup_step_3_android">"In Cryptography keys management, select Encrypted messages recovery"</string>
   <string name="screen_missing_key_backup_step_4">"Follow the instructions to enable your key storage"</string>
@@ -97,6 +97,6 @@ Try signing in manually, or scan the QR code with another device."</string>
   <string name="screen_qr_code_login_verify_code_loading">"Waiting for your other device"</string>
   <string name="screen_qr_code_login_verify_code_subtitle">"Your account provider may ask for the following code to verify the sign in."</string>
   <string name="screen_qr_code_login_verify_code_title">"Your verification code"</string>
-  <string name="screen_server_confirmation_message_login_matrix_dot_org">"Matrix is an open network for secure, decentralised communication."</string>
+  <string name="screen_server_confirmation_message_login_matrix_dot_org">"Chat in your own language."</string>
   <string name="screen_server_confirmation_title_picker_mode">"Choose account provider"</string>
 </resources>

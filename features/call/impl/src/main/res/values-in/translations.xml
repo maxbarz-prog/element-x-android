@@ -4,5 +4,5 @@
   <string name="call_foreground_service_message_android">"Ketuk untuk kembali ke panggilan"</string>
   <string name="call_foreground_service_title_android">"☎️ Panggilan sedang berlangsung"</string>
   <string name="call_invalid_audio_device_bluetooth_devices_disabled">"Freeway tidak mendukung penggunaan perangkat audio Bluetooth di versi Android ini. Silakan pilih perangkat audio yang berbeda."</string>
-  <string name="screen_incoming_call_subtitle_android">"Freeway Masuk"</string>
+  <string name="screen_incoming_call_subtitle_android">"Panggilan masuk"</string>
 </resources>

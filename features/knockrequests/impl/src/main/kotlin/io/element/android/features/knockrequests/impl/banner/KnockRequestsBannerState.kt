@@ -22,7 +22,8 @@ data class KnockRequestsBannerState(
     val canAccept: Boolean,
     val eventSink: (KnockRequestsBannerEvent) -> Unit,
 ) {
-    val subtitle = knockRequests.singleOrNull()?.userId?.value
+    // Freeway never shows user IDs: the title already carries the name.
+    val subtitle: String? = null
     val reason = knockRequests.singleOrNull()?.reason
 
     @Composable

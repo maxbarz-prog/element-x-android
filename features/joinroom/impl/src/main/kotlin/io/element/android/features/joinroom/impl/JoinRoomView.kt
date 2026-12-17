@@ -474,12 +474,7 @@ private fun InvitedByView(
             style = ElementTheme.typography.fontBodyLgRegular,
             color = ElementTheme.colors.textPrimary
         )
-        Spacer(Modifier.height(4.dp))
-        Text(
-            text = sender.userId.value,
-            style = ElementTheme.typography.fontBodySmRegular,
-            color = ElementTheme.colors.textSecondary
-        )
+        // Freeway never shows the inviter's user ID.
     }
 }
 

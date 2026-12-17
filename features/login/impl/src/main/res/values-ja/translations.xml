@@ -6,8 +6,8 @@
   <string name="screen_account_provider_signin_title">"%s にサインインを試みています"</string>
   <string name="screen_change_account_provider_subtitle">"自身のサーバーや仕事用のアカウントにサインインするには、アカウント提供元を変更してください。"</string>
   <string name="screen_change_server_error_element_pro_required_action_android">"Google Play"</string>
-  <string name="screen_change_server_error_element_pro_required_message">"%1$s では Freeway Pro を使用する必要があります。アプリストアよりダウンロードしてください。"</string>
-  <string name="screen_change_server_error_element_pro_required_title">"Freeway Pro が必要です"</string>
+  <string name="screen_change_server_error_element_pro_required_message">"%1$s では Element Pro を使用する必要があります。アプリストアよりダウンロードしてください。"</string>
+  <string name="screen_change_server_error_element_pro_required_title">"Element Pro が必要です"</string>
   <string name="screen_change_server_error_invalid_homeserver">"このアカウント提供元に接続できませんでした。正しいURLを入力したことを確認し、問題が継続する場合は、アカウント提供元の管理者に問い合わせてください。"</string>
   <string name="screen_change_server_error_invalid_well_known">".well-knownファイルに問題があるためサーバーを使用できません: %1$s"</string>
   <string name="screen_change_server_error_no_sliding_sync_message">"このアカウント提供元は、スライド同期に対応していません。%1$s を使用するにはサーバーのアップグレードが必要です。"</string>
@@ -34,8 +34,8 @@
   <string name="screen_login_form_header">"詳細を入力"</string>
   <string name="screen_login_subtitle">"Matrix は安全で分散型のオープンなネットワークです。"</string>
   <string name="screen_login_title_with_homeserver">"%1$s にサインイン"</string>
-  <string name="screen_missing_key_backup_open_element_classic">"Freeway Classic を開く"</string>
-  <string name="screen_missing_key_backup_step_1">"Freeway Classic をこの端末で開く"</string>
+  <string name="screen_missing_key_backup_open_element_classic">"Element Classic を開く"</string>
+  <string name="screen_missing_key_backup_step_1">"Element Classic をこの端末で開く"</string>
   <string name="screen_missing_key_backup_step_2_android">"「設定- セキュリティとプライバシー」に移動します"</string>
   <string name="screen_missing_key_backup_step_3_android">"暗号鍵の管理から、暗号化されたメッセージの回復を選択します"</string>
   <string name="screen_missing_key_backup_step_4">"指示に従って、鍵の保管庫を有効化してください"</string>

@@ -352,16 +352,6 @@ private fun KnockRequestItem(
                     )
                 }
             }
-            // UserId
-            if (!knockRequest.displayName.isNullOrEmpty()) {
-                Text(
-                    text = knockRequest.userId.value,
-                    color = ElementTheme.colors.textSecondary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    style = ElementTheme.typography.fontBodyMdRegular,
-                )
-            }
             // Reason
             val reason = knockRequest.reason
             if (!reason.isNullOrBlank()) {

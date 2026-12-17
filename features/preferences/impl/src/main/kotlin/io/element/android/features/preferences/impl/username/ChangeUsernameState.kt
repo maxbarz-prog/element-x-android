@@ -12,8 +12,8 @@ data class ChangeUsernameState(
     val username: String,
     /** A problem with the typed username, shown under the field. */
     @StringRes val problem: Int?,
+    /** True when the name is valid, free and different from the current one. */
+    val canSave: Boolean,
     val saveAction: AsyncAction<Unit>,
     val eventSink: (ChangeUsernameEvent) -> Unit,
-) {
-    val canSave = username.isNotBlank() && saveAction !is AsyncAction.Loading
-}
+)

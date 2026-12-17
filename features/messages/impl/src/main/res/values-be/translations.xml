@@ -116,7 +116,7 @@
   <string name="screen_room_timeline_add_reaction">"Дадаць эмодзі"</string>
   <string name="screen_room_timeline_beginning_of_room">"Гэта пачатак %1$s."</string>
   <string name="screen_room_timeline_beginning_of_room_no_name">"Гэта пачатак гэтай размовы."</string>
-  <string name="screen_room_timeline_legacy_call">"Выклік не падтрымліваецца. Спытайце, ці можа суразмоўца карыстацца новай праграмай Freeway."</string>
+  <string name="screen_room_timeline_legacy_call">"Выклік не падтрымліваецца."</string>
   <string name="screen_room_timeline_less_reactions">"Паказаць менш"</string>
   <string name="screen_room_timeline_message_copied">"Паведамленне скапіравана"</string>
   <string name="screen_room_timeline_no_permission_to_post">"У Вас няма дазволу на публікацыю ў гэтым пакоі"</string>

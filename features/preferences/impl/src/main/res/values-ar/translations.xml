@@ -5,8 +5,8 @@
   <string name="full_screen_intent_banner_message_android">"للتأكد من عدم تفويت أي مكالمة مهمة، يُرجى تغيير إعداداتك للسماح بإشعارات ملء الشاشة عندما يكون هاتفك مقفلاً."</string>
   <string name="full_screen_intent_banner_title_android">"حسّن تجربة مكالماتك"</string>
   <string name="screen_advanced_settings_choose_distributor_dialog_title_android">"اختر طريقة استقبال الإشعارات"</string>
-  <string name="screen_advanced_settings_element_call_base_url">"عنوان URL الأساسي المخصص لـ Freeway"</string>
-  <string name="screen_advanced_settings_element_call_base_url_description">"عيّن عنوان URL أساسيًا مخصصًا لـ Freeway."</string>
+  <string name="screen_advanced_settings_element_call_base_url">"عنوان URL الأساسي المخصص لـ Element Call"</string>
+  <string name="screen_advanced_settings_element_call_base_url_description">"عيّن عنوان URL أساسيًا مخصصًا لـ Element Call."</string>
   <string name="screen_advanced_settings_element_call_base_url_validation_error">"عنوان URL غير صالح، يُرجى التأكد من تضمين البروتوكول (http/https) والعنوان الصحيح."</string>
   <string name="screen_advanced_settings_hide_invite_avatars_toggle_title">"إخفاء الصور الرمزية في طلبات الدعوة إلى الغرف"</string>
   <string name="screen_advanced_settings_labs">"المختبرات"</string>

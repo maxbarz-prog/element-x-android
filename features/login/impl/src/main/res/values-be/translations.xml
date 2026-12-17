@@ -6,8 +6,8 @@
   <string name="screen_account_provider_signin_title">"Вы збіраецеся ўвайсці ў %s"</string>
   <string name="screen_change_account_provider_subtitle">"Выкарыстоўвайце іншага правайдара ўліковага запісу, напрыклад, уласны прыватны сервер або працоўны ўліковы запіс."</string>
   <string name="screen_change_server_error_element_pro_required_action_android">"Google Play"</string>
-  <string name="screen_change_server_error_element_pro_required_message">"На %1$s патрэбна праграма Freeway Pro. Спампуйце яе з крамы праграм."</string>
-  <string name="screen_change_server_error_element_pro_required_title">"Патрэбны Freeway Pro"</string>
+  <string name="screen_change_server_error_element_pro_required_message">"На %1$s патрэбна праграма Element Pro. Спампуйце яе з крамы праграм."</string>
+  <string name="screen_change_server_error_element_pro_required_title">"Патрэбны Element Pro"</string>
   <string name="screen_change_server_error_invalid_homeserver">"Нам не ўдалося звязацца з гэтым правайдарам уліковага запісу. Упэўніцеся, што вы правільна ўвялі URL-адрас правайдара ўліковага запісу. Калі URL-адрас пазначаны правільна, звярніцеся да адміністратара правайдара ўліковага запісу за дадатковай дапамогай."</string>
   <string name="screen_change_server_error_invalid_well_known">"Сервер недаступны з-за праблемы ў файле .well-known:
 %1$s"</string>
@@ -35,8 +35,8 @@
   <string name="screen_login_form_header">"Увядзіце свае даныя"</string>
   <string name="screen_login_subtitle">"Matrix - гэта адкрытая сетка для бяспечнай, дэцэнтралізаванай сувязі."</string>
   <string name="screen_login_title_with_homeserver">"Увайсці ў %1$s"</string>
-  <string name="screen_missing_key_backup_open_element_classic">"Адкрыць Freeway Classic"</string>
-  <string name="screen_missing_key_backup_step_1">"Адкрыйце Freeway Classic на сваёй прыладзе"</string>
+  <string name="screen_missing_key_backup_open_element_classic">"Адкрыць Element Classic"</string>
+  <string name="screen_missing_key_backup_step_1">"Адкрыйце Element Classic на сваёй прыладзе"</string>
   <string name="screen_missing_key_backup_step_2_android">"Перайдзіце ў Налады &gt; Бяспека і прыватнасць"</string>
   <string name="screen_missing_key_backup_step_3_android">"У раздзеле «Кіраванне крыптаграфічнымі ключамі» абярыце «Аднаўленне зашыфраваных паведамленняў»"</string>
   <string name="screen_missing_key_backup_step_4">"Выконвайце інструкцыі, каб уключыць сховішча ключоў"</string>

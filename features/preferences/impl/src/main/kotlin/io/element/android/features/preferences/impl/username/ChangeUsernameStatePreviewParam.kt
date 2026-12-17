@@ -13,20 +13,23 @@ class ChangeUsernameStatePreviewParam : PreviewParameterProvider<ChangeUsernameS
     override val values: Sequence<ChangeUsernameState>
         get() = sequenceOf(
             aChangeUsernameState(),
-            aChangeUsernameState(username = "1a", problem = FreewayR.string.freeway_username_invalid),
-            aChangeUsernameState(saveAction = AsyncAction.Loading),
+            aChangeUsernameState(username = "1a", problem = FreewayR.string.freeway_username_invalid, canSave = false),
+            aChangeUsernameState(saveAction = AsyncAction.Loading, canSave = false),
             aChangeUsernameState(saveAction = AsyncAction.Failure(Exception("Unavailable"))),
+            aChangeUsernameState(username = "maria", problem = FreewayR.string.freeway_username_taken, canSave = false),
         )
 }
 
 fun aChangeUsernameState(
     username: String = "maria.4821",
     problem: Int? = null,
+    canSave: Boolean = true,
     saveAction: AsyncAction<Unit> = AsyncAction.Uninitialized,
     eventSink: (ChangeUsernameEvent) -> Unit = {},
 ) = ChangeUsernameState(
     username = username,
     problem = problem,
+    canSave = canSave,
     saveAction = saveAction,
     eventSink = eventSink,
 )
