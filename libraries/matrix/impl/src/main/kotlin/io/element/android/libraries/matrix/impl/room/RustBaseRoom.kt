@@ -18,10 +18,12 @@ import io.element.android.libraries.matrix.api.core.SessionId
 import io.element.android.libraries.matrix.api.core.ThreadId
 import io.element.android.libraries.matrix.api.core.UserId
 import io.element.android.libraries.matrix.api.room.BaseRoom
+import io.element.android.libraries.matrix.api.room.FreewayRoomNameFromMembers
 import io.element.android.libraries.matrix.api.room.RoomInfo
 import io.element.android.libraries.matrix.api.room.RoomMember
 import io.element.android.libraries.matrix.api.room.RoomMembersState
 import io.element.android.libraries.matrix.api.room.RoomMembershipObserver
+import io.element.android.libraries.matrix.api.room.roomMembers
 import io.element.android.libraries.matrix.api.room.draft.ComposerDraft
 import io.element.android.libraries.matrix.api.room.powerlevels.RoomPermissions
 import io.element.android.libraries.matrix.api.room.powerlevels.RoomPowerLevelsValues
@@ -42,6 +44,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.plus
@@ -77,8 +80,13 @@ class RustBaseRoom(
 
     override val roomCoroutineScope = sessionCoroutineScope.childScope(coroutineDispatchers.main, "RoomScope-$roomId")
 
-    override val roomInfoFlow: StateFlow<RoomInfo> = innerRoom.roomInfoUpdates(coroutineDispatchers)
-        .map { roomInfoMapper.map(it) }
+    // Freeway: until the chat engine names a chat after its members, name it from the loaded members (see FreewayRoomNameFromMembers).
+    override val roomInfoFlow: StateFlow<RoomInfo> = combine(
+        innerRoom.roomInfoUpdates(coroutineDispatchers).map { roomInfoMapper.map(it) },
+        membersStateFlow,
+    ) { roomInfo, membersState ->
+        FreewayRoomNameFromMembers.withNameFromMembers(roomInfo, membersState.roomMembers(), sessionId)
+    }
         .stateIn(roomCoroutineScope + coroutineDispatchers.io, started = SharingStarted.Lazily, initialValue = initialRoomInfo)
 
     override fun predecessorRoom(): PredecessorRoom? {

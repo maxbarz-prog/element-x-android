@@ -63,6 +63,7 @@ class RoomListDataSource(
     private val dateTimeObserver: DateTimeObserver,
     private val analyticsService: AnalyticsService,
     private val freewayLatestMessages: FreewayLatestMessages,
+    private val freewayRoomNamesFromMembers: FreewayRoomNamesFromMembers,
 ) {
     init {
         observeNotificationSettings()
@@ -85,8 +86,9 @@ class RoomListDataSource(
     val roomSummariesFlow: Flow<ImmutableList<RoomListRoomSummary>> = combine(
         _roomSummariesFlow,
         freewayLatestMessages.messages,
-    ) { summaries, messages ->
-        summaries.map { it.withLastRealMessage(messages) }.toImmutableList()
+        freewayRoomNamesFromMembers.names,
+    ) { summaries, messages, names ->
+        summaries.map { freewayRoomNamesFromMembers.apply(it.withLastRealMessage(messages), names) }.toImmutableList()
     }
 
     // When the latest event is only a notice like "X joined", the chat list shows the chat's last real message instead.
@@ -105,6 +107,7 @@ class RoomListDataSource(
             .summaries
             .onEach { roomSummaries ->
                 replaceWith(roomSummaries)
+                freewayRoomNamesFromMembers.loadIfNeeded(roomSummaries, lastVisibleRange)
             }
             .launchIn(coroutineScope)
     }
@@ -113,7 +116,15 @@ class RoomListDataSource(
         roomList.updateFilter(filter)
     }
 
+    // Freeway: where the user is in the list, so the chats there that the engine calls "2 people" get named.
+    @Volatile
+    private var lastVisibleRange: IntRange = 0..0
+
     suspend fun updateVisibleRange(visibleRange: IntRange) = coroutineScope {
+        if (!visibleRange.isEmpty()) {
+            lastVisibleRange = visibleRange
+            roomList.summaries.replayCache.firstOrNull()?.let { freewayRoomNamesFromMembers.loadIfNeeded(it, visibleRange) }
+        }
         launch {
             roomList.updateVisibleRange(visibleRange, PAGINATION_THRESHOLD)
         }

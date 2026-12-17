@@ -15,6 +15,7 @@ import io.element.android.features.announcement.api.AnnouncementService
 import io.element.android.features.announcement.test.FakeAnnouncementService
 import io.element.android.features.home.impl.FakeDateTimeObserver
 import io.element.android.features.home.impl.datasource.FreewayLatestMessages
+import io.element.android.features.home.impl.datasource.FreewayRoomNamesFromMembers
 import io.element.android.features.home.impl.datasource.RoomListDataSource
 import io.element.android.features.home.impl.datasource.aRoomListRoomSummaryFactory
 import io.element.android.features.home.impl.filters.RoomListFiltersState
@@ -789,6 +790,11 @@ class RoomListPresenterTest {
             freewayLatestMessages = FreewayLatestMessages(
                 matrixClient = client,
                 sessionStore = sessionStore,
+                coroutineDispatchers = testCoroutineDispatchers(),
+                sessionCoroutineScope = backgroundScope,
+            ),
+            freewayRoomNamesFromMembers = FreewayRoomNamesFromMembers(
+                matrixClient = client,
                 coroutineDispatchers = testCoroutineDispatchers(),
                 sessionCoroutineScope = backgroundScope,
             ),

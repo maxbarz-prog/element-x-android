@@ -282,5 +282,10 @@ class RoomListDataSourceTest {
             coroutineDispatchers = testCoroutineDispatchers(),
             sessionCoroutineScope = backgroundScope,
         ),
+        freewayRoomNamesFromMembers = FreewayRoomNamesFromMembers(
+            matrixClient = FakeMatrixClient(),
+            coroutineDispatchers = testCoroutineDispatchers(),
+            sessionCoroutineScope = backgroundScope,
+        ),
     )
 }
