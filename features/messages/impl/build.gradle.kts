@@ -77,6 +77,9 @@ dependencies {
     implementation(libs.telephoto.zoomableimage)
     implementation(libs.matrix.emojibase.bindings)
     implementation(projects.features.knockrequests.api)
+    implementation(projects.features.leaveroom.api)
+    implementation(projects.features.reportroom.api)
+    implementation(projects.features.userprofile.shared)
     implementation(projects.features.roommembermoderation.api)
 
     testCommonDependencies(libs, true)

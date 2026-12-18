@@ -21,7 +21,9 @@ import io.element.android.libraries.androidutils.diff.DiffCacheUpdater
 import io.element.android.libraries.androidutils.diff.MutableListDiffCache
 import io.element.android.libraries.core.coroutine.CoroutineDispatchers
 import io.element.android.libraries.matrix.api.timeline.MatrixTimelineItem
+import io.element.android.libraries.matrix.api.timeline.item.event.CallNotifyContent
 import io.element.android.libraries.matrix.api.timeline.item.event.EventTimelineItem
+import io.element.android.libraries.matrix.api.timeline.item.event.LegacyCallInviteContent
 import io.element.android.libraries.matrix.api.timeline.item.event.MessageContent
 import io.element.android.libraries.matrix.api.timeline.item.event.OtherMessageType
 import kotlinx.collections.immutable.ImmutableList
@@ -117,7 +119,7 @@ class TimelineItemsFactory(
     ): TimelineItem? {
         val timelineItem =
             when (val currentTimelineItem = timelineItems[index]) {
-                is MatrixTimelineItem.Event -> if (currentTimelineItem.event.isKeyVerificationRequest()) {
+                is MatrixTimelineItem.Event -> if (currentTimelineItem.event.isKeyVerificationRequest() || currentTimelineItem.event.isCall()) {
                     null
                 } else {
                     eventItemFactory.create(currentTimelineItem, index, timelineItems)
@@ -133,4 +135,9 @@ class TimelineItemsFactory(
 private fun EventTimelineItem.isKeyVerificationRequest(): Boolean {
     val messageType = (content as? MessageContent)?.type
     return messageType is OtherMessageType && messageType.isKeyVerificationRequest
+}
+
+// Freeway has no calls: calls started from other apps leave nothing in the chat, so there's no Join button.
+private fun EventTimelineItem.isCall(): Boolean {
+    return content is CallNotifyContent || content is LegacyCallInviteContent
 }

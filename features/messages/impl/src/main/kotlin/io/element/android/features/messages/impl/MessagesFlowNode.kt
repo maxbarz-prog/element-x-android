@@ -77,6 +77,7 @@ import io.element.android.features.messages.impl.timeline.model.event.blurHash
 import io.element.android.features.messages.impl.timeline.model.event.duration
 import io.element.android.features.poll.api.create.CreatePollEntryPoint
 import io.element.android.features.poll.api.create.CreatePollMode
+import io.element.android.features.reportroom.api.ReportRoomEntryPoint
 import io.element.android.libraries.androidutils.system.DeviceHasVulkanSupport
 import io.element.android.libraries.architecture.BackstackView
 import io.element.android.libraries.architecture.BaseFlowNode
@@ -156,6 +157,7 @@ class MessagesFlowNode(
     private val dateFormatter: DateFormatter,
     private val coroutineDispatchers: CoroutineDispatchers,
     private val hasVulkanSupport: DeviceHasVulkanSupport,
+    private val reportRoomEntryPoint: ReportRoomEntryPoint,
 ) : BaseFlowNode<MessagesFlowNode.NavTarget>(
     backstack = BackStack(
         initialElement = plugins.filterIsInstance<MessagesEntryPoint.Params>().first().initialTarget.toNavTarget(),
@@ -227,6 +229,9 @@ class MessagesFlowNode(
         data object ThreadsList : NavTarget
 
         @Parcelize
+        data object ReportRoom : NavTarget
+
+        @Parcelize
         data class AvatarPreview(val name: String, val avatarUrl: String) : NavTarget
     }
 
@@ -273,6 +278,10 @@ class MessagesFlowNode(
                 val callback = object : MessagesNode.Callback {
                     override fun navigateToRoomDetails() {
                         callback.navigateToRoomDetails()
+                    }
+
+                    override fun navigateToReportRoom() {
+                        backstack.push(NavTarget.ReportRoom)
                     }
 
                     override fun handleEventClick(
@@ -506,6 +515,13 @@ class MessagesFlowNode(
                     buildContext = buildContext,
                     params = params,
                     callback = callback,
+                )
+            }
+            NavTarget.ReportRoom -> {
+                reportRoomEntryPoint.createNode(
+                    parentNode = this,
+                    buildContext = buildContext,
+                    roomId = room.roomId,
                 )
             }
             is NavTarget.ReportMessage -> {

@@ -94,7 +94,6 @@ import io.element.android.features.messages.impl.timeline.aTimelineItemEvent
 import io.element.android.features.messages.impl.timeline.aTimelineItemList
 import io.element.android.features.messages.impl.timeline.aTimelineState
 import io.element.android.features.messages.impl.timeline.canApplyTo
-import io.element.android.features.messages.impl.timeline.components.CallMenuItem
 import io.element.android.features.messages.impl.timeline.components.customreaction.CustomReactionEvent
 import io.element.android.features.messages.impl.timeline.components.reactionsummary.ReactionSummaryEvent
 import io.element.android.features.messages.impl.timeline.components.reactionsummary.ReactionSummaryView
@@ -112,7 +111,6 @@ import io.element.android.features.messages.impl.topbars.SelectionModeTopBar
 import io.element.android.features.messages.impl.topbars.ThreadTopBar
 import io.element.android.features.messages.impl.voicemessages.composer.VoiceMessagePermissionRationaleDialog
 import io.element.android.features.messages.impl.voicemessages.composer.VoiceMessageSendingFailedDialog
-import io.element.android.features.roomcall.api.RoomCallState
 import io.element.android.libraries.androidutils.ui.hideKeyboard
 import io.element.android.libraries.designsystem.atomic.molecules.ComposerAlertMolecule
 import io.element.android.libraries.designsystem.components.ExpandableBottomSheetLayout
@@ -174,6 +172,7 @@ fun MessagesView(
     modifier: Modifier = Modifier,
     forceJumpToBottomVisibility: Boolean = false,
     customReactionBottomSheet: @Composable () -> Unit,
+    chatMenu: @Composable () -> Unit = {},
 ) {
     val eventContentValidationState = LocalEventContentValidationState.current
 
@@ -326,9 +325,8 @@ fun MessagesView(
                                 menuActions = {
                                     MessagesMenuActions(
                                         displayThreads = state.timelineState.timelineMode !is Timeline.Mode.Thread && state.threads.hasThreads,
-                                        roomCallState = state.roomCallState,
-                                        onJoinCallClick = onJoinCallClick,
-                                        onThreadsListClick = onThreadsListClick
+                                        onThreadsListClick = onThreadsListClick,
+                                        chatMenu = chatMenu,
                                     )
                                 }
                             )
@@ -547,9 +545,8 @@ fun MessagesView(
 @Composable
 internal fun RowScope.MessagesMenuActions(
     displayThreads: Boolean,
-    roomCallState: RoomCallState,
-    onJoinCallClick: (isAudioCall: Boolean) -> Unit,
     onThreadsListClick: () -> Unit,
+    chatMenu: @Composable () -> Unit,
 ) {
     if (displayThreads) {
         Icon(
@@ -559,10 +556,8 @@ internal fun RowScope.MessagesMenuActions(
         )
         Spacer(Modifier.width(8.dp))
     }
-    CallMenuItem(
-        roomCallState = roomCallState,
-        onJoinCallClick = onJoinCallClick,
-    )
+    // Freeway has no calls: the header has a ⋯ menu for the chat instead of call buttons.
+    chatMenu()
     Spacer(Modifier.width(8.dp))
 }
 

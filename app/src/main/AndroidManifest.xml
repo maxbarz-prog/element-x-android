@@ -15,6 +15,13 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" tools:node="remove" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" tools:node="remove" />
 
+    <!-- Freeway has no voice or video calls, so the permissions only Element Call needs are removed: its foreground
+         service (microphone, camera) and its full-screen incoming call screen. RECORD_AUDIO and CAMERA stay for voice
+         messages and photos. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CAMERA" tools:node="remove" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" tools:node="remove" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" tools:node="remove" />
+
     <application
         android:name=".ElementXApplication"
         android:allowBackup="false"
@@ -33,6 +40,14 @@
 
         <service
             android:name="io.element.android.features.location.impl.live.service.LiveLocationSharingService"
+            tools:node="remove" />
+
+        <!-- Freeway has no calls: Element Call's foreground services (microphone, camera) are removed. -->
+        <service
+            android:name="io.element.android.features.call.impl.services.CallForegroundService"
+            tools:node="remove" />
+        <service
+            android:name="io.element.android.call.impl.services.ElementCallForegroundService"
             tools:node="remove" />
 
         <meta-data

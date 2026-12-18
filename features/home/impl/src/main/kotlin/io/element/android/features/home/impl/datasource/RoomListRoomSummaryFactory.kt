@@ -58,7 +58,8 @@ class RoomListRoomSummaryFactory(
             latestEvent = computeLatestEvent(roomSummary.latestEvent, roomInfo.hasOnlyTwoMembers()),
             avatarData = avatarData,
             userDefinedNotificationMode = roomInfo.userDefinedNotificationMode,
-            hasRoomCall = roomInfo.hasRoomCall,
+            // Freeway has no calls, so a call started from another app isn't shown in the chat list.
+            hasRoomCall = false,
             activeCallIntent = when (val consensus = roomInfo.activeCallIntentConsensus) {
                 is CallIntentConsensus.Full -> consensus.callIntent
                 is CallIntentConsensus.Partial -> consensus.callIntent

@@ -16,7 +16,8 @@ import io.element.android.libraries.di.SessionScope
 class DefaultSessionEnterpriseService : SessionEnterpriseService {
     override suspend fun init() = Unit
     override suspend fun tweakMasUrl(url: String): String = url
-    override suspend fun isElementCallAvailable(): Boolean = true
+    // Freeway has no voice or video calls: every call button, Join button and call banner checks this.
+    override suspend fun isElementCallAvailable(): Boolean = false
     override suspend fun isEncryptionDisabledByHomeserver(): Boolean = false
     override suspend fun arePublicRoomsDisabledByHomeserver(): Boolean = false
 }

@@ -30,6 +30,7 @@ import dev.zacsweers.metro.AssistedInject
 import io.element.android.annotations.ContributesNode
 import io.element.android.compound.theme.ElementTheme
 import io.element.android.features.knockrequests.api.banner.KnockRequestsBannerRenderer
+import io.element.android.features.leaveroom.api.LeaveRoomRenderer
 import io.element.android.features.messages.impl.actionlist.ActionListPresenter
 import io.element.android.features.messages.impl.actionlist.model.TimelineItemActionPostProcessor
 import io.element.android.features.messages.impl.attachments.Attachment
@@ -44,6 +45,8 @@ import io.element.android.features.messages.impl.timeline.components.customreact
 import io.element.android.features.messages.impl.timeline.di.LocalTimelineItemPresenterFactories
 import io.element.android.features.messages.impl.timeline.di.TimelineItemPresenterFactories
 import io.element.android.features.messages.impl.timeline.model.TimelineItem
+import io.element.android.features.messages.impl.topbars.FreewayChatMenu
+import io.element.android.features.messages.impl.topbars.FreewayChatMenuPresenter
 import io.element.android.features.roommembermoderation.api.ModerationAction
 import io.element.android.features.roommembermoderation.api.RoomMemberModerationEvent
 import io.element.android.features.roommembermoderation.api.RoomMemberModerationRenderer
@@ -105,6 +108,8 @@ class MessagesNode(
     private val eventContentValidationCache: EventContentValidationCache,
     private val emojiPickerRenderer: EmojiPickerRenderer,
     private val timelineController: TimelineController,
+    private val chatMenuPresenter: FreewayChatMenuPresenter,
+    private val leaveRoomRenderer: LeaveRoomRenderer,
 ) : Node(buildContext, plugins = plugins), MessagesNavigator, TimelineSelectionOwner {
     data class Inputs(
         val focusedEventId: EventId?,
@@ -141,6 +146,7 @@ class MessagesNode(
         fun navigateToRoomCall(roomId: RoomId, isAudioCall: Boolean)
         fun navigateToThread(threadRootId: ThreadId, focusedEventId: EventId?)
         fun navigateToRoomDetails()
+        fun navigateToReportRoom()
         fun navigateToPinnedMessagesList()
         fun navigateToKnockRequestsList()
         fun navigateToDeveloperSettings()
@@ -349,6 +355,15 @@ class MessagesNode(
                 },
                 composerEmojiPicker = composerEmojiPickerContent(state.composerState, emojiPickerRenderer),
                 onThreadsListClick = callback::navigateToThreadsList,
+                chatMenu = {
+                    FreewayChatMenu(
+                        state = chatMenuPresenter.present(),
+                        leaveRoomRenderer = leaveRoomRenderer,
+                        onReportRoomClick = callback::navigateToReportRoom,
+                        // A last owner leaving a group picks new owners in the chat's details.
+                        onSelectNewOwners = { callback.navigateToRoomDetails() },
+                    )
+                },
             )
             roomMemberModerationRenderer.Render(
                 state = state.roomMemberModerationState,

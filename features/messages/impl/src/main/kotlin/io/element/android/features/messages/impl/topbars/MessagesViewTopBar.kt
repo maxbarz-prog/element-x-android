@@ -35,9 +35,6 @@ import io.element.android.compound.theme.ElementTheme
 import io.element.android.compound.tokens.generated.CompoundIcons
 import io.element.android.features.messages.impl.MessagesMenuActions
 import io.element.android.features.messages.impl.SharedHistoryIcon
-import io.element.android.features.roomcall.api.RoomCallState
-import io.element.android.features.roomcall.api.aStandByCallState
-import io.element.android.features.roomcall.api.anOngoingCallState
 import io.element.android.libraries.designsystem.components.avatar.Avatar
 import io.element.android.libraries.designsystem.components.avatar.AvatarData
 import io.element.android.libraries.designsystem.components.avatar.AvatarSize
@@ -189,7 +186,6 @@ internal fun MessagesViewTopBarPreview() = ElementPreview {
         ),
         isTombstoned: Boolean = false,
         heroes: ImmutableList<AvatarData> = persistentListOf(),
-        roomCallState: RoomCallState = RoomCallState.Unavailable,
         dmUserIdentityState: IdentityState? = null,
         sharedHistoryIcon: SharedHistoryIcon = SharedHistoryIcon.NONE,
         dmUserStatus: DisplayedStatus? = null,
@@ -206,10 +202,9 @@ internal fun MessagesViewTopBarPreview() = ElementPreview {
         onBackClick = {},
         menuActions = {
             MessagesMenuActions(
-                roomCallState = roomCallState,
                 displayThreads = displayThreads,
-                onJoinCallClick = {},
                 onThreadsListClick = {},
+                chatMenu = {},
             )
         }
     )
@@ -218,12 +213,10 @@ internal fun MessagesViewTopBarPreview() = ElementPreview {
         HorizontalDivider()
         AMessagesViewTopBar(
             heroes = aMatrixUserList().map { it.getAvatarData(AvatarSize.TimelineRoom) }.toImmutableList(),
-            roomCallState = anOngoingCallState(),
         )
         HorizontalDivider()
         AMessagesViewTopBar(
             roomName = null,
-            roomCallState = anOngoingCallState(canJoinCall = false),
         )
         HorizontalDivider()
         AMessagesViewTopBar(
@@ -232,7 +225,6 @@ internal fun MessagesViewTopBarPreview() = ElementPreview {
                 size = AvatarSize.TimelineRoom,
                 url = "https://some-avatar.jpg"
             ),
-            roomCallState = aStandByCallState(canStartCall = false),
             dmUserIdentityState = IdentityState.Verified
         )
         HorizontalDivider()

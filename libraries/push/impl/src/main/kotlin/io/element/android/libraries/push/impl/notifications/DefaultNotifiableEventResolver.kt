@@ -254,33 +254,14 @@ class DefaultNotifiableEventResolver(
                 )
                 ResolvedPushEvent.Event(inviteNotifiableEvent)
             }
+            // Freeway has no calls: a call started from another app neither rings nor shows a notification.
             NotificationContent.MessageLike.CallAnswer,
             NotificationContent.MessageLike.CallCandidates,
-            NotificationContent.MessageLike.CallHangup -> {
+            NotificationContent.MessageLike.CallHangup,
+            is NotificationContent.MessageLike.CallInvite,
+            is NotificationContent.MessageLike.RtcNotification -> {
                 Timber.tag(loggerTag.value).d("Ignoring notification for call ${content.javaClass.simpleName}")
                 throw NotificationResolverException.EventFilteredOut
-            }
-            is NotificationContent.MessageLike.CallInvite -> {
-                val notifiableMessageEvent = buildNotifiableMessageEvent(
-                    sessionId = userId,
-                    senderId = content.senderId,
-                    roomId = roomId,
-                    eventId = eventId,
-                    noisy = isNoisy,
-                    timestamp = this.timestamp,
-                    senderDisambiguatedDisplayName = getDisambiguatedDisplayName(content.senderId),
-                    body = stringProvider.getString(CommonStrings.common_unsupported_call),
-                    roomName = roomDisplayName,
-                    roomIsDm = isDm,
-                    canSendMessage = canSendMessage,
-                    roomAvatarPath = roomAvatarUrl,
-                    senderAvatarPath = senderAvatarUrl,
-                )
-                ResolvedPushEvent.Event(notifiableMessageEvent)
-            }
-            is NotificationContent.MessageLike.RtcNotification -> {
-                val notifiableEvent = callNotificationEventResolver.resolveEvent(userId, this).getOrThrow()
-                ResolvedPushEvent.Event(notifiableEvent)
             }
             NotificationContent.MessageLike.KeyVerificationAccept,
             NotificationContent.MessageLike.KeyVerificationCancel,
