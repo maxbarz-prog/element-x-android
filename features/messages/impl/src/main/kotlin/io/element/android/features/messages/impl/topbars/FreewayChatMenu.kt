@@ -126,7 +126,7 @@ internal fun FreewayChatMenu(
     var showMenu by remember { mutableStateOf(false) }
 
     IconButton(onClick = { showMenu = !showMenu }, modifier = modifier) {
-        Icon(CompoundIcons.OverflowVertical(), stringResource(CommonStrings.a11y_user_menu))
+        Icon(CompoundIcons.OverflowHorizontal(), stringResource(CommonStrings.a11y_user_menu))
     }
     DropdownMenu(
         expanded = showMenu,
