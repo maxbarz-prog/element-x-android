@@ -77,8 +77,9 @@ class LoggedInPresenter(
             sessionVerificationService.sessionVerifiedStatus
                 .onEach { sessionVerifiedStatus ->
                     when (sessionVerifiedStatus) {
-                        SessionVerifiedStatus.Unknown -> Unit
-                        // Freeway has no encryption, so sessions are never verified: notifications are set up all the same.
+                        // Freeway has no encryption, so the verification status may never leave Unknown: notifications are
+                        // set up whatever it is (registering is idempotent).
+                        SessionVerifiedStatus.Unknown,
                         SessionVerifiedStatus.Verified,
                         SessionVerifiedStatus.NotVerified -> {
                             Timber.tag(pusherTag.value).d("Ensure pusher is registered")
