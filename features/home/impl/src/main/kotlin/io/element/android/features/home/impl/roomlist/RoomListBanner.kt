@@ -31,5 +31,6 @@ internal fun SecurityBannerState.toRoomListBanner(): RoomListBanner? = when (thi
  *
  * Freeway, like its iOS app, keeps the chat list free of banners, so none is ever shown.
  */
-@Suppress("FunctionOnlyReturningConstant", "UnusedReceiverParameter")
-internal fun RoomListContentState.Rooms.toRoomListBanner(): RoomListBanner? = null
+// Freeway shows only the battery banner: Android shows it when the phone's battery saver is holding back notifications.
+internal fun RoomListContentState.Rooms.toRoomListBanner(): RoomListBanner? =
+    RoomListBanner.BatteryOptimization.takeIf { batteryOptimizationState.shouldDisplayBanner }
