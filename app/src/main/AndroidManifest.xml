@@ -8,12 +8,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Freeway has no location sharing (no map service) and doesn't install APKs, so these Element permissions are removed
-         to keep Google Play's sensitive-permission declarations to what the app uses. -->
+    <!-- Freeway doesn't install APKs sent in chats, so this Element permission is removed (Google Play restricts it). -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" tools:node="remove" />
-    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" tools:node="remove" />
-    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" tools:node="remove" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" tools:node="remove" />
 
     <application
         android:name=".ElementXApplication"
@@ -30,10 +26,6 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.ElementX"
         tools:targetApi="33">
-
-        <service
-            android:name="io.element.android.features.location.impl.live.service.LiveLocationSharingService"
-            tools:node="remove" />
 
         <meta-data
             android:name="com.google.android.gms.car.application"
