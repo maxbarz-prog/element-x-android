@@ -54,6 +54,7 @@ import io.element.android.libraries.emoji.api.recentemojis.AddRecentEmoji
 import io.element.android.libraries.emoji.api.recentemojis.GetRecentEmojis
 import io.element.android.libraries.featureflag.api.FeatureFlagService
 import io.element.android.libraries.featureflag.api.FeatureFlags
+import io.element.android.libraries.freeway.FreewayDictation
 import io.element.android.libraries.freeway.FreewayTranslator
 import io.element.android.libraries.matrix.api.core.EventId
 import io.element.android.libraries.matrix.api.core.ThreadId
@@ -66,7 +67,13 @@ import io.element.android.libraries.matrix.api.room.draft.ComposerDraft
 import io.element.android.libraries.matrix.api.room.draft.ComposerDraftType
 import io.element.android.libraries.matrix.api.room.getDirectRoomMember
 import io.element.android.libraries.matrix.api.room.powerlevels.use
+import io.element.android.libraries.matrix.api.timeline.MatrixTimelineItem
 import io.element.android.libraries.matrix.api.timeline.TimelineException
+import io.element.android.libraries.matrix.api.timeline.item.event.EmoteMessageType
+import io.element.android.libraries.matrix.api.timeline.item.event.MessageContent
+import io.element.android.libraries.matrix.api.timeline.item.event.NoticeMessageType
+import io.element.android.libraries.matrix.api.timeline.item.event.TextMessageType
+import io.element.android.libraries.matrix.api.timeline.item.event.getDisambiguatedDisplayName
 import io.element.android.libraries.matrix.api.timeline.item.event.mediaSources
 import io.element.android.libraries.matrix.api.timeline.item.event.toEventOrTransactionId
 import io.element.android.libraries.matrix.ui.media.contentvalidation.EventContentValidationCache
@@ -87,6 +94,7 @@ import io.element.android.libraries.slashcommands.api.SlashCommandService
 import io.element.android.libraries.slashcommands.api.message
 import io.element.android.libraries.textcomposer.mentions.MentionSpanProvider
 import io.element.android.libraries.textcomposer.mentions.ResolvedSuggestion
+import io.element.android.libraries.textcomposer.model.DictationState
 import io.element.android.libraries.textcomposer.model.MarkdownTextEditorState
 import io.element.android.libraries.textcomposer.model.Message
 import io.element.android.libraries.textcomposer.model.MessageComposerMode
@@ -111,10 +119,12 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import timber.log.Timber
 import kotlin.time.Duration.Companion.seconds
 import io.element.android.libraries.core.mimetype.MimeTypes.Any as AnyMimeTypes
@@ -168,6 +178,7 @@ class MessageComposerPresenter(
     private val mediaSender = mediaSenderFactory.create(timelineMode = timelineController.mainTimelineMode())
 
     private val cameraPermissionPresenter = permissionsPresenterFactory.create(Manifest.permission.CAMERA)
+    private val microphonePermissionPresenter = permissionsPresenterFactory.create(Manifest.permission.RECORD_AUDIO)
     private val emojiPickerPresenter = emojiPickerPresenterFactory.create(getRecentEmojis)
     private var pendingEvent: MessageComposerEvent? = null
     private val suggestionSearchTrigger = MutableStateFlow<Suggestion?>(null)
@@ -193,8 +204,23 @@ class MessageComposerPresenter(
         val markdownTextEditorState = rememberMarkdownTextEditorState(initialText = null, initialFocus = false)
 
         val cameraPermissionState = cameraPermissionPresenter.present()
+        val microphonePermissionState = microphonePermissionPresenter.present()
+        val dictation = remember(markdownTextEditorState) {
+            ComposerDictation(markdownTextEditorState, localCoroutineScope, ::recentTextMessages)
+        }
+        var isDictationWaitingForPermission by remember { mutableStateOf(false) }
+        LaunchedEffect(microphonePermissionState.permissionGranted) {
+            if (microphonePermissionState.permissionGranted && isDictationWaitingForPermission) {
+                isDictationWaitingForPermission = false
+                dictation.start()
+            }
+        }
+        DisposableEffect(dictation) {
+            onDispose { dictation.cancel() }
+        }
 
-        val canShareLocation by remember { locationService.isServiceAvailable() }.collectAsState()
+        // Freeway shares a location as a pin that opens in the phone's maps app, so it needs no map service.
+        val canShareLocation = true
 
         val isSendGalleryMessagesEnabled by featureFlagService.isFeatureEnabledFlow(FeatureFlags.SendGalleryMessages)
             .collectAsState(initial = false)
@@ -296,7 +322,19 @@ class MessageComposerPresenter(
                         messageComposerContext.composerMode = MessageComposerMode.Normal
                     }
                 }
+                MessageComposerEvent.ToggleDictation -> when (dictation.state) {
+                    DictationState.Idle -> if (microphonePermissionState.permissionGranted) {
+                        dictation.start()
+                    } else {
+                        isDictationWaitingForPermission = true
+                        microphonePermissionState.eventSink(PermissionsEvent.RequestPermissions)
+                    }
+                    DictationState.Listening -> dictation.finish()
+                    DictationState.Tidying,
+                    DictationState.Unavailable -> Unit
+                }
                 is MessageComposerEvent.SendMessage -> {
+                    dictation.cancel()
                     sessionCoroutineScope.sendMessage(
                         markdownTextEditorState = markdownTextEditorState,
                         richTextEditorState = richTextEditorState,
@@ -466,8 +504,29 @@ class MessageComposerPresenter(
             resolveMentionDisplay = resolveMentionDisplay,
             resolveAtRoomMentionDisplay = resolveAtRoomMentionDisplay,
             slashCommandAction = slashCommandAction.value,
+            dictationState = dictation.state,
             eventSink = ::handleEvent,
         )
+    }
+
+    /** The last few text messages in this chat, oldest first, which help the Freeway service tidy up a dictated message. */
+    private suspend fun recentTextMessages(): List<FreewayDictation.ContextMessage> {
+        val items = withTimeoutOrNull(1.seconds) { timelineController.timelineItems().first() }.orEmpty()
+        return items
+            .filterIsInstance<MatrixTimelineItem.Event>()
+            .mapNotNull { item ->
+                val content = item.event.content as? MessageContent ?: return@mapNotNull null
+                val body = when (val type = content.type) {
+                    is TextMessageType -> type.body
+                    is EmoteMessageType -> type.body
+                    is NoticeMessageType -> type.body
+                    else -> null
+                }
+                body?.takeIf { it.isNotBlank() }?.let {
+                    FreewayDictation.ContextMessage(sender = item.event.senderProfile.getDisambiguatedDisplayName(item.event.sender), text = it)
+                }
+            }
+            .takeLast(5)
     }
 
     @OptIn(FlowPreview::class)

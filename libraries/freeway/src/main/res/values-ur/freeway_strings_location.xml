@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeway_location_title">مقام</string>
+    <string name="freeway_location_share_title">اپنا موجودہ مقام شیئر کریں؟</string>
+    <string name="freeway_location_finding">آپ کا مقام تلاش کیا جا رہا ہے…</string>
+    <string name="freeway_location_accuracy">تقریباً %1$s تک درست</string>
+    <string name="freeway_location_open_in_maps">نقشے میں کھولیں</string>
+</resources>

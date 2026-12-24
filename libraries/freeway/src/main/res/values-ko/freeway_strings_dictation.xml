@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeway_dictation_tidying">다듬는 중…</string>
+    <string name="freeway_a11y_dictate_message">메시지 받아쓰기</string>
+    <string name="freeway_a11y_stop_dictation">받아쓰기 중지</string>
+</resources>

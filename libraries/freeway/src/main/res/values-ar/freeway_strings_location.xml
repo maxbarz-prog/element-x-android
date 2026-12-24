@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeway_location_title">الموقع</string>
+    <string name="freeway_location_share_title">هل تريد مشاركة موقعك الحالي؟</string>
+    <string name="freeway_location_finding">جارٍ تحديد موقعك…</string>
+    <string name="freeway_location_accuracy">الدقة نحو %1$s</string>
+    <string name="freeway_location_open_in_maps">فتح في الخرائط</string>
+</resources>

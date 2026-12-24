@@ -54,6 +54,7 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import io.element.android.compound.theme.ElementTheme
@@ -70,6 +71,7 @@ import io.element.android.libraries.designsystem.theme.components.Icon
 import io.element.android.libraries.designsystem.theme.components.IconButton
 import io.element.android.libraries.designsystem.theme.components.IconColorButton
 import io.element.android.libraries.designsystem.theme.components.Text
+import io.element.android.libraries.freeway.R as FreewayR
 import io.element.android.libraries.matrix.api.core.EventId
 import io.element.android.libraries.matrix.api.core.UserId
 import io.element.android.libraries.matrix.api.timeline.item.event.EventOrTransactionId
@@ -81,6 +83,7 @@ import io.element.android.libraries.matrix.ui.messages.reply.InReplyToDetailsPre
 import io.element.android.libraries.matrix.ui.messages.reply.aProfileDetailsReady
 import io.element.android.libraries.testtags.TestTags
 import io.element.android.libraries.testtags.testTag
+import io.element.android.libraries.textcomposer.components.DictationButtonIcon
 import io.element.android.libraries.textcomposer.components.SendButtonIcon
 import io.element.android.libraries.textcomposer.components.TextFormatting
 import io.element.android.libraries.textcomposer.components.VoiceMessageDeleteButtonIcon
@@ -89,6 +92,7 @@ import io.element.android.libraries.textcomposer.components.VoiceMessageRecorder
 import io.element.android.libraries.textcomposer.components.VoiceMessageRecording
 import io.element.android.libraries.textcomposer.components.markdown.MarkdownTextInput
 import io.element.android.libraries.textcomposer.components.textInputRoundedCornerShape
+import io.element.android.libraries.textcomposer.model.DictationState
 import io.element.android.libraries.textcomposer.model.MessageComposerMode
 import io.element.android.libraries.textcomposer.model.Suggestion
 import io.element.android.libraries.textcomposer.model.TextEditorState
@@ -134,6 +138,8 @@ fun TextComposer(
     showTextFormatting: Boolean = false,
     isInThreadTimeline: Boolean = false,
     onAddEmoji: (() -> Unit)? = null,
+    dictationState: DictationState = DictationState.Unavailable,
+    onDictationClick: () -> Unit = {},
 ) {
     val markdown = when (state) {
         is TextEditorState.Markdown -> state.state.text.value()
@@ -248,8 +254,29 @@ fun TextComposer(
         composerMode.isEditing,
         voiceMessageState.endButtonKey(),
         canSendTextMessage,
+        dictationState,
     ) {
         when {
+            // Freeway: the microphone dictates into the text field instead of recording a voice message.
+            dictationState == DictationState.Listening -> EndButtonParams(
+                endButtonContentDescriptionResId = FreewayR.string.freeway_a11y_stop_dictation,
+                endButtonClick = {
+                    performHapticFeedback()
+                    onDictationClick()
+                },
+                endButtonContent = @Composable {
+                    DictationButtonIcon(isListening = true)
+                },
+            )
+            dictationState == DictationState.Tidying -> EndButtonParams(
+                endButtonContentDescriptionResId = FreewayR.string.freeway_dictation_tidying,
+                endButtonClick = {},
+                endButtonContent = @Composable {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(24.dp),
+                    )
+                },
+            )
             composerMode.isEditing -> EndButtonParams(
                 endButtonContentDescriptionResId = CommonStrings.action_send_edited_message,
                 endButtonClick = {
@@ -266,18 +293,30 @@ fun TextComposer(
             )
             !canSendTextMessage ->
                 when (voiceMessageState) {
-                    VoiceMessageState.Idle -> EndButtonParams(
-                        endButtonContentDescriptionResId = CommonStrings.a11y_voice_message_record,
-                        endButtonClick = {
-                            performHapticFeedback()
-                            onVoiceRecorderEvent.invoke(VoiceMessageRecorderEvent.Start)
-                        },
-                        endButtonContent = @Composable {
-                            VoiceMessageRecorderButtonIcon(
-                                isRecording = false,
-                            )
-                        }
-                    )
+                    VoiceMessageState.Idle -> if (dictationState == DictationState.Idle) {
+                        EndButtonParams(
+                            endButtonContentDescriptionResId = FreewayR.string.freeway_a11y_dictate_message,
+                            endButtonClick = {
+                                performHapticFeedback()
+                                onDictationClick()
+                            },
+                            endButtonContent = @Composable {
+                                DictationButtonIcon(isListening = false)
+                            }
+                        )
+                    } else {
+                        // Without speech recognition there is no microphone: the composer shows its inactive send button.
+                        EndButtonParams(
+                            endButtonContentDescriptionResId = CommonStrings.action_send_message,
+                            endButtonClick = {},
+                            endButtonContent = @Composable {
+                                SendButtonIcon(
+                                    canSendMessage = false,
+                                    isEditing = false,
+                                )
+                            }
+                        )
+                    }
                     is VoiceMessageState.Recording -> EndButtonParams(
                         endButtonContentDescriptionResId = CommonStrings.a11y_voice_message_stop_recording,
                         endButtonClick = {
@@ -419,6 +458,7 @@ fun TextComposer(
             onDeleteVoiceMessage = onDeleteVoiceMessage,
             onVoiceRecorderEvent = onVoiceRecorderEvent,
             onResetComposerMode = onResetComposerMode,
+            isTidying = dictationState == DictationState.Tidying,
         )
     }
 
@@ -470,12 +510,24 @@ private fun StandardLayout(
     onVoiceRecorderEvent: (VoiceMessageRecorderEvent) -> Unit,
     onResetComposerMode: () -> Unit,
     modifier: Modifier = Modifier,
+    isTidying: Boolean = false,
 ) {
     Column(modifier = modifier) {
         if (isRoomEncrypted == false) {
             Spacer(Modifier.height(16.dp))
             NotEncryptedBadge()
             Spacer(Modifier.height(4.dp))
+        }
+        if (isTidying) {
+            Text(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 6.dp),
+                text = stringResource(FreewayR.string.freeway_dictation_tidying),
+                style = ElementTheme.typography.fontBodySmRegular,
+                color = ElementTheme.colors.textSecondary,
+                textAlign = TextAlign.Center,
+            )
         }
         Row(verticalAlignment = Alignment.Bottom) {
             when (composerMode) {

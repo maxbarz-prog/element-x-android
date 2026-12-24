@@ -29,6 +29,7 @@ import io.element.android.features.messages.impl.MessagesNavigator
 import io.element.android.features.messages.impl.R
 import io.element.android.features.messages.impl.UserEventPermissions
 import io.element.android.features.messages.impl.freeway.FreewayReadMarker
+import io.element.android.features.messages.impl.freeway.freewayTranslatableTexts
 import io.element.android.features.messages.impl.freeway.isHiddenByFreeway
 import io.element.android.features.messages.impl.crypto.sendfailure.resolve.ResolveVerifiedUserSendFailureEvent
 import io.element.android.features.messages.impl.crypto.sendfailure.resolve.ResolveVerifiedUserSendFailureState
@@ -57,6 +58,7 @@ import io.element.android.libraries.designsystem.utils.snackbar.SnackbarMessage
 import io.element.android.libraries.di.annotations.SessionCoroutineScope
 import io.element.android.libraries.featureflag.api.FeatureFlagService
 import io.element.android.libraries.featureflag.api.FeatureFlags
+import io.element.android.libraries.freeway.FreewayTranslator
 import io.element.android.libraries.matrix.api.core.EventId
 import io.element.android.libraries.matrix.api.core.UniqueId
 import io.element.android.libraries.matrix.api.core.asEventId
@@ -385,6 +387,8 @@ class TimelinePresenter(
 
         LaunchedEffect(Unit) {
             timelineItemsFactory.timelineItems
+                // Fetched in one go before the bubbles appear, so they show translated together; each bubble then finds its translation ready.
+                .onEach { newTimelineItems -> FreewayTranslator.prefetch(newTimelineItems.freewayTranslatableTexts()) }
                 .map { newTimelineItems ->
                     newTimelineItems.toImmutableList() to timelineItemIndexer.process(newTimelineItems)
                 }

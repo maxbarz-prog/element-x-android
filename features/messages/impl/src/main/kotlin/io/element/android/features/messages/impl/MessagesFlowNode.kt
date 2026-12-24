@@ -8,6 +8,7 @@
 
 package io.element.android.features.messages.impl
 
+import android.content.Context
 import android.os.Parcelable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -42,6 +43,7 @@ import io.element.android.features.location.api.RenderingMapsNotSupportedDialog
 import io.element.android.features.location.api.ShareLocationEntryPoint
 import io.element.android.features.location.api.ShowLocationEntryPoint
 import io.element.android.features.location.api.ShowLocationMode
+import io.element.android.features.location.api.openLocationInMapsApp
 import io.element.android.features.messages.api.MessagesEntryPoint
 import io.element.android.features.messages.impl.attachments.Attachment
 import io.element.android.features.messages.impl.attachments.preview.AttachmentsPreviewNode
@@ -95,6 +97,7 @@ import io.element.android.libraries.designsystem.components.async.AsyncIndicator
 import io.element.android.libraries.designsystem.components.async.AsyncIndicatorHost
 import io.element.android.libraries.designsystem.components.async.AsyncIndicatorState
 import io.element.android.libraries.di.RoomScope
+import io.element.android.libraries.di.annotations.ApplicationContext
 import io.element.android.libraries.htmlrenderer.api.LocalMentionDisplayNames
 import io.element.android.libraries.htmlrenderer.api.MentionDisplayNames
 import io.element.android.libraries.matrix.api.core.EventId
@@ -158,6 +161,7 @@ class MessagesFlowNode(
     private val coroutineDispatchers: CoroutineDispatchers,
     private val hasVulkanSupport: DeviceHasVulkanSupport,
     private val reportRoomEntryPoint: ReportRoomEntryPoint,
+    @ApplicationContext private val context: Context,
 ) : BaseFlowNode<MessagesFlowNode.NavTarget>(
     backstack = BackStack(
         initialElement = plugins.filterIsInstance<MessagesEntryPoint.Params>().first().initialTarget.toNavTarget(),
@@ -807,6 +811,12 @@ class MessagesFlowNode(
                 )
             }
             is TimelineItemLocationContent -> {
+                val locationMode = event.content.mode
+                if (locationMode is TimelineItemLocationContent.Mode.Static && !locationService.isServiceAvailable().value) {
+                    // Freeway has no map service: the pin opens in the phone's own maps app.
+                    context.openLocationInMapsApp(locationMode.location)
+                    return true
+                }
                 if (hasVulkanSupport()) {
                     val mode = when (event.content.mode) {
                         is TimelineItemLocationContent.Mode.Live -> ShowLocationMode.Live(event.senderId)

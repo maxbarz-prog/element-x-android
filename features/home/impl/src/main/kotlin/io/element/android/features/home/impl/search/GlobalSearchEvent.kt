@@ -19,9 +19,6 @@ sealed interface GlobalSearchEvent {
     /** The visible range for the displayed search results changed. */
     data class UpdateVisibleRange(val range: IntRange) : GlobalSearchEvent
 
-    /** The user changed the search target (e.g. from "Rooms" to "Messages"). */
-    data class UpdateTarget(val target: GlobalSearchTarget) : GlobalSearchEvent
-
     /** The user triggered the keyboard search action (enter key): save the current query to the search history. */
     object SaveQueryToHistory : GlobalSearchEvent
 

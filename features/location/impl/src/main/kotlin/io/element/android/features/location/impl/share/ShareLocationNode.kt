@@ -18,6 +18,9 @@ import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedInject
 import im.vector.app.features.analytics.plan.MobileScreen
 import io.element.android.annotations.ContributesNode
+import io.element.android.features.location.api.LocationService
+import io.element.android.features.location.impl.share.freeway.FreewayShareLocationPresenter
+import io.element.android.features.location.impl.share.freeway.FreewayShareLocationView
 import io.element.android.libraries.architecture.NodeInputs
 import io.element.android.libraries.architecture.inputs
 import io.element.android.libraries.di.RoomScope
@@ -30,6 +33,8 @@ class ShareLocationNode(
     @Assisted buildContext: BuildContext,
     @Assisted plugins: List<Plugin>,
     presenterFactory: ShareLocationPresenter.Factory,
+    freewayPresenterFactory: FreewayShareLocationPresenter.Factory,
+    private val locationService: LocationService,
     analyticsService: AnalyticsService,
 ) : Node(buildContext, plugins = plugins) {
     data class Inputs(
@@ -37,6 +42,7 @@ class ShareLocationNode(
     ) : NodeInputs
 
     private val presenter = presenterFactory.create(inputs<Inputs>().timelineMode)
+    private val freewayPresenter = freewayPresenterFactory.create(inputs<Inputs>().timelineMode)
 
     init {
         lifecycle.subscribe(
@@ -48,10 +54,19 @@ class ShareLocationNode(
 
     @Composable
     override fun View(modifier: Modifier) {
-        ShareLocationView(
-            state = presenter.present(),
-            modifier = modifier,
-            navigateUp = ::navigateUp,
-        )
+        // Without a map service, Freeway shares the current location as a pin for the phone's own maps app.
+        if (locationService.isServiceAvailable().value) {
+            ShareLocationView(
+                state = presenter.present(),
+                modifier = modifier,
+                navigateUp = ::navigateUp,
+            )
+        } else {
+            FreewayShareLocationView(
+                state = freewayPresenter.present(),
+                onDone = ::navigateUp,
+                modifier = modifier,
+            )
+        }
     }
 }

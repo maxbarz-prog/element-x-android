@@ -10,11 +10,13 @@ package io.element.android.features.messages.impl.timeline.components.event
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.IconButtonDefaults
@@ -24,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import io.element.android.compound.theme.ElementTheme
@@ -39,6 +42,7 @@ import io.element.android.libraries.designsystem.theme.components.Icon
 import io.element.android.libraries.designsystem.theme.components.IconButton
 import io.element.android.libraries.designsystem.theme.components.Text
 import io.element.android.libraries.ui.strings.CommonStrings
+import io.element.android.libraries.freeway.R as FreewayR
 
 @Composable
 fun TimelineItemLocationView(
@@ -46,12 +50,18 @@ fun TimelineItemLocationView(
     onStopLiveLocationClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val mapTilerConfig = LocalMapTilerConfig.current
+    if (mapTilerConfig == null && content.mode is TimelineItemLocationContent.Mode.Static) {
+        // Freeway has no map service: show a pin card; tapping the message opens the phone's maps app.
+        FreewayLocationCard(content = content, modifier = modifier)
+        return
+    }
     Box(modifier = modifier.fillMaxWidth()) {
         StaticMapView(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(max = 188.dp),
-            mapTilerConfig = LocalMapTilerConfig.current,
+            mapTilerConfig = mapTilerConfig,
             pinVariant = content.pinVariant,
             location = content.location,
             zoom = 15.0,
@@ -63,6 +73,45 @@ fun TimelineItemLocationView(
                 mode = content.mode,
                 onStopClick = onStopLiveLocationClick,
                 modifier = Modifier.align(Alignment.BottomStart)
+            )
+        }
+    }
+}
+
+@Composable
+private fun FreewayLocationCard(
+    content: TimelineItemLocationContent,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier.padding(horizontal = 4.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .size(36.dp)
+                .background(color = ElementTheme.colors.bgCanvasDefault, shape = RoundedCornerShape(4.dp)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = CompoundIcons.LocationPinSolid(),
+                contentDescription = null,
+                tint = ElementTheme.colors.iconPrimary,
+            )
+        }
+        Column {
+            Text(
+                text = content.description?.takeIf { it.isNotBlank() } ?: stringResource(FreewayR.string.freeway_location_title),
+                style = ElementTheme.typography.fontBodyLgRegular,
+                color = ElementTheme.colors.textPrimary,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = stringResource(FreewayR.string.freeway_location_open_in_maps),
+                style = ElementTheme.typography.fontBodySmMedium,
+                color = ElementTheme.colors.textActionAccent,
             )
         }
     }

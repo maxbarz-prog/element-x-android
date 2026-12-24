@@ -12,6 +12,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
+import io.element.android.features.messages.impl.timeline.model.TimelineItem
+import io.element.android.features.messages.impl.timeline.model.event.TimelineItemEmoteContent
+import io.element.android.features.messages.impl.timeline.model.event.TimelineItemTextBasedContent
 import io.element.android.libraries.designsystem.utils.LocalUiTestMode
 import io.element.android.libraries.freeway.FreewayDisplay
 import io.element.android.libraries.freeway.FreewayTranslator
@@ -52,4 +55,14 @@ fun freewayTranslation(text: String, translate: Boolean = true): String? {
         FreewayDisplay.Pending -> stringResource(FreewayR.string.freeway_translation_in_progress)
         is FreewayDisplay.Translated -> display.translation.text
     }
+}
+
+/**
+ * The bodies of the loaded messages whose bubbles show a translation (someone else's text messages and notices),
+ * in the timeline's order, newest first, ready for [FreewayTranslator.prefetch].
+ */
+internal fun List<TimelineItem>.freewayTranslatableTexts(): List<String> = mapNotNull { item ->
+    val event = item as? TimelineItem.Event ?: return@mapNotNull null
+    val content = event.content as? TimelineItemTextBasedContent ?: return@mapNotNull null
+    content.body.takeIf { !event.isMine && event.eventId != null && content !is TimelineItemEmoteContent }
 }

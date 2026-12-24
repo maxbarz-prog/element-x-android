@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeway_location_title">Konum</string>
+    <string name="freeway_location_share_title">Mevcut konumunuz paylaşılsın mı?</string>
+    <string name="freeway_location_finding">Konumunuz bulunuyor…</string>
+    <string name="freeway_location_accuracy">Yaklaşık %1$s doğrulukla</string>
+    <string name="freeway_location_open_in_maps">Haritalar\'da aç</string>
+</resources>

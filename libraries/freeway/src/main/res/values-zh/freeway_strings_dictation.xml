@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeway_dictation_tidying">正在整理…</string>
+    <string name="freeway_a11y_dictate_message">语音输入消息</string>
+    <string name="freeway_a11y_stop_dictation">停止语音输入</string>
+</resources>

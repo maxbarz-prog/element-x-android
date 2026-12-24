@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeway_dictation_tidying">Sistemazione…</string>
+    <string name="freeway_a11y_dictate_message">Detta messaggio</string>
+    <string name="freeway_a11y_stop_dictation">Interrompi dettatura</string>
+</resources>

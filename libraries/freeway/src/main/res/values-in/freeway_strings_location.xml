@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeway_location_title">Lokasi</string>
+    <string name="freeway_location_share_title">Bagikan lokasi Anda saat ini?</string>
+    <string name="freeway_location_finding">Mencari lokasi Anda…</string>
+    <string name="freeway_location_accuracy">Akurat hingga sekitar %1$s</string>
+    <string name="freeway_location_open_in_maps">Buka di Peta</string>
+</resources>

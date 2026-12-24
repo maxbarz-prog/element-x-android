@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeway_location_title">位置情報</string>
+    <string name="freeway_location_share_title">現在地を共有しますか？</string>
+    <string name="freeway_location_finding">現在地を取得しています…</string>
+    <string name="freeway_location_accuracy">誤差 約%1$s</string>
+    <string name="freeway_location_open_in_maps">マップで開く</string>
+</resources>

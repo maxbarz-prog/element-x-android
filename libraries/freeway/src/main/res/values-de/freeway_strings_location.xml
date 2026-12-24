@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeway_location_title">Standort</string>
+    <string name="freeway_location_share_title">Deinen aktuellen Standort teilen?</string>
+    <string name="freeway_location_finding">Standort wird ermittelt…</string>
+    <string name="freeway_location_accuracy">Genau auf etwa %1$s</string>
+    <string name="freeway_location_open_in_maps">In Karten öffnen</string>
+</resources>

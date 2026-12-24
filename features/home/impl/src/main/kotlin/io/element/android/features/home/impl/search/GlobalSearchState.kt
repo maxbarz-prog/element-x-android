@@ -19,6 +19,7 @@ import io.element.android.libraries.matrix.api.room.RoomInfo
 import io.element.android.libraries.matrix.api.search.MessageSearchResult
 import io.element.android.libraries.matrix.api.timeline.item.event.getDisambiguatedDisplayName
 import io.element.android.libraries.matrix.ui.components.AttachmentThumbnailType
+import io.element.android.libraries.usersearch.api.UserSearchResult
 import kotlinx.collections.immutable.ImmutableList
 
 @Immutable
@@ -26,7 +27,6 @@ data class GlobalSearchState(
     val isEnabled: Boolean,
     val isSearchActive: Boolean,
     val queryState: TextFieldState,
-    val currentTarget: GlobalSearchTarget,
     val results: AsyncData<GlobalSearchResults>,
     val history: AsyncData<ImmutableList<SearchHistoryListItem>>,
     val showLearnMoreBottomSheet: Boolean,
@@ -34,26 +34,15 @@ data class GlobalSearchState(
 )
 
 /**
- * The target of the global search: either rooms or messages.
+ * The results of a global search, shown together in sections: people, chats, then messages.
  */
 @Immutable
-enum class GlobalSearchTarget {
-    ROOMS,
-    MESSAGES,
-}
-
-/**
- * The results of a global search, either a list of rooms or a list of messages.
- */
-@Immutable
-sealed interface GlobalSearchResults {
-    data class RoomListResults(val results: ImmutableList<RoomListRoomSummary>) : GlobalSearchResults
-    data class MessageSearchResults(val results: ImmutableList<MessageSearchListItem>) : GlobalSearchResults
-
-    fun isEmpty(): Boolean = when (this) {
-        is RoomListResults -> results.isEmpty()
-        is MessageSearchResults -> results.isEmpty()
-    }
+data class GlobalSearchResults(
+    val people: ImmutableList<UserSearchResult>,
+    val rooms: ImmutableList<RoomListRoomSummary>,
+    val messages: ImmutableList<MessageSearchListItem>,
+) {
+    fun isEmpty(): Boolean = people.isEmpty() && rooms.isEmpty() && messages.isEmpty()
 }
 
 /**
@@ -73,6 +62,8 @@ sealed interface MessageSearchListItem {
     data class Message(
         val messageSearchResult: MessageSearchResult,
         val body: String,
+        /** The text of someone else's text message, which Freeway shows in the reader's language. */
+        val translatableText: String? = null,
         override val roomInfo: RoomInfo,
         override val formattedTimestamp: String,
     ) : MessageSearchListItem {

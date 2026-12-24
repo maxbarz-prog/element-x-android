@@ -20,6 +20,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import dev.zacsweers.metro.Inject
+import io.element.android.features.home.impl.model.RoomListRoomSummary
 import io.element.android.features.home.impl.search.history.SearchHistoryResult
 import io.element.android.features.home.impl.search.history.SearchHistoryStore
 import io.element.android.libraries.androidutils.filesize.FileSizeFormatter
@@ -47,11 +48,14 @@ import io.element.android.libraries.matrix.api.timeline.item.event.ImageMessageT
 import io.element.android.libraries.matrix.api.timeline.item.event.MessageContent
 import io.element.android.libraries.matrix.api.timeline.item.event.MessageTypeWithAttachment
 import io.element.android.libraries.matrix.api.timeline.item.event.StickerMessageType
+import io.element.android.libraries.matrix.api.timeline.item.event.TextMessageType
 import io.element.android.libraries.matrix.api.timeline.item.event.VideoMessageType
 import io.element.android.libraries.matrix.api.timeline.item.event.VoiceMessageType
 import io.element.android.libraries.matrix.api.timeline.item.event.isMediaContent
 import io.element.android.libraries.matrix.ui.components.AttachmentThumbnailType
 import io.element.android.libraries.matrix.ui.messages.toPlainText
+import io.element.android.libraries.usersearch.api.UserRepository
+import io.element.android.libraries.usersearch.api.UserSearchResult
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
@@ -77,6 +81,7 @@ class GlobalSearchPresenter(
     private val coroutineDispatchers: CoroutineDispatchers,
     private val matrixClient: MatrixClient,
     private val searchHistoryStore: SearchHistoryStore,
+    private val userRepository: UserRepository,
 ) : Presenter<GlobalSearchState> {
     @Composable
     override fun present(): GlobalSearchState {
@@ -88,8 +93,10 @@ class GlobalSearchPresenter(
         val roomListSearchDataSource = remember { roomListSearchDataSourceFactory.create(coroutineScope = coroutineScope) }
         val queryState = rememberTextFieldState()
         var isSearchActive by remember { mutableStateOf(false) }
-        var searchResults: AsyncData<GlobalSearchResults> by remember { mutableStateOf(AsyncData.Uninitialized) }
-        var currentTarget: GlobalSearchTarget by remember { mutableStateOf(GlobalSearchTarget.ROOMS) }
+        // Each section is searched on its own, so a slow one (messages, people) doesn't hold back the others.
+        var people: AsyncData<ImmutableList<UserSearchResult>> by remember { mutableStateOf(AsyncData.Uninitialized) }
+        var rooms: AsyncData<ImmutableList<RoomListRoomSummary>> by remember { mutableStateOf(AsyncData.Uninitialized) }
+        var messages: AsyncData<ImmutableList<MessageSearchListItem>> by remember { mutableStateOf(AsyncData.Uninitialized) }
         val currentMessageSearch: MessageSearch = remember { messageSearchService.createMessageSearch(scope = coroutineScope) }
         var showLearnMoreBottomSheet by rememberSaveable { mutableStateOf(false) }
 
@@ -111,100 +118,110 @@ class GlobalSearchPresenter(
         }
 
         LaunchedEffect(queryState.text) {
+            val query = queryState.text.toString()
+            if (query.isEmpty()) {
+                people = AsyncData.Uninitialized
+                rooms = AsyncData.Uninitialized
+                messages = AsyncData.Uninitialized
+            } else {
+                people = AsyncData.Loading(prevData = people.dataOrNull())
+                rooms = AsyncData.Loading(prevData = rooms.dataOrNull())
+                messages = AsyncData.Loading(prevData = messages.dataOrNull())
+            }
+
             // Add a delay to avoid performing too many searches in a short period of time, which can be expensive
             delay(200.milliseconds)
-
-            searchResults = if (queryState.text.isNotEmpty()) {
-                AsyncData.Loading(prevData = searchResults.dataOrNull())
-            } else {
-                AsyncData.Uninitialized
-            }
 
             // Apply the query to the room list search, looking only for joined rooms matching the query
             launch {
                 roomListSearchDataSource.setSearchQuery(
-                    searchQuery = queryState.text.toString(),
+                    searchQuery = query,
                     additionalFilters = RoomListFilter.Joined,
                 )
             }
             // Apply the query to the message search too
             launch {
-                currentMessageSearch.setQuery(queryState.text.toString())
-                    .onFailure { Timber.e(it, "Could not set query for message search") }
+                currentMessageSearch.setQuery(query)
+                    .onFailure {
+                        Timber.e(it, "Could not set query for message search")
+                        // Don't let a failed message search hold back the other sections
+                        if (query.isNotEmpty()) messages = AsyncData.Success(persistentListOf())
+                    }
+            }
+            // And look for people by display name or Freeway username
+            if (query.isNotEmpty()) {
+                launch {
+                    userRepository.search(query).collect { searchState ->
+                        // Keep the previous people while the directory is still answering, to avoid flickering
+                        if (!searchState.isSearching || searchState.results.isNotEmpty()) {
+                            people = AsyncData.Success(searchState.results.filter(::isDisplayablePerson).toImmutableList())
+                        }
+                    }
+                    // Queries too short to search people complete without any result
+                    if (people.isLoading()) {
+                        people = AsyncData.Success(persistentListOf())
+                    }
+                }
             }
         }
 
-        LaunchedEffect(currentTarget) {
-            if (queryState.text.isNotEmpty()) {
-                searchResults = AsyncData.Loading()
+        LaunchedEffect(Unit) {
+            roomListSearchDataSource.roomSummaries.collectLatest { results ->
+                Timber.d("Room list search found ${results.size} items")
+                // The room list data source always returns some values, even if the query is empty,
+                // so we only want to update the search results if the query is not empty
+                rooms = if (queryState.text.isNotEmpty()) {
+                    AsyncData.Success(results)
+                } else {
+                    AsyncData.Uninitialized
+                }
             }
+        }
 
-            when (currentTarget) {
-                GlobalSearchTarget.ROOMS -> {
-                    roomListSearchDataSource.roomSummaries.collectLatest { results ->
-                        Timber.d("Room list search found ${results.size} items")
-                        // The room list data source always returns some values, even if the query is empty,
-                        // so we only want to update the search results if the query is not empty
-                        searchResults = if (queryState.text.isNotEmpty()) {
-                            AsyncData.Success(GlobalSearchResults.RoomListResults(results = results))
+        LaunchedEffect(Unit) {
+            combine(
+                currentMessageSearch.results,
+                currentMessageSearch.paginationState,
+            ) { results, paginationState ->
+                Pair(results, paginationState)
+            }.collectLatest { (results, paginationState) ->
+                Timber.d("Message search found ${results.size} items, pagination state: $paginationState")
+
+                // This is an intermediate state, where we received a signal that the current search finished, but the results have not been
+                // received yet.
+                if (paginationState is MessageSearchPaginationState.Idle && !paginationState.endReached && results.isEmpty()) {
+                    return@collectLatest
+                }
+
+                // Try processing the results in parallel to speed up the processing time, since we have to wait until we get the room info for each
+                // result, which can be slow if we have a lot of results. The original order is kept by using `awaitAll()`.
+                val mappedResults = results.map { result ->
+                    async(coroutineDispatchers.computation) {
+                        val roomInfo = matrixClient.getRoomInfo(result.roomId).getOrNull() ?: return@async null
+                        val formattedTimestamp = dateFormatter.format(
+                            timestamp = result.timestamp,
+                            mode = DateFormatterMode.TimeOrDate,
+                            useRelative = true
+                        )
+
+                        if (!result.content.isMediaContent()) {
+                            mapMessageContent(result, roomInfo, formattedTimestamp)
                         } else {
-                            AsyncData.Uninitialized
+                            mapMediaContent(result, roomInfo, formattedTimestamp)
                         }
                     }
                 }
-                GlobalSearchTarget.MESSAGES -> {
-                    Timber.d("Message search found ${currentMessageSearch.results.value.size} items")
-                    combine(
-                        currentMessageSearch.results,
-                        currentMessageSearch.paginationState,
-                    ) { results, paginationState ->
-                        Pair(results, paginationState)
-                    }.collectLatest { (results, paginationState) ->
-                        Timber.d("Message search found ${results.size} items, pagination state: $paginationState")
+                    .awaitAll()
+                    .mapNotNull { it }
 
-                        // This is an intermediate state, where we received a signal that the current search finished, but the results have not been
-                        // received yet.
-                        if (paginationState is MessageSearchPaginationState.Idle && !paginationState.endReached && results.isEmpty()) {
-                            return@collectLatest
-                        }
-
-                        // Try processing the results in parallel to speed up the processing time, since we have to wait until we get the room info for each
-                        // result, which can be slow if we have a lot of results. The original order is kept by using `awaitAll()`.
-                        val mappedResults = results.map { result ->
-                            async(coroutineDispatchers.computation) {
-                                val roomInfo = matrixClient.getRoomInfo(result.roomId).getOrNull() ?: return@async null
-                                val formattedTimestamp = dateFormatter.format(
-                                    timestamp = result.timestamp,
-                                    mode = DateFormatterMode.TimeOrDate,
-                                    useRelative = true
-                                )
-
-                                if (!result.content.isMediaContent()) {
-                                    mapMessageContent(result, roomInfo, formattedTimestamp)
-                                } else {
-                                    mapMediaContent(result, roomInfo, formattedTimestamp)
-                                }
-                            }
-                        }
-                            .awaitAll()
-                            .mapNotNull { it }
-
-                        searchResults = when {
-                            queryState.text.isEmpty() -> AsyncData.Uninitialized
-                            mappedResults.isNotEmpty() -> {
-                                AsyncData.Success(GlobalSearchResults.MessageSearchResults(results = mappedResults.toImmutableList()))
-                            }
-                            paginationState is MessageSearchPaginationState.Idle && paginationState.endReached -> {
-                                AsyncData.Success(GlobalSearchResults.MessageSearchResults(results = persistentListOf()))
-                            }
-                            paginationState is MessageSearchPaginationState.Loading -> {
-                                AsyncData.Loading(prevData = searchResults.dataOrNull())
-                            }
-                            else -> {
-                                AsyncData.Uninitialized
-                            }
-                        }
+                messages = when {
+                    queryState.text.isEmpty() -> AsyncData.Uninitialized
+                    paginationState is MessageSearchPaginationState.Loading -> {
+                        AsyncData.Loading(prevData = mappedResults.takeIf { it.isNotEmpty() }?.toImmutableList() ?: messages.dataOrNull())
                     }
+                    mappedResults.isNotEmpty() -> AsyncData.Success(mappedResults.toImmutableList())
+                    paginationState is MessageSearchPaginationState.Idle && paginationState.endReached -> AsyncData.Success(persistentListOf())
+                    else -> AsyncData.Uninitialized
                 }
             }
         }
@@ -212,31 +229,24 @@ class GlobalSearchPresenter(
         fun handleEvent(event: GlobalSearchEvent) {
             when (event) {
                 GlobalSearchEvent.ClearQuery -> coroutineScope.launch {
-                    searchResults = AsyncData.Uninitialized
+                    people = AsyncData.Uninitialized
+                    rooms = AsyncData.Uninitialized
+                    messages = AsyncData.Uninitialized
                     queryState.clearText()
                 }
                 GlobalSearchEvent.ToggleSearchVisibility -> {
                     isSearchActive = !isSearchActive
                     queryState.clearText()
                 }
-                is GlobalSearchEvent.UpdateVisibleRange -> {
-                    when (currentTarget) {
-                        GlobalSearchTarget.ROOMS -> coroutineScope.launch {
-                            // TODO Maybe this is not needed? We're not displaying the latest event or timestamp info so maybe we dont need to subscribe
-                            //  to the room info for each room in the search results.
-                            roomListSearchDataSource.updateVisibleRange(event.range)
-                        }
-                        GlobalSearchTarget.MESSAGES -> coroutineScope.launch {
-                            val currentCount = (searchResults.dataOrNull() as? GlobalSearchResults.MessageSearchResults)?.results?.size ?: 0
-                            val currentPaginationState = currentMessageSearch.paginationState.value
-                            val canPaginate = currentPaginationState is MessageSearchPaginationState.Idle && !currentPaginationState.endReached
-                            if (event.range.last >= currentCount - 10 && canPaginate) {
-                                currentMessageSearch.paginate()
-                            }
-                        }
+                is GlobalSearchEvent.UpdateVisibleRange -> coroutineScope.launch {
+                    // Messages are the last section, so paginate them when the end of the whole list gets close
+                    val itemCount = listOf(people, rooms, messages).sumOf { it.dataOrNull()?.size ?: 0 }
+                    val currentPaginationState = currentMessageSearch.paginationState.value
+                    val canPaginate = currentPaginationState is MessageSearchPaginationState.Idle && !currentPaginationState.endReached
+                    if (event.range.last >= itemCount - 10 && canPaginate) {
+                        currentMessageSearch.paginate()
                     }
                 }
-                is GlobalSearchEvent.UpdateTarget -> currentTarget = event.target
                 GlobalSearchEvent.SaveQueryToHistory -> {
                     val term = queryState.text.toString()
                     if (term.isNotBlank()) {
@@ -255,8 +265,6 @@ class GlobalSearchPresenter(
                             queryState.edit {
                                 replace(0, length, event.resultItem.term)
                             }
-                            searchResults = AsyncData.Loading()
-                            currentTarget = GlobalSearchTarget.ROOMS
                         }
                         is SearchHistoryListItem.Room -> Unit
                     }
@@ -283,12 +291,36 @@ class GlobalSearchPresenter(
             isEnabled = isEnabled,
             isSearchActive = isSearchActive,
             queryState = queryState,
-            currentTarget = currentTarget,
-            results = searchResults,
+            results = combineResults(people, rooms, messages),
             history = searchHistory,
             showLearnMoreBottomSheet = showLearnMoreBottomSheet,
             eventSink = ::handleEvent,
         )
+    }
+
+    /**
+     * Puts the sections together: still loading while any of them is, showing what the others already found.
+     */
+    private fun combineResults(
+        people: AsyncData<ImmutableList<UserSearchResult>>,
+        rooms: AsyncData<ImmutableList<RoomListRoomSummary>>,
+        messages: AsyncData<ImmutableList<MessageSearchListItem>>,
+    ): AsyncData<GlobalSearchResults> {
+        val sections = listOf(people, rooms, messages)
+        if (sections.all { it.isUninitialized() }) return AsyncData.Uninitialized
+        val results = GlobalSearchResults(
+            people = people.dataOrNull() ?: persistentListOf(),
+            rooms = rooms.dataOrNull() ?: persistentListOf(),
+            messages = messages.dataOrNull() ?: persistentListOf(),
+        )
+        return if (sections.any { it.isLoading() }) AsyncData.Loading(prevData = results) else AsyncData.Success(results)
+    }
+
+    /**
+     * Freeway never shows a Matrix ID, so only people with a display name or a Freeway username are listed.
+     */
+    private fun isDisplayablePerson(result: UserSearchResult): Boolean {
+        return !result.isUnresolved && (result.username != null || !result.matrixUser.displayName.isNullOrBlank())
     }
 
     private fun mapMessageContent(
@@ -306,9 +338,13 @@ class GlobalSearchPresenter(
             ),
             isDmRoom = false,
         )
+        val translatableText = (result.content as? MessageContent)
+            ?.let { content -> (content.type as? TextMessageType)?.body }
+            ?.takeIf { !matrixClient.isMe(result.senderId) }
         return MessageSearchListItem.Message(
             messageSearchResult = result,
             body = body?.toString().orEmpty(),
+            translatableText = translatableText,
             formattedTimestamp = formattedTimestamp,
             roomInfo = roomInfo,
         )

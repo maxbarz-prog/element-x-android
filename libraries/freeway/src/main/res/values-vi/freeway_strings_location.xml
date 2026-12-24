@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeway_location_title">Vị trí</string>
+    <string name="freeway_location_share_title">Chia sẻ vị trí hiện tại của bạn?</string>
+    <string name="freeway_location_finding">Đang tìm vị trí của bạn…</string>
+    <string name="freeway_location_accuracy">Chính xác trong khoảng %1$s</string>
+    <string name="freeway_location_open_in_maps">Mở trong Bản đồ</string>
+</resources>

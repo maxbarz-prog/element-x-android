@@ -24,6 +24,9 @@ sealed interface MessageComposerEvent {
     data object OpenEmojiPicker : MessageComposerEvent
     data object DismissEmojiPicker : MessageComposerEvent
     data object DeleteBackward : MessageComposerEvent
+
+    /** The microphone button: starts dictating, or finishes. */
+    data object ToggleDictation : MessageComposerEvent
     data class InsertEmoji(val emoji: String) : MessageComposerEvent
     sealed interface PickAttachmentSource : MessageComposerEvent {
         data object FromGallery : PickAttachmentSource

@@ -87,6 +87,7 @@ class RoomListDataSource(
         freewayLatestMessages.messages,
     ) { summaries, messages ->
         summaries.map { it.withLastRealMessage(messages) }.toImmutableList()
+            .also { freewayLatestMessages.prefetchTranslations(it) }
     }
 
     // When the latest event is only a notice like "X joined", the chat list shows the chat's last real message instead.

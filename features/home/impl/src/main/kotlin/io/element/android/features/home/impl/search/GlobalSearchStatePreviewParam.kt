@@ -9,6 +9,7 @@ package io.element.android.features.home.impl.search
 
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
+import io.element.android.features.home.impl.model.RoomListRoomSummary
 import io.element.android.features.home.impl.roomlist.aRoomListRoomSummaryList
 import io.element.android.libraries.architecture.AsyncData
 import io.element.android.libraries.matrix.api.core.EventId
@@ -36,6 +37,7 @@ import io.element.android.libraries.matrix.api.timeline.item.event.TextMessageTy
 import io.element.android.libraries.matrix.api.user.MatrixUser
 import io.element.android.libraries.matrix.ui.components.AttachmentThumbnailType
 import io.element.android.libraries.matrix.ui.messages.reply.aProfileDetailsReady
+import io.element.android.libraries.usersearch.api.UserSearchResult
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentMapOf
@@ -58,27 +60,28 @@ class GlobalSearchStatePreviewParam : PreviewParameterProvider<GlobalSearchState
                 aGlobalSearchState(isSearchActive = true, queryState = TextFieldState("")),
                 aGlobalSearchState(
                     isSearchActive = true,
-                    currentTarget = GlobalSearchTarget.ROOMS,
                     queryState = TextFieldState("Query"),
                     results = AsyncData.Loading(),
                 ),
                 aGlobalSearchState(
                     isSearchActive = true,
-                    currentTarget = GlobalSearchTarget.ROOMS,
                     queryState = TextFieldState("Query"),
                     results = AsyncData.Success(
-                        GlobalSearchResults.RoomListResults(
-                            results = aRoomListRoomSummaryList().mapIndexed { index, summary ->
+                        aGlobalSearchResults(
+                            people = persistentListOf(
+                                UserSearchResult(MatrixUser(UserId("@query:server.org"), "Query Person")),
+                                UserSearchResult(MatrixUser(UserId("@maria:server.org"), "Maria"), username = "query.4821"),
+                            ),
+                            rooms = aRoomListRoomSummaryList().mapIndexed { index, summary ->
                                 summary.copy(name = "Room with Query #${index + 1}")
-                            }.toPersistentList()
+                            }.toPersistentList(),
                         )
                     ),
                 ),
                 aGlobalSearchState(
                     isSearchActive = true,
-                    currentTarget = GlobalSearchTarget.MESSAGES,
                     queryState = TextFieldState("Query"),
-                    results = AsyncData.Success(GlobalSearchResults.MessageSearchResults(persistentListOf(
+                    results = AsyncData.Success(aGlobalSearchResults(messages = persistentListOf(
                         MessageSearchListItem.Message(
                             messageSearchResult = aMessageSearchResult(eventId = EventId("\$eventId1:server.org")),
                             body = "A message with Query",
@@ -103,13 +106,11 @@ class GlobalSearchStatePreviewParam : PreviewParameterProvider<GlobalSearchState
                 ),
                 aGlobalSearchState(
                     isSearchActive = true,
-                    currentTarget = GlobalSearchTarget.MESSAGES,
                     queryState = TextFieldState("Query"),
-                    results = AsyncData.Success(GlobalSearchResults.MessageSearchResults(persistentListOf())),
+                    results = AsyncData.Success(aGlobalSearchResults()),
                 ),
                 aGlobalSearchState(
                     isSearchActive = true,
-                    currentTarget = GlobalSearchTarget.ROOMS,
                     queryState = TextFieldState(),
                     results = AsyncData.Uninitialized,
                     history = AsyncData.Success(
@@ -161,16 +162,14 @@ class GlobalSearchStatePreviewParam : PreviewParameterProvider<GlobalSearchState
                 ),
                 aGlobalSearchState(
                     isSearchActive = true,
-                    currentTarget = GlobalSearchTarget.ROOMS,
                     queryState = TextFieldState("Query"),
-                    results = AsyncData.Success(GlobalSearchResults.RoomListResults(persistentListOf())),
+                    results = AsyncData.Success(aGlobalSearchResults()),
                     showLearnMoreBottomSheet = true,
                 ),
                 aGlobalSearchState(
                     isSearchActive = true,
-                    currentTarget = GlobalSearchTarget.ROOMS,
                     queryState = TextFieldState("Query"),
-                    results = AsyncData.Success(GlobalSearchResults.RoomListResults(persistentListOf())),
+                    results = AsyncData.Success(aGlobalSearchResults()),
                 ),
             )
         }
@@ -309,7 +308,6 @@ internal fun aGlobalSearchState(
     isEnabled: Boolean = true,
     isSearchActive: Boolean = false,
     queryState: TextFieldState = TextFieldState(),
-    currentTarget: GlobalSearchTarget = GlobalSearchTarget.ROOMS,
     results: AsyncData<GlobalSearchResults> = AsyncData.Uninitialized,
     history: AsyncData<ImmutableList<SearchHistoryListItem>> = AsyncData.Uninitialized,
     showLearnMoreBottomSheet: Boolean = false,
@@ -318,9 +316,18 @@ internal fun aGlobalSearchState(
     isEnabled = isEnabled,
     isSearchActive = isSearchActive,
     queryState = queryState,
-    currentTarget = currentTarget,
     results = results,
     history = history,
     showLearnMoreBottomSheet = showLearnMoreBottomSheet,
     eventSink = eventSink
+)
+
+internal fun aGlobalSearchResults(
+    people: ImmutableList<UserSearchResult> = persistentListOf(),
+    rooms: ImmutableList<RoomListRoomSummary> = persistentListOf(),
+    messages: ImmutableList<MessageSearchListItem> = persistentListOf(),
+) = GlobalSearchResults(
+    people = people,
+    rooms = rooms,
+    messages = messages,
 )

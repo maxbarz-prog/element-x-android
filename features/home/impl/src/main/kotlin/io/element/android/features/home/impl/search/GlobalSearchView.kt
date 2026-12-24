@@ -41,12 +41,12 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.SheetValue
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -96,7 +96,6 @@ import io.element.android.libraries.designsystem.theme.components.IconButton
 import io.element.android.libraries.designsystem.theme.components.LinearProgressIndicator
 import io.element.android.libraries.designsystem.theme.components.ModalBottomSheet
 import io.element.android.libraries.designsystem.theme.components.Scaffold
-import io.element.android.libraries.designsystem.theme.components.SegmentedButton
 import io.element.android.libraries.designsystem.theme.components.Text
 import io.element.android.libraries.designsystem.theme.components.TextButton
 import io.element.android.libraries.designsystem.theme.components.TopAppBar
@@ -104,12 +103,17 @@ import io.element.android.libraries.designsystem.theme.components.hide
 import io.element.android.libraries.designsystem.utils.OnVisibleRangeChangeEffect
 import io.element.android.libraries.designsystem.utils.lazyColumnContentPadding
 import io.element.android.libraries.designsystem.utils.scaffoldScrollableContentInsets
+import io.element.android.libraries.freeway.FreewayDisplay
+import io.element.android.libraries.freeway.FreewayTranslator
 import io.element.android.libraries.matrix.api.core.EventId
 import io.element.android.libraries.matrix.api.core.RoomId
+import io.element.android.libraries.matrix.api.core.UserId
 import io.element.android.libraries.matrix.ui.components.AttachmentThumbnail
 import io.element.android.libraries.matrix.ui.components.AttachmentThumbnailInfo
+import io.element.android.libraries.matrix.ui.components.MatrixUserRow
 import io.element.android.libraries.matrix.ui.model.getAvatarData
 import io.element.android.libraries.ui.strings.CommonStrings
+import io.element.android.libraries.usersearch.api.UserSearchResult
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
@@ -122,6 +126,7 @@ import kotlinx.coroutines.flow.first
 fun GlobalSearchView(
     state: GlobalSearchState,
     onSelectSearchResult: (RoomId, EventId?) -> Unit,
+    onSelectUser: (UserId) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     BackHandler(enabled = state.isSearchActive) {
@@ -143,6 +148,7 @@ fun GlobalSearchView(
                     onSelectSearchResult(roomId, eventId)
                     state.eventSink(GlobalSearchEvent.SaveRoomToHistory(roomId))
                 },
+                onSelectUser = onSelectUser,
                 onClickLearnMore = { state.eventSink(GlobalSearchEvent.ToggleLearnMoreBottomSheet(true)) },
             )
         }
@@ -156,6 +162,7 @@ private fun GlobalSearchContent(
     onBackButtonClick: () -> Unit,
     onClickLearnMore: () -> Unit,
     onSelectSearchResult: (RoomId, EventId?) -> Unit,
+    onSelectUser: (UserId) -> Unit,
 ) {
     Scaffold(
         topBar = {
@@ -170,8 +177,6 @@ private fun GlobalSearchContent(
             modifier = Modifier.padding(padding),
         ) {
             HorizontalDivider(color = ElementTheme.colors.borderInteractivePrimary)
-
-            SearchTargetSelector(state = state)
 
             val lazyListState = rememberLazyListState()
             OnVisibleRangeChangeEffect(lazyListState) { visibleRange ->
@@ -209,19 +214,17 @@ private fun GlobalSearchContent(
                     } else {
                         startSearching()
                     }
-                    results?.isEmpty() == true -> {
-                        val query = state.queryState.text.toString()
-                        when (state.currentTarget) {
-                            GlobalSearchTarget.ROOMS -> emptyRoomsSearchResults(query)
-                            GlobalSearchTarget.MESSAGES -> emptyMessagesSearchResults(
-                                query = query,
-                                onClickLearnMore = onClickLearnMore,
-                            )
-                        }
+                    // Wait for every section before saying nothing was found
+                    results?.isEmpty() == true -> if (!state.results.isLoading()) {
+                        emptySearchResults(
+                            query = state.queryState.text.toString(),
+                            onClickLearnMore = onClickLearnMore,
+                        )
                     }
                     else -> searchResultItems(
                         results = results,
                         onSearchResultSelected = onSelectSearchResult,
+                        onSelectUser = onSelectUser,
                     )
                 }
             }
@@ -359,33 +362,6 @@ private fun SearchTopAppBarContent(state: GlobalSearchState) {
     }
 }
 
-@Composable
-private fun SearchTargetSelector(state: GlobalSearchState) {
-    if (state.queryState.text.isEmpty()) return
-
-    SingleChoiceSegmentedButtonRow(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp)
-    ) {
-        SegmentedButton(
-            index = 0,
-            count = 2,
-            selected = state.currentTarget == GlobalSearchTarget.ROOMS,
-            onClick = { state.eventSink(GlobalSearchEvent.UpdateTarget(GlobalSearchTarget.ROOMS)) },
-            text = stringResource(R.string.screen_search_tab_chats),
-        )
-
-        SegmentedButton(
-            index = 1,
-            count = 2,
-            selected = state.currentTarget == GlobalSearchTarget.MESSAGES,
-            onClick = { state.eventSink(GlobalSearchEvent.UpdateTarget(GlobalSearchTarget.MESSAGES)) },
-            text = stringResource(R.string.screen_search_tab_messages),
-        )
-    }
-}
-
 private fun LazyListScope.startSearching() {
     item {
         IconTitleSubtitleMolecule(
@@ -492,18 +468,8 @@ private fun LazyListScope.searchHistory(
                         )
 
                         val canonicalAlias = result.roomInfo.canonicalAlias
-                        if (result.roomInfo.isDm) {
-                            val dmUserId = result.roomInfo.heroes.firstOrNull()?.userId
-                            dmUserId?.let { userId ->
-                                Text(
-                                    text = userId.value,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    style = ElementTheme.typography.fontBodyMdRegular,
-                                    color = ElementTheme.colors.textSecondary,
-                                )
-                            }
-                        } else if (canonicalAlias != null) {
+                        // Freeway never shows a user ID, so a DM has no second line.
+                        if (!result.roomInfo.isDm && canonicalAlias != null) {
                             Text(
                                 text = canonicalAlias.value,
                                 maxLines = 1,
@@ -533,34 +499,57 @@ private fun LazyListScope.searchHistory(
 private fun LazyListScope.searchResultItems(
     results: GlobalSearchResults?,
     onSearchResultSelected: (RoomId, EventId?) -> Unit,
+    onSelectUser: (UserId) -> Unit,
 ) {
-    when (results) {
-        null -> Unit
-        is GlobalSearchResults.RoomListResults -> roomListResults(
-            results = results.results,
-            onRoomClick = { roomId -> onSearchResultSelected(roomId, null) },
-        )
-        is GlobalSearchResults.MessageSearchResults -> messageSearchResults(
-            results = results.results,
-            onSearchResultSelected = onSearchResultSelected,
-        )
-    }
+    if (results == null) return
+    peopleResults(
+        results = results.people,
+        onUserClick = onSelectUser,
+    )
+    roomListResults(
+        results = results.rooms,
+        onRoomClick = { roomId -> onSearchResultSelected(roomId, null) },
+    )
+    messageSearchResults(
+        results = results.messages,
+        onSearchResultSelected = onSearchResultSelected,
+    )
 }
 
-private fun LazyListScope.emptyRoomsSearchResults(query: String) {
-    item {
-        IconTitleSubtitleMolecule(
+private fun LazyListScope.sectionHeader(key: String, text: @Composable () -> String) {
+    item(key = key) {
+        Text(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(40.dp),
-            title = stringResource(CommonStrings.common_no_results),
-            subTitle = stringResource(R.string.screen_search_no_results_message, query),
-            iconStyle = BigIcon.Style.Default(CompoundIcons.Search()),
+                .padding(horizontal = 16.dp, vertical = 12.dp)
+                .semantics {
+                    heading()
+                },
+            text = text(),
+            style = ElementTheme.typography.fontBodyMdMedium,
+            color = ElementTheme.colors.textSecondary,
         )
     }
 }
 
-private fun LazyListScope.emptyMessagesSearchResults(
+private fun LazyListScope.peopleResults(
+    results: ImmutableList<UserSearchResult>,
+    onUserClick: (UserId) -> Unit,
+) {
+    if (results.isEmpty()) return
+    sectionHeader(key = "people_header") { stringResource(CommonStrings.common_people) }
+    items(
+        items = results,
+        key = { result -> "person:${result.matrixUser.userId.value}" },
+    ) { result ->
+        // The repository gives people found by username a display name, so no user ID is ever shown.
+        MatrixUserRow(
+            modifier = Modifier.niceClickable(onClick = { onUserClick(result.matrixUser.userId) }),
+            matrixUser = result.matrixUser,
+        )
+    }
+}
+
+private fun LazyListScope.emptySearchResults(
     query: String,
     onClickLearnMore: () -> Unit,
 ) {
@@ -572,8 +561,8 @@ private fun LazyListScope.emptyMessagesSearchResults(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(40.dp),
-                title = stringResource(R.string.screen_search_messages_no_results_title),
-                subTitle = stringResource(R.string.screen_search_messages_no_results_message, query),
+                title = stringResource(CommonStrings.common_no_results),
+                subTitle = stringResource(R.string.screen_search_no_results_message, query),
                 iconStyle = BigIcon.Style.Default(CompoundIcons.Search()),
             )
             TextButton(
@@ -589,6 +578,8 @@ private fun LazyListScope.roomListResults(
     results: ImmutableList<RoomListRoomSummary>,
     onRoomClick: (RoomId) -> Unit,
 ) {
+    if (results.isEmpty()) return
+    sectionHeader(key = "rooms_header") { stringResource(R.string.screen_search_tab_chats) }
     itemsIndexed(
         items = results,
         key = { _, roomSummary -> roomSummary.roomId },
@@ -620,18 +611,8 @@ private fun LazyListScope.roomListResults(
                     style = ElementTheme.typography.fontBodyLgRegular,
                 )
 
-                if (result.isDm) {
-                    val userId = result.heroes.firstOrNull()?.id
-                    userId?.let {
-                        Text(
-                            text = it,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            style = ElementTheme.typography.fontBodyMdRegular,
-                            color = ElementTheme.colors.textSecondary,
-                        )
-                    }
-                } else {
+                // Freeway never shows a user ID, so a DM has no second line.
+                if (!result.isDm) {
                     result.canonicalAlias?.let {
                         Text(
                             text = it.value,
@@ -651,20 +632,8 @@ private fun LazyListScope.messageSearchResults(
     results: ImmutableList<MessageSearchListItem>,
     onSearchResultSelected: (RoomId, EventId?) -> Unit,
 ) {
-    if (results.isNotEmpty()) {
-        item {
-            Text(
-                modifier = Modifier
-                    .padding(horizontal = 16.dp, vertical = 12.dp)
-                    .semantics {
-                        heading()
-                    },
-                text = stringResource(R.string.screen_search_from_your_messages_header),
-                style = ElementTheme.typography.fontBodyMdMedium,
-                color = ElementTheme.colors.textSecondary,
-            )
-        }
-    }
+    if (results.isEmpty()) return
+    sectionHeader(key = "messages_header") { stringResource(R.string.screen_search_tab_messages) }
     itemsIndexed(
         items = results,
         contentType = { _, messageSearchResult -> messageSearchResult::class.java },
@@ -680,7 +649,7 @@ private fun LazyListScope.messageSearchResults(
                     isTombstoned = result.roomInfo.successorRoom != null
                 ),
                 roomName = freewayRoomName(result.roomInfo.name) ?: result.roomInfo.id.value,
-                body = result.body,
+                body = freewayTranslatedBody(result),
                 formattedTimestamp = result.formattedTimestamp,
             )
             is MessageSearchListItem.Media -> {
@@ -696,6 +665,27 @@ private fun LazyListScope.messageSearchResults(
                     formattedTimestamp = result.formattedTimestamp,
                 )
             }
+        }
+    }
+}
+
+/**
+ * The message in the reader's language, like the chat itself. A message whose translation is on its way shows only
+ * its sender, never the foreign text.
+ */
+@Composable
+private fun freewayTranslatedBody(result: MessageSearchListItem.Message): String {
+    val text = result.translatableText ?: return result.body
+    val version by FreewayTranslator.version.collectAsState()
+    LaunchedEffect(text) {
+        // Fails quietly where Freeway isn't set up, such as in previews.
+        runCatching { FreewayTranslator.translate(text) }
+    }
+    return remember(result, version) {
+        when (val display = runCatching { FreewayTranslator.display(text) }.getOrDefault(FreewayDisplay.Original)) {
+            is FreewayDisplay.Translated -> "${result.senderName}: ${display.translation.text}"
+            FreewayDisplay.Pending -> "${result.senderName}: "
+            FreewayDisplay.Original -> result.body
         }
     }
 }
@@ -886,6 +876,7 @@ internal fun GlobalSearchViewPreview(
         GlobalSearchView(
             state = state,
             onSelectSearchResult = { _, _ -> },
+            onSelectUser = {},
         )
     }
 }

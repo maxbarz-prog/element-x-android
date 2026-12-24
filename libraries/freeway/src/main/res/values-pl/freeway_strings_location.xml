@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeway_location_title">Lokalizacja</string>
+    <string name="freeway_location_share_title">Udostępnić bieżącą lokalizację?</string>
+    <string name="freeway_location_finding">Ustalanie lokalizacji…</string>
+    <string name="freeway_location_accuracy">Dokładność około %1$s</string>
+    <string name="freeway_location_open_in_maps">Otwórz w Mapach</string>
+</resources>

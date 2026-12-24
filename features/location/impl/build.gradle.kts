@@ -42,6 +42,7 @@ dependencies {
     implementation(projects.services.appnavstate.api)
     implementation(libs.accompanist.permission)
     implementation(projects.libraries.uiStrings)
+    implementation(projects.libraries.freeway)
     implementation(projects.libraries.dateformatter.api)
     implementation(projects.libraries.preferences.api)
     implementation(projects.libraries.push.api)

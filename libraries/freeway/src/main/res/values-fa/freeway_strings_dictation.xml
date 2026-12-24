@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeway_dictation_tidying">در حال مرتب‌سازی…</string>
+    <string name="freeway_a11y_dictate_message">دیکته کردن پیام</string>
+    <string name="freeway_a11y_stop_dictation">توقف دیکته</string>
+</resources>

@@ -59,6 +59,7 @@ dependencies {
     implementation(projects.libraries.permissions.api)
     implementation(projects.features.startchat.api)
     implementation(projects.features.userprofile.api)
+    implementation(projects.libraries.usersearch.api)
     implementation(libs.androidx.datastore.preferences)
     implementation(projects.features.preferences.impl)
     implementation(projects.features.reportroom.api)

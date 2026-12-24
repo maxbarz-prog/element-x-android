@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeway_location_title">Местоположение</string>
+    <string name="freeway_location_share_title">Поделиться текущим местоположением?</string>
+    <string name="freeway_location_finding">Определяем ваше местоположение…</string>
+    <string name="freeway_location_accuracy">Точность около %1$s</string>
+    <string name="freeway_location_open_in_maps">Открыть в Картах</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeway_location_title">위치</string>
+    <string name="freeway_location_share_title">현재 위치를 공유할까요?</string>
+    <string name="freeway_location_finding">위치를 찾는 중…</string>
+    <string name="freeway_location_accuracy">오차 약 %1$s</string>
+    <string name="freeway_location_open_in_maps">지도에서 열기</string>
+</resources>

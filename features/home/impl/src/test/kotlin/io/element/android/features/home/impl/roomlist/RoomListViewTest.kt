@@ -329,6 +329,7 @@ private fun AndroidComposeUiTest<ComponentActivity>.setRoomListView(
                 eventSink = homeEventSink,
             ),
             onRoomClick = { roomId, _ -> onRoomClick(roomId) },
+            onUserClick = EnsureNeverCalledWithParam(),
             onSettingsClick = onSettingsClick,
             onAddAccountClick = onAddAccountClick,
             onSwitchToAccount = EnsureNeverCalledWithParam(),

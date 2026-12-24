@@ -41,6 +41,8 @@ import io.element.android.libraries.matrix.test.roomlist.FakeRoomListService
 import io.element.android.libraries.matrix.test.search.FakeMessageSearch
 import io.element.android.libraries.matrix.test.search.FakeMessageSearchService
 import io.element.android.libraries.matrix.test.search.FakeSearchBackfillService
+import io.element.android.libraries.usersearch.api.UserRepository
+import io.element.android.libraries.usersearch.api.UserSearchResultState
 import io.element.android.tests.testutils.consumeItemsUntilPredicate
 import io.element.android.tests.testutils.lambda.lambdaRecorder
 import io.element.android.tests.testutils.test
@@ -48,7 +50,9 @@ import io.element.android.tests.testutils.testCoroutineDispatchers
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -63,7 +67,6 @@ class GlobalSearchPresenterTest {
                 assertThat(state.isEnabled).isFalse()
                 assertThat(state.isSearchActive).isFalse()
                 assertThat(state.queryState.text.toString()).isEmpty()
-                assertThat(state.currentTarget).isEqualTo(GlobalSearchTarget.ROOMS)
                 assertThat(state.results).isEqualTo(AsyncData.Uninitialized)
             }
 
@@ -109,22 +112,6 @@ class GlobalSearchPresenterTest {
     }
 
     @Test
-    fun `present - update target`() = runTest {
-        val presenter = createGlobalSearchPresenter()
-        presenter.test {
-            // Skip initial item
-            skipItems(1)
-
-            awaitItem().let { state ->
-                assertThat(state.currentTarget).isEqualTo(GlobalSearchTarget.ROOMS)
-                state.eventSink(GlobalSearchEvent.UpdateTarget(GlobalSearchTarget.MESSAGES))
-            }
-            assertThat(awaitItem().currentTarget).isEqualTo(GlobalSearchTarget.MESSAGES)
-            cancelAndIgnoreRemainingEvents()
-        }
-    }
-
-    @Test
     fun `present - clear query`() = runTest {
         val presenter = createGlobalSearchPresenter()
         presenter.test {
@@ -156,11 +143,9 @@ class GlobalSearchPresenterTest {
             // The filter is updated to include the search query and only search joined rooms
             assertThat(roomList.currentFilter.value).isEqualTo(RoomListFilter.all(Joined, NormalizedMatchRoomName("A query")))
 
-            // Wait for the presenter to emit a loading state before the success state
-            consumeItemsUntilPredicate { it.results is AsyncData.Loading }
-
-            val successState = awaitItem()
-            val results = (successState.results.dataOrNull() as GlobalSearchResults.RoomListResults).results
+            // Wait for the presenter to emit the rooms, while the other sections may still be loading
+            val successState = consumeItemsUntilPredicate { it.results.dataOrNull()?.rooms?.isNotEmpty() == true }.last()
+            val results = successState.results.dataOrNull()!!.rooms
             assertThat(results).hasSize(1)
             cancelAndIgnoreRemainingEvents()
         }
@@ -180,19 +165,15 @@ class GlobalSearchPresenterTest {
             testScheduler.advanceUntilIdle()
             roomList.summaries.emit(listOf(aRoomSummary()))
 
-            // Wait for the presenter to emit a loading state before the success state
-            consumeItemsUntilPredicate { it.results is AsyncData.Loading }
-
-            val successState = awaitItem()
-            val results = (successState.results.dataOrNull() as GlobalSearchResults.RoomListResults).results
+            // Wait for the presenter to emit the rooms, while the other sections may still be loading
+            val successState = consumeItemsUntilPredicate { it.results.dataOrNull()?.rooms?.isNotEmpty() == true }.last()
+            val results = successState.results.dataOrNull()!!.rooms
             assertThat(results).hasSize(1)
 
             // Remove the query
             successState.queryState.edit { replace(0, length, "") }
-            // Skip the intermediate state where the query is empty but results are still present
-            skipItems(1)
-            // It's back to the uninitialized state
-            assertThat(awaitItem().results).isInstanceOf(AsyncData.Uninitialized::class.java)
+            // It's back to the uninitialized state, after an intermediate state where the query is empty but results are still present
+            consumeItemsUntilPredicate { it.results.isUninitialized() }
             // This happens even if for some reason the room results still contained any items
             assertThat(roomList.summaries.value).isNotEmpty()
         }
@@ -212,15 +193,14 @@ class GlobalSearchPresenterTest {
         )
         presenter.test {
             val initialState = awaitItem()
-            initialState.eventSink(GlobalSearchEvent.UpdateTarget(GlobalSearchTarget.MESSAGES))
             initialState.queryState.edit { append("A query") }
             testScheduler.advanceUntilIdle()
 
             messageSearch.emitResults(persistentListOf(aMessageSearchResult()))
             testScheduler.advanceUntilIdle()
 
-            val successState = consumeItemsUntilPredicate { it.results is AsyncData.Success }.last()
-            val results = (successState.results.dataOrNull() as GlobalSearchResults.MessageSearchResults).results
+            val successState = consumeItemsUntilPredicate { it.results.dataOrNull()?.messages?.isNotEmpty() == true }.last()
+            val results = successState.results.dataOrNull()!!.messages
             assertThat(results).hasSize(1)
             assertThat(results.first()).isInstanceOf(MessageSearchListItem.Message::class.java)
             cancelAndIgnoreRemainingEvents()
@@ -241,24 +221,21 @@ class GlobalSearchPresenterTest {
         )
         presenter.test {
             val initialState = awaitItem()
-            initialState.eventSink(GlobalSearchEvent.UpdateTarget(GlobalSearchTarget.MESSAGES))
             initialState.queryState.edit { append("A query") }
             testScheduler.advanceUntilIdle()
 
             messageSearch.emitResults(persistentListOf(aMessageSearchResult()))
             testScheduler.advanceUntilIdle()
 
-            val successState = consumeItemsUntilPredicate { it.results is AsyncData.Success }.last()
-            val results = (successState.results.dataOrNull() as GlobalSearchResults.MessageSearchResults).results
+            val successState = consumeItemsUntilPredicate { it.results.dataOrNull()?.messages?.isNotEmpty() == true }.last()
+            val results = successState.results.dataOrNull()!!.messages
             assertThat(results).hasSize(1)
             assertThat(results.first()).isInstanceOf(MessageSearchListItem.Message::class.java)
 
             // Remove the query
             successState.queryState.edit { replace(0, length, "") }
-            // Skip the intermediate state where the query is empty but results are still present
-            skipItems(1)
-            // It's back to the uninitialized state
-            assertThat(awaitItem().results).isInstanceOf(AsyncData.Uninitialized::class.java)
+            // It's back to the uninitialized state, after an intermediate state where the query is empty but results are still present
+            consumeItemsUntilPredicate { it.results.isUninitialized() }
             // This happens even if for some reason the message results still contained any items
             assertThat(messageSearch.results.value).isNotEmpty()
         }
@@ -278,12 +255,11 @@ class GlobalSearchPresenterTest {
         )
         presenter.test {
             val initialState = awaitItem()
-            initialState.eventSink(GlobalSearchEvent.UpdateTarget(GlobalSearchTarget.MESSAGES))
             initialState.queryState.edit { append("A query") }
             testScheduler.advanceUntilIdle()
 
             messageSearch.emitResults(persistentListOf(aMessageSearchResult()))
-            val successState = consumeItemsUntilPredicate { it.results is AsyncData.Success }.last()
+            val successState = consumeItemsUntilPredicate { it.results.dataOrNull()?.messages?.isNotEmpty() == true }.last()
 
             successState.eventSink(GlobalSearchEvent.UpdateVisibleRange(IntRange(0, 0)))
             runCurrent()
@@ -485,6 +461,7 @@ private fun TestScope.createGlobalSearchPresenter(
     matrixClient: MatrixClient =
     FakeMatrixClient(searchBackfillService = FakeSearchBackfillService(startSearchBackfillLambda = { Result.success(FakeSdkPendingTask()) })),
     searchHistoryStore: SearchHistoryStore = FakeSearchHistoryStore(),
+    userRepository: UserRepository = NoPeopleUserRepository(),
 ): GlobalSearchPresenter {
     return GlobalSearchPresenter(
         roomListSearchDataSourceFactory = object : RoomListSearchDataSource.Factory {
@@ -506,5 +483,11 @@ private fun TestScope.createGlobalSearchPresenter(
         coroutineDispatchers = testCoroutineDispatchers(),
         matrixClient = matrixClient,
         searchHistoryStore = searchHistoryStore,
+        userRepository = userRepository,
     )
+}
+
+/** Finds nobody, straight away, so the people section doesn't hold back the others. */
+private class NoPeopleUserRepository : UserRepository {
+    override fun search(query: String): Flow<UserSearchResultState> = flowOf(UserSearchResultState(results = emptyList(), isSearching = false))
 }

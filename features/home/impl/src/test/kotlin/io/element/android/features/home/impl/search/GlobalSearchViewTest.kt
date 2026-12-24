@@ -23,11 +23,15 @@ import io.element.android.features.home.impl.model.aRoomListRoomSummary
 import io.element.android.libraries.architecture.AsyncData
 import io.element.android.libraries.matrix.api.core.EventId
 import io.element.android.libraries.matrix.api.core.RoomId
+import io.element.android.libraries.matrix.api.core.UserId
+import io.element.android.libraries.matrix.api.user.MatrixUser
 import io.element.android.libraries.ui.strings.CommonStrings
+import io.element.android.libraries.usersearch.api.UserSearchResult
+import io.element.android.tests.testutils.EnsureCalledOnceWithParam
 import io.element.android.tests.testutils.EnsureCalledOnceWithTwoParams
+import io.element.android.tests.testutils.EnsureNeverCalledWithParam
 import io.element.android.tests.testutils.EnsureNeverCalledWithTwoParams
 import io.element.android.tests.testutils.EventsRecorder
-import io.element.android.tests.testutils.clickOn
 import io.element.android.tests.testutils.pressBack
 import io.element.android.tests.testutils.pressBackKey
 import io.element.android.tests.testutils.robolectric.RobolectricTest
@@ -87,37 +91,23 @@ class GlobalSearchViewTest : RobolectricTest() {
     }
 
     @Test
-    fun `search target selector - clicking on 'Chats' emits the expected Event`() = runAndroidComposeUiTest {
-        val eventsRecorder = EventsRecorder<GlobalSearchEvent>()
+    fun `clicking on a person result - invokes the callback`() = runAndroidComposeUiTest {
+        val userId = UserId("@maria:server.org")
+        val onSelectUser = EnsureCalledOnceWithParam(userId, Unit)
         setGlobalSearchView(
             state = aGlobalSearchState(
                 isSearchActive = true,
-                currentTarget = GlobalSearchTarget.MESSAGES,
-                queryState = TextFieldState("Query"),
-                eventSink = eventsRecorder,
+                queryState = TextFieldState("Mar"),
+                results = AsyncData.Success(
+                    aGlobalSearchResults(
+                        people = persistentListOf(UserSearchResult(MatrixUser(userId, "Maria"), username = "maria.4821")),
+                    )
+                ),
             ),
+            onSelectUser = onSelectUser,
         )
-        // Remove automatic initial events
-        eventsRecorder.clear()
-        clickOn(R.string.screen_search_tab_chats)
-        eventsRecorder.assertSingle(GlobalSearchEvent.UpdateTarget(GlobalSearchTarget.ROOMS))
-    }
-
-    @Test
-    fun `search target selector - clicking on 'Messages' emits the expected Event`() = runAndroidComposeUiTest {
-        val eventsRecorder = EventsRecorder<GlobalSearchEvent>()
-        setGlobalSearchView(
-            state = aGlobalSearchState(
-                isSearchActive = true,
-                currentTarget = GlobalSearchTarget.ROOMS,
-                queryState = TextFieldState("Query"),
-                eventSink = eventsRecorder,
-            ),
-        )
-        // Remove automatic initial events
-        eventsRecorder.clear()
-        clickOn(R.string.screen_search_tab_messages)
-        eventsRecorder.assertSingle(GlobalSearchEvent.UpdateTarget(GlobalSearchTarget.MESSAGES))
+        onNodeWithText("Maria").performClick()
+        onSelectUser.assertSuccess()
     }
 
     @Test
@@ -128,11 +118,10 @@ class GlobalSearchViewTest : RobolectricTest() {
         setGlobalSearchView(
             state = aGlobalSearchState(
                 isSearchActive = true,
-                currentTarget = GlobalSearchTarget.ROOMS,
                 queryState = TextFieldState("Query"),
                 results = AsyncData.Success(
-                    GlobalSearchResults.RoomListResults(
-                        persistentListOf(
+                    aGlobalSearchResults(
+                        rooms = persistentListOf(
                             aRoomListRoomSummary(id = roomId.value, name = "A room result"),
                         )
                     )
@@ -157,11 +146,10 @@ class GlobalSearchViewTest : RobolectricTest() {
         setGlobalSearchView(
             state = aGlobalSearchState(
                 isSearchActive = true,
-                currentTarget = GlobalSearchTarget.MESSAGES,
                 queryState = TextFieldState("Query"),
                 results = AsyncData.Success(
-                    GlobalSearchResults.MessageSearchResults(
-                        persistentListOf(
+                    aGlobalSearchResults(
+                        messages = persistentListOf(
                             MessageSearchListItem.Message(
                                 messageSearchResult = aMessageSearchResult(roomId = roomId, eventId = eventId),
                                 body = "A message body",
@@ -276,37 +264,24 @@ class GlobalSearchViewTest : RobolectricTest() {
         setGlobalSearchView(
             state = aGlobalSearchState(
                 isSearchActive = true,
-                currentTarget = GlobalSearchTarget.ROOMS,
                 queryState = TextFieldState("Query"),
-                results = AsyncData.Success(GlobalSearchResults.RoomListResults(persistentListOf())),
+                results = AsyncData.Success(aGlobalSearchResults()),
             ),
         )
         val noResults = activity!!.getString(R.string.screen_search_no_results_message, "Query")
         onNodeWithText(noResults).assertIsDisplayed()
     }
 
-    @Test
-    fun `with empty messages results - displays the no results placeholder`() = runAndroidComposeUiTest {
-        setGlobalSearchView(
-            state = aGlobalSearchState(
-                isSearchActive = true,
-                currentTarget = GlobalSearchTarget.MESSAGES,
-                queryState = TextFieldState("Query"),
-                results = AsyncData.Success(GlobalSearchResults.MessageSearchResults(persistentListOf())),
-            ),
-        )
-        val noResults = activity!!.getString(R.string.screen_search_messages_no_results_message, "Query")
-        onNodeWithText(noResults).assertIsDisplayed()
-    }
-
     private fun AndroidComposeUiTest<ComponentActivity>.setGlobalSearchView(
         state: GlobalSearchState,
         onSelectSearchResult: (RoomId, EventId?) -> Unit = EnsureNeverCalledWithTwoParams(),
+        onSelectUser: (UserId) -> Unit = EnsureNeverCalledWithParam(),
     ) {
         setContent {
             GlobalSearchView(
                 state = state,
                 onSelectSearchResult = onSelectSearchResult,
+                onSelectUser = onSelectUser,
             )
         }
     }

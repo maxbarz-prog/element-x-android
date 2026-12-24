@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeway_location_title">Locatie</string>
+    <string name="freeway_location_share_title">Je huidige locatie delen?</string>
+    <string name="freeway_location_finding">Je locatie wordt bepaald…</string>
+    <string name="freeway_location_accuracy">Nauwkeurig tot ongeveer %1$s</string>
+    <string name="freeway_location_open_in_maps">Openen in Kaarten</string>
+</resources>

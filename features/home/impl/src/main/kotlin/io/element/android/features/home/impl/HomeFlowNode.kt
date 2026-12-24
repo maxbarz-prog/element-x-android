@@ -238,6 +238,7 @@ class HomeFlowNode(
             HomeView(
                 homeState = state,
                 onRoomClick = ::navigateToRoom,
+                onUserClick = { userId -> backstack.push(NavTarget.UserProfile(userId)) },
                 onSettingsClick = callback::navigateToSettings,
                 onAddAccountClick = callback::navigateToAddAccount,
                 onSwitchToAccount = callback::navigateToSession,

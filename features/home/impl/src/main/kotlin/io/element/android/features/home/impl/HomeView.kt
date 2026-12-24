@@ -66,12 +66,14 @@ import io.element.android.libraries.designsystem.utils.snackbar.rememberSnackbar
 import io.element.android.libraries.matrix.api.core.EventId
 import io.element.android.libraries.matrix.api.core.RoomId
 import io.element.android.libraries.matrix.api.core.SessionId
+import io.element.android.libraries.matrix.api.core.UserId
 import io.element.android.libraries.ui.strings.CommonStrings
 
 @Composable
 fun HomeView(
     homeState: HomeState,
     onRoomClick: (RoomId, EventId?) -> Unit,
+    onUserClick: (UserId) -> Unit,
     onSettingsClick: () -> Unit,
     onAddAccountClick: () -> Unit,
     onSwitchToAccount: (SessionId) -> Unit,
@@ -134,6 +136,7 @@ fun HomeView(
             GlobalSearchView(
                 state = state.globalSearchState,
                 onSelectSearchResult = { roomId, eventId -> if (firstThrottler.canHandle()) onRoomClick(roomId, eventId) },
+                onSelectUser = { userId -> if (firstThrottler.canHandle()) onUserClick(userId) },
                 modifier = Modifier
                     .fillMaxSize()
                     .background(ElementTheme.colors.bgCanvasDefault),
@@ -320,6 +323,7 @@ internal fun HomeViewPreview(@PreviewParameter(HomeStatePreviewParam::class) sta
     HomeView(
         homeState = state,
         onRoomClick = { _, _ -> },
+        onUserClick = {},
         onSettingsClick = {},
         onAddAccountClick = {},
         onSwitchToAccount = {},
@@ -342,6 +346,7 @@ internal fun HomeViewA11yPreview() = ElementPreview {
     HomeView(
         homeState = aHomeState(),
         onRoomClick = { _, _ -> },
+        onUserClick = {},
         onSettingsClick = {},
         onAddAccountClick = {},
         onSwitchToAccount = {},

@@ -488,11 +488,7 @@ internal fun RoomSummaryRowPreview(@PreviewParameter(RoomListRoomSummaryPreviewP
  */
 @Composable
 private fun freewayTranslatedPreview(preview: AnnotatedString): AnnotatedString {
-    val prefixEnd = preview.spanStyles
-        .firstOrNull { it.start == 0 && it.item.fontWeight == FontWeight.Bold }
-        ?.end
-        ?.takeIf { preview.text.startsWith(": ", startIndex = it) }
-        ?.plus(2) ?: 0
+    val prefixEnd = freewayPreviewPrefixEnd(preview)
     val prefix = preview.subSequence(0, prefixEnd)
     val body = preview.text.substring(prefixEnd)
     val version by FreewayTranslator.version.collectAsState()
@@ -509,3 +505,9 @@ private fun freewayTranslatedPreview(preview: AnnotatedString): AnnotatedString 
     }
 }
 
+/** Where a group preview's bold "Name: " prefix ends, or 0 without one; the text after it is what gets translated. */
+internal fun freewayPreviewPrefixEnd(preview: AnnotatedString): Int = preview.spanStyles
+    .firstOrNull { it.start == 0 && it.item.fontWeight == FontWeight.Bold }
+    ?.end
+    ?.takeIf { preview.text.startsWith(": ", startIndex = it) }
+    ?.plus(2) ?: 0

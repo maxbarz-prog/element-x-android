@@ -142,6 +142,8 @@ internal fun MessageComposerView(
         onTyping = ::onTyping,
         onSelectRichContent = ::sendUri,
         onAddEmoji = onToggleEmojiPicker,
+        dictationState = state.dictationState,
+        onDictationClick = { state.eventSink(MessageComposerEvent.ToggleDictation) },
     )
 
     AsyncActionView(

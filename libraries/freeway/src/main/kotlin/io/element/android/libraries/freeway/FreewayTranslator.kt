@@ -10,6 +10,10 @@ import android.view.textclassifier.TextClassificationManager
 import android.view.textclassifier.TextLanguage
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -17,6 +21,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.builtins.ListSerializer
@@ -51,6 +56,9 @@ object FreewayTranslator {
     private const val RETRY_FAILED_AFTER_MS = 30_000L
     private const val RETRY_ATTEMPTS = 6
     private const val RETRY_INTERVAL_MS = 31_000L
+    private const val MAXIMUM_BATCH_SIZE = 50
+    private const val BATCH_TIMEOUT_SECONDS = 30L
+    private const val BATCH_UNAVAILABLE_RECHECK_MS = 15 * 60_000L
 
     @Serializable
     private data class Key(val text: String, val language: String)
@@ -68,6 +76,20 @@ object FreewayTranslator {
     )
 
     @Serializable
+    private data class BatchRequestBody(val items: List<RequestBody>)
+
+    /** One result per requested item, in the same order; `null` where that item couldn't be translated. */
+    @Serializable
+    private data class BatchResponseBody(val results: List<ResponseBody?>)
+
+    private sealed interface BatchOutcome {
+        data class Results(val translations: List<FreewayTranslation?>) : BatchOutcome
+        /** The service doesn't offer batches yet, so each message is fetched on its own. */
+        data object Unavailable : BatchOutcome
+        data object Failed : BatchOutcome
+    }
+
+    @Serializable
     private data class LanguageBody(val language: String)
 
     @Serializable
@@ -79,6 +101,8 @@ object FreewayTranslator {
     private val foreign = HashMap<Key, Boolean?>()
     private val inFlight = HashMap<Key, CompletableDeferred<FreewayTranslation?>>()
     private var lastFailure = 0L
+    // When the service last answered that it has no batch endpoint.
+    @Volatile private var batchUnavailableSince = 0L
     private var saveJob: Job? = null
 
     private val _version = MutableStateFlow(0)
@@ -166,6 +190,112 @@ object FreewayTranslator {
             if (attempt < RETRY_ATTEMPTS - 1) delay(RETRY_INTERVAL_MS)
         }
         return null
+    }
+
+    /**
+     * Fetches translations for many incoming messages in as few requests as possible, so they arrive together and the
+     * views find them ready. Texts already translated, on the way, recently failed or clearly in the reader's language
+     * are skipped; a [translate] call for a text being prefetched waits for the batch instead of asking again.
+     * List the most important texts first. Returns at once; the work happens in the background.
+     */
+    fun prefetch(texts: List<String>) {
+        if (texts.isEmpty()) return
+        // Fails quietly where Freeway isn't set up, such as in tests.
+        val language = runCatching { FreewayLanguages.target }.getOrNull() ?: return
+        Freeway.scope.launch {
+            runCatching { prefetchNow(texts, language) }
+        }
+    }
+
+    private suspend fun prefetchNow(texts: List<String>, language: String) {
+        val now = System.currentTimeMillis()
+        if (now - batchUnavailableSince < BATCH_UNAVAILABLE_RECHECK_MS) return
+        Freeway.accessToken() ?: return
+        // Claimed first, before the slower language check, so the views' own requests find them already on their way.
+        val claimed = mutableListOf<Pair<Key, CompletableDeferred<FreewayTranslation?>>>()
+        lock.withLock {
+            if (now - lastFailure < RETRY_DELAY_AFTER_FAILURE_MS) return
+            for (text in texts.distinct()) {
+                if (!isTranslatable(text)) continue
+                val key = Key(text, language)
+                if (inFlight.containsKey(key)) continue
+                val skip = synchronized(cache) {
+                    cache.containsKey(key) || failedAt[key]?.let { now - it < RETRY_FAILED_AFTER_MS } == true
+                }
+                if (skip) continue
+                val deferred = CompletableDeferred<FreewayTranslation?>()
+                inFlight[key] = deferred
+                claimed += key to deferred
+            }
+        }
+        if (claimed.isEmpty()) return
+
+        // Same rule as the views: text clearly in the reader's language is never sent (and the views never wait on it).
+        val (native, foreignOrUnsure) = runCatching {
+            claimed.partition { (key, _) -> isForeign(key) == false }
+        }.getOrElse { claimed to emptyList() }
+        if (native.isNotEmpty()) {
+            lock.withLock { native.forEach { (key, _) -> inFlight.remove(key) } }
+            native.forEach { (_, deferred) -> deferred.complete(null) }
+        }
+        foreignOrUnsure.chunked(MAXIMUM_BATCH_SIZE).forEach { chunk ->
+            Freeway.scope.launch { runCatching { runBatch(chunk) } }
+        }
+    }
+
+    /** Fetches one batch and stores its results exactly like [translate] does, all at once so the views update together. */
+    private suspend fun runBatch(chunk: List<Pair<Key, CompletableDeferred<FreewayTranslation?>>>) {
+        var outcome: BatchOutcome = BatchOutcome.Failed
+        var results: List<FreewayTranslation?> = List(chunk.size) { null }
+        try {
+            outcome = requestBatch(chunk.map { it.first })
+            results = when (val finished = outcome) {
+                is BatchOutcome.Results -> chunk.indices.map { finished.translations.getOrNull(it) }
+                BatchOutcome.Unavailable -> coroutineScope { chunk.map { (key, _) -> async { request(key) } }.awaitAll() }
+                BatchOutcome.Failed -> results
+            }
+        } finally {
+            // Always released, so no view is left waiting on a batch that went wrong.
+            val now = System.currentTimeMillis()
+            withContext(NonCancellable) {
+                lock.withLock {
+                    synchronized(cache) {
+                        chunk.forEachIndexed { index, (key, _) ->
+                            inFlight.remove(key)
+                            val translation = results[index]
+                            if (translation != null) {
+                                cache[key] = translation
+                                failedAt.remove(key)
+                            } else {
+                                failedAt[key] = now
+                            }
+                        }
+                        if (outcome == BatchOutcome.Failed) lastFailure = now
+                    }
+                }
+            }
+            chunk.forEachIndexed { index, (_, deferred) -> deferred.complete(results[index]) }
+            _version.value++
+            if (results.any { it != null }) scheduleSave()
+        }
+    }
+
+    private suspend fun requestBatch(keys: List<Key>): BatchOutcome {
+        val body = Freeway.json.encodeToString(
+            BatchRequestBody.serializer(),
+            BatchRequestBody(keys.map { RequestBody(it.text, it.language) }),
+        )
+        // A batch takes longer than one message, but the reader still shouldn't wait on it forever.
+        val reply = Freeway.send("${Freeway.TRANSLATE_BASE_URL}/translate/batch", "POST", body, timeoutSeconds = BATCH_TIMEOUT_SECONDS)
+            ?: return BatchOutcome.Failed
+        if (reply.status == 404) {
+            batchUnavailableSince = System.currentTimeMillis()
+            return BatchOutcome.Unavailable
+        }
+        if (reply.status != 200) return BatchOutcome.Failed
+        val decoded = runCatching { Freeway.json.decodeFromString(BatchResponseBody.serializer(), reply.body) }.getOrNull()
+            ?: return BatchOutcome.Failed
+        return BatchOutcome.Results(decoded.results.map { result -> result?.let { FreewayTranslation(it.translation, it.sameLanguage ?: false) } })
     }
 
     /** Tells the service which language this user reads in, so messages sent to them are translated before they open the chat. */

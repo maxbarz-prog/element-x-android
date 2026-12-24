@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeway_location_title">موقعیت مکانی</string>
+    <string name="freeway_location_share_title">موقعیت فعلی‌تان هم‌رسانی شود؟</string>
+    <string name="freeway_location_finding">در حال یافتن موقعیت شما…</string>
+    <string name="freeway_location_accuracy">دقت حدود %1$s</string>
+    <string name="freeway_location_open_in_maps">باز کردن در نقشه</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeway_dictation_tidying">Bezig met opschonen…</string>
+    <string name="freeway_a11y_dictate_message">Bericht dicteren</string>
+    <string name="freeway_a11y_stop_dictation">Dicteren stoppen</string>
+</resources>

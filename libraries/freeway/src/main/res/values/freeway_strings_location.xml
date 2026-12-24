@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="freeway_location_title">Location</string>
+    <string name="freeway_location_share_title">Share your current location?</string>
+    <string name="freeway_location_finding">Finding your location…</string>
+    <string name="freeway_location_accuracy">Accurate to about %1$s</string>
+    <string name="freeway_location_open_in_maps">Open in Maps</string>
+</resources>

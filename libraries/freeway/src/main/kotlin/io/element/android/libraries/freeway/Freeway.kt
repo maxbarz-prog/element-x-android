@@ -78,7 +78,14 @@ object Freeway {
     /** A finished request: its status code and body, or `null` when the service couldn't be reached. */
     internal class Reply(val status: Int, val body: String)
 
-    internal suspend fun send(url: String, method: String, jsonBody: String? = null, token: String? = null): Reply? {
+    /** @param timeoutSeconds overrides the usual 20 s limit, for requests the service needs longer to answer. */
+    internal suspend fun send(
+        url: String,
+        method: String,
+        jsonBody: String? = null,
+        token: String? = null,
+        timeoutSeconds: Long? = null,
+    ): Reply? {
         val bearer = token ?: accessToken() ?: return null
         val request = Request.Builder()
             .url(url)
@@ -86,7 +93,8 @@ object Freeway {
             .method(method, jsonBody?.toRequestBody("application/json".toMediaType()))
             .build()
         return suspendCancellableCoroutine { continuation ->
-            val call = http.newCall(request)
+            val client = timeoutSeconds?.let { http.newBuilder().callTimeout(it, TimeUnit.SECONDS).build() } ?: http
+            val call = client.newCall(request)
             continuation.invokeOnCancellation { call.cancel() }
             call.enqueue(object : Callback {
                 override fun onFailure(call: Call, e: IOException) {
