@@ -333,9 +333,9 @@ private fun MessagePreviewAndIndicatorRow(
                     Spacer(modifier = Modifier.width(6.dp))
                 }
                 val messagePreview = room.latestEvent.content()
-                val annotatedMessagePreview = freewayTranslatedPreview(
-                    messagePreview as? AnnotatedString ?: AnnotatedString(text = messagePreview?.toString().orEmpty())
-                )
+                val preview = messagePreview as? AnnotatedString ?: AnnotatedString(text = messagePreview?.toString().orEmpty())
+                // Like the chat itself, the user's own messages are shown exactly as written; only others' are translated.
+                val annotatedMessagePreview = if (room.latestEvent.isOwnMessage()) preview else freewayTranslatedPreview(preview)
                 Text(
                     modifier = Modifier
                         .weight(1f)

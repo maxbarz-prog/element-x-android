@@ -119,6 +119,7 @@ class RoomListRoomSummaryFactory(
                 LatestEvent.Synced(
                     content = content,
                     chatChangeTimestamp = latestEvent.timestamp.takeIf { isChatChange },
+                    isOwn = latestEvent.isOwn,
                 )
             }
             is LatestEventValue.RoomInvite -> LatestEvent.None

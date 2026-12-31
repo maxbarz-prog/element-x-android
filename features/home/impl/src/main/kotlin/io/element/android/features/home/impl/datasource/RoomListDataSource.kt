@@ -91,12 +91,12 @@ class RoomListDataSource(
     }
 
     // When the latest event is only a notice like "X joined", the chat list shows the chat's last real message instead.
-    private fun RoomListRoomSummary.withLastRealMessage(messages: Map<RoomId, String>): RoomListRoomSummary {
+    private fun RoomListRoomSummary.withLastRealMessage(messages: Map<RoomId, FreewayLatestMessages.LastMessage>): RoomListRoomSummary {
         val latest = latestEvent as? LatestEvent.Synced ?: return this
         val noticeTimestamp = latest.chatChangeTimestamp ?: return this
         freewayLatestMessages.load(roomId, noticeTimestamp)
         val message = messages[roomId] ?: return this
-        return copy(latestEvent = latest.copy(content = message))
+        return copy(latestEvent = latest.copy(content = message.text, isOwn = message.isOwn))
     }
 
     val loadingState = roomList.loadingState

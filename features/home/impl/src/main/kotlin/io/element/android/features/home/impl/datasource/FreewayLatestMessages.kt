@@ -58,10 +58,13 @@ class FreewayLatestMessages(
     private val coroutineDispatchers: CoroutineDispatchers,
     @SessionCoroutineScope private val sessionCoroutineScope: CoroutineScope,
 ) {
-    private val _messages = MutableStateFlow<Map<RoomId, String>>(emptyMap())
+    /** A chat's last text message, and whether the user sent it (their own messages are never translated). */
+    data class LastMessage(val text: String, val isOwn: Boolean)
 
-    /** The text of the last message of each chat loaded so far. */
-    val messages: StateFlow<Map<RoomId, String>> = _messages.asStateFlow()
+    private val _messages = MutableStateFlow<Map<RoomId, LastMessage>>(emptyMap())
+
+    /** The last message of each chat loaded so far. */
+    val messages: StateFlow<Map<RoomId, LastMessage>> = _messages.asStateFlow()
 
     // The notice each chat's message was loaded for, so a newer notice loads it again.
     private val loadedFor = ConcurrentHashMap<RoomId, Long>()
@@ -75,7 +78,7 @@ class FreewayLatestMessages(
         if (loadedFor.put(roomId, noticeTimestamp) == noticeTimestamp) return
         sessionCoroutineScope.launch {
             fetch(roomId).fold(
-                onSuccess = { text -> if (text != null) _messages.update { it + (roomId to text) } },
+                onSuccess = { message -> if (message != null) _messages.update { it + (roomId to message) } },
                 // Tried again the next time the chat list changes.
                 onFailure = { loadedFor.remove(roomId, noticeTimestamp) },
             )
@@ -99,7 +102,10 @@ class FreewayLatestMessages(
         // Freeway isn't set up when the app runs without its services (e.g. in tests): nothing to prefetch for then.
         if (runCatching { FreewayLanguages.target }.isFailure) return
         val listed = rooms.filter { it.displayType == RoomSummaryDisplayType.ROOM && !it.isTombstoned }.take(MAX_PREFETCHED_ROOMS)
-        FreewayTranslator.prefetch(listed.mapNotNull { room -> (room.latestEvent as? LatestEvent.Synced)?.content?.let(::previewBody) })
+        // The user's own messages are shown as written, so only others' previews are translated.
+        FreewayTranslator.prefetch(
+            listed.mapNotNull { room -> (room.latestEvent as? LatestEvent.Synced)?.takeIf { !it.isOwn }?.content?.let(::previewBody) }
+        )
 
         val unread = listed
             .filter { it.numberOfUnreadMessages > 0 || it.numberOfUnreadNotifications > 0 }
@@ -128,7 +134,7 @@ class FreewayLatestMessages(
         return preview.toString().substring(prefixEnd).takeIf { it.isNotBlank() }
     }
 
-    private suspend fun fetch(roomId: RoomId): Result<String?> = fetchMessages(roomId, limit = 5).mapCatching(::lastText)
+    private suspend fun fetch(roomId: RoomId): Result<LastMessage?> = fetchMessages(roomId, limit = 5).mapCatching(::lastText)
 
     private suspend fun fetchMessages(roomId: RoomId, limit: Int): Result<String> = withContext(coroutineDispatchers.io) {
         runCatching {
@@ -168,12 +174,16 @@ class FreewayLatestMessages(
     }
 
     // Only text is shown; photos and files keep the empty preview.
-    private fun lastText(body: String): String? {
+    private fun lastText(body: String): LastMessage? {
         val chunk = Json.parseToJsonElement(body).jsonObject["chunk"]?.jsonArray ?: return null
+        val ownUserId = matrixClient.sessionId.value
         return chunk.firstNotNullOfOrNull { event ->
-            val content = (event as? JsonObject)?.get("content") as? JsonObject ?: return@firstNotNullOfOrNull null
+            val eventObject = event as? JsonObject ?: return@firstNotNullOfOrNull null
+            val content = eventObject["content"] as? JsonObject ?: return@firstNotNullOfOrNull null
             val msgType = content["msgtype"]?.jsonPrimitive?.content
-            content["body"]?.jsonPrimitive?.content?.takeIf { msgType in TEXT_TYPES && it.isNotBlank() }
+            val text = content["body"]?.jsonPrimitive?.content?.takeIf { msgType in TEXT_TYPES && it.isNotBlank() }
+                ?: return@firstNotNullOfOrNull null
+            LastMessage(text = text, isOwn = (eventObject["sender"] as? JsonPrimitive)?.content == ownUserId)
         }
     }
 
