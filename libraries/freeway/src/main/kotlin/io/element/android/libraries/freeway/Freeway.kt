@@ -67,6 +67,7 @@ object Freeway {
         appContext = context.applicationContext
         tokenProvider = accessToken
         FreewayTranslator.load()
+        FreewayChatBackground.start()
         // As on iPhone, the reading language is sent each time a token is set, so the service knows it before any message arrives.
         scope.launch {
             accessTokens.filterNotNull().distinctUntilChanged().collect { FreewayTranslator.registerReadingLanguage() }

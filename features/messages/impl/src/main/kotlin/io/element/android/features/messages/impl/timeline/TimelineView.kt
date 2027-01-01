@@ -244,6 +244,7 @@ fun TimelineView(
         ProvideTimelineEventRendererConfig(composeLocalTimelineEventRendererConfig) {
         CompositionLocalProvider(LocalFreewayTranslationToggles provides freewayTranslationToggles) {
         Box(modifier) {
+            FreewayChatBackgroundView(modifier = Modifier.matchParentSize())
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()

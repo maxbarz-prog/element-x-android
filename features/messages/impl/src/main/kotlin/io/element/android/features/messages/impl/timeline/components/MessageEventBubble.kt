@@ -48,7 +48,6 @@ import io.element.android.libraries.designsystem.preview.PreviewsDayNight
 import io.element.android.libraries.designsystem.text.toDp
 import io.element.android.libraries.designsystem.text.toPx
 import io.element.android.libraries.designsystem.theme.components.Text
-import io.element.android.libraries.designsystem.theme.messageFromMeBackground
 import io.element.android.libraries.designsystem.theme.messageFromOtherBackground
 import io.element.android.libraries.testtags.TestTags
 import io.element.android.libraries.testtags.testTag
@@ -182,7 +181,8 @@ object MessageEventBubbleDefaults {
     @ReadOnlyComposable
     fun backgroundBubbleColor(isMine: Boolean): Color {
         return if (isMine) {
-            ElementTheme.colors.messageFromMeBackground
+            // Freeway: own messages get a soft teal bubble.
+            if (ElementTheme.isLightTheme) Color(0xFFD9EEF2) else Color(0xFF123E49)
         } else {
             ElementTheme.colors.messageFromOtherBackground
         }
